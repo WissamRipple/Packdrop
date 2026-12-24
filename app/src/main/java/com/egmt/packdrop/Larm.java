@@ -61,7 +61,7 @@ final class Larm {
             long tid = l.getLong("tid");
             if (tid <= sist || !moget(tid, nu)) continue;
             nytt = Math.max(nytt, tid);
-            if (!notis || nu - tid >= FARSKT || !galler(l, stad(c))) continue;
+            if (!notis || nu - tid >= FARSKT || !galler(l, stad(c), nat(c))) continue;
             JSONObject mitt = bara(l, typer(c));
             if (mitt != null) visa(c, mitt);
         }
@@ -70,10 +70,13 @@ final class Larm {
 
     private static boolean moget(long tid, long nu) { return tid <= nu - BuildConfig.GRATIS_VANTAN_MIN * 60_000L; }
 
-    /** Webbutiker har staden "*" och gäller alla. */
-    static boolean galler(JSONObject l, String stad) {
+    /** Vill man ha larm från nätbutiker också? De skickar till hela landet. */
+    static boolean nat(Context c) { return minne(c).getBoolean("nat", true); }
+
+    static boolean galler(JSONObject l, String stad, boolean nat) {
+        if (nat && l.optBoolean("nat")) return true;
         JSONArray s = l.optJSONArray("stader");
-        for (int i = 0; s != null && i < s.length(); i++) if (s.optString(i).equals("*") || s.optString(i).equals(stad)) return true;
+        for (int i = 0; s != null && i < s.length(); i++) if (s.optString(i).equals(stad)) return true;
         return false;
     }
 
@@ -97,12 +100,12 @@ final class Larm {
         long nu = System.currentTimeMillis();
         for (int i = 0; alla != null && i < alla.length() && ut.length() < 20; i++) {
             JSONObject l = alla.getJSONObject(i);
-            if (galler(l, stad) && moget(l.getLong("tid"), nu)) ut.put(l);
+            if (galler(l, stad, nat(c)) && moget(l.getLong("tid"), nu)) ut.put(l);
         }
         JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
         for (int i = 0; butiker != null && i < butiker.length(); i++)
-            if (galler(butiker.getJSONObject(i), stad)) mina.put(butiker.getJSONObject(i));
-        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+            if (galler(butiker.getJSONObject(i), stad, nat(c))) mina.put(butiker.getJSONObject(i));
+        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("nat", nat(c)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
     static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }

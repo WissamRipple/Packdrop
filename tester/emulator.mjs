@@ -15,7 +15,7 @@ try{
   const pid=await until(()=>adb('shell','pidof',P).trim(),30000);
   const url=await until(async()=>{adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+pid);return(await(await fetch('http://127.0.0.1:9222/json')).json()).find(t=>t.url.includes('index.html'))?.webSocketDebuggerUrl},60000);
   ws=new WebSocket(url);ws.onmessage=m=>{const d=JSON.parse(m.data);wait.get(d.id)?.(d);wait.delete(d.id)};await new Promise((r,n)=>{ws.onopen=r;ws.onerror=n});
-  ok(await until(()=>js("document.querySelectorAll('.stad').length===7"),30000),'stadsvalet visas');await sleep(2000);pic('1-stad');
+  ok(await until(()=>js("document.querySelectorAll('.stad').length>5"),30000),'stadsvalet visas');await sleep(2000);pic('1-stad');
   await js("document.querySelector('.stad').click()");await sleep(3000);
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');

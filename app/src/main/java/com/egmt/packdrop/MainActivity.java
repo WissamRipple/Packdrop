@@ -121,6 +121,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void valjNat(boolean nat) {
+            Larm.minne(MainActivity.this).edit().putBoolean("nat", nat).apply();
+            rita();
+        }
+
+        @JavascriptInterface
         public void tillat() {
             runOnUiThread(() -> {
                 // Har man sagt nej två gånger frågar Android inte mer. Då är det inställningarna som gäller.

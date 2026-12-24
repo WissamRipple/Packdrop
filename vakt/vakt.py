@@ -5,6 +5,7 @@ Första gången en butik kollas sparas bara läget. Därefter blir det larm när
 eller när en ny vara dyker upp.
 """
 import json, re, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -16,9 +17,10 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"\d[\d\s\u00a0]*(?:[,.]\d\d)?\s*kr\b", re.I)
+VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
-SPARA = 100          # så många larm ligger kvar i listan
+SPARA = 400          # så många larm ligger kvar i listan
 
 
 def typ(namn):
@@ -68,6 +70,12 @@ def varor_html(html, b):
         else:
             lager = False if SLUT.search(text) else True if FINNS.search(text) else None
         pris = PRIS.search(text)
+        if b["typ"] == "lista" and not pris:
+            continue  # en länk i menyn, ingen vara
+        if b.get("tyst") and lager is None and pris:
+            lager = True  # butiken skriver bara ut när något är slut
+        if lager is None and not pris:
+            continue
         hittade[k] = {"namn": namn, "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k)}
     return hittade
@@ -83,6 +91,19 @@ def varor_shopify(text, b):
         ut["/products/" + p["handle"]] = {
             "namn": p["title"], "pris": f"{float(pris):.0f} kr" if pris else "", "lager": bool(finns),
             "url": f"{rot}/products/{p['handle']}"}
+    return ut
+
+
+def per_varuhus(b, varor, hamta, vila):
+    """Åhléns skriver lagret för varje varuhus på varans egen sida. Ger en rad per vara och varuhus."""
+    ut = {}
+    for k, v in varor.items():
+        text = BeautifulSoup(hamta(v["url"]), "html.parser").get_text(" ", strip=True)
+        for hus, lager in VARUHUS.findall(text):
+            ut[f"{k}|{hus}"] = {**v, "hus": hus, "stad": hus.split()[0], "lager": not lager.lower().startswith("slut")}
+        time.sleep(vila)
+    if varor and not ut:
+        raise Fel("hittade inget lager per varuhus")
     return ut
 
 
@@ -106,7 +127,8 @@ def skanna(b, hamta=hamta, vila=1.5):
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
     for v in alla.values():
         v["namn"] = re.sub(r"^(pok[eé]mon)( tcg)?\s*[-:,–]?\s*", "", v["namn"], flags=re.I) or v["namn"]
-    return {k: v for k, v in alla.items() if MED.search(v["namn"]) and not UTAN.search(v["namn"])}
+    kort = {k: v for k, v in alla.items() if MED.search(v["namn"]) and not UTAN.search(v["namn"])}
+    return per_varuhus(b, kort, hamta, vila) if b["typ"] == "ahlens" else kort
 
 
 def jamfor(gammalt, varor, nu):
@@ -135,10 +157,24 @@ def jamfor(gammalt, varor, nu):
 
 
 def gor_larm(b, varor, nu):
+    """Ett larm per butik, eller ett per stad när butiken har lager i varje varuhus."""
+    if b["typ"] != "ahlens":
+        return [ett_larm(b, varor, nu)]
+    ut = []
+    for stad in sorted({v["stad"] for v in varor}):
+        har, unika = [v for v in varor if v["stad"] == stad], {}
+        for v in har:
+            unika.setdefault(v["url"], v)
+        hus = ", ".join(sorted({v["hus"] for v in har}))
+        ut.append({**ett_larm({**b, "stader": [stad], "plats": f"I varuhuset: {hus}"}, list(unika.values()), nu), "id": f"{b['id']}-{stad}-{int(nu)}"})
+    return ut
+
+
+def ett_larm(b, varor, nu):
     vad = "har lagt upp nytt" if b["typ"] == "lista" else "har fyllt på"
     mall = b.get("annons", "")
     lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
-    return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"],
+    return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"], "nat": b["nat"],
             "annons": bool(mall), "varor": [{"namn": v["namn"], "typ": typ(v["namn"]), "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
 
 
@@ -150,21 +186,33 @@ def main(mapp):
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
     ut["butiker"] = []
-    for b in butiker:
+    def prova(b):
+        try:
+            return skanna(b)
+        except Exception as e:  # en trasig butik får inte stoppa de andra
+            return e
+    with ThreadPoolExecutor(len(butiker)) as p:  # olika butiker samtidigt, men en sida i taget hos var och en
+        svar = list(p.map(prova, butiker))
+    for b, varor in zip(butiker, svar):
         nu = time.time()
-        status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else b["plats"],
-                  "stader": b["stader"], "url": b["hem"], "lager": forr.get(b["namn"], {}).get("lager", -1), "ok": False}
+        status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else b["plats"] or "Lagret i varje varuhus",
+                  "stader": b["stader"] or forr.get(b["namn"], {}).get("stader", []), "nat": b["nat"], "url": b["hem"],
+                  "lager": forr.get(b["namn"], {}).get("lager", -1), "ok": False}
         ut["butiker"].append(status)
         try:
-            varor = skanna(b)
+            if isinstance(varor, Exception):
+                raise varor
             lager[b["id"]], larm = jamfor(lager.get(b["id"]), varor, nu)
-        except Exception as e:  # en trasig butik får inte stoppa de andra
+        except Exception as e:
             print(f"::warning::{b['namn']}: {e}")
             continue
         ok += 1
         status.update(ok=True, lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
+        if b["typ"] == "ahlens":
+            stader = sorted({v["stad"] for v in varor.values()})
+            status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if v["stad"] == s and v["lager"]}) for s in stader})
         if larm:
-            ut["larm"].insert(0, gor_larm(b, larm, nu))
+            ut["larm"][:0] = gor_larm(b, larm, nu)
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]

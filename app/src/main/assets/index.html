@@ -33,9 +33,9 @@ svg{display:block}
 .farsk{background:var(--rod);color:#fff;border-radius:6px;padding:2px 8px;font-weight:700}
 
 #pa{display:block;width:100%;background:var(--rod);color:#fff;font-weight:700;padding:16px 20px}
-#typer{display:flex;gap:9px;flex-wrap:wrap;padding:0 20px}
-#typer button{min-height:44px;padding:0 15px;border:2px solid var(--linje);border-radius:12px;font-weight:600}
-#typer [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}
+#typer,#var{display:flex;gap:9px;flex-wrap:wrap;padding:0 20px}
+#typer button,#var button{min-height:44px;padding:0 15px;border:2px solid var(--linje);border-radius:12px;font-weight:600}
+#typer [aria-pressed=true],#var [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}
 .hjalp{color:var(--dov);font-size:15px;padding:12px 20px 0}
 
 #lista{padding:0 20px;display:grid;gap:12px}
@@ -64,7 +64,9 @@ footer{padding:26px 20px 34px;display:flex;justify-content:space-between;align-i
 #val .gul svg{width:100%;height:210px;margin:6px 0 16px}
 #val h1{font-size:clamp(38px,11.5vw,56px)}
 #val .gul p{font-weight:500;margin-top:8px;max-width:34ch}
-#stader{padding:6px 20px 30px}
+#stader{padding:0 20px 30px}.sokrad{padding:0 20px}
+#sok{width:100%;min-height:52px;margin:18px 0 4px;padding:0 16px;font:inherit;font-size:17px;color:var(--text);background:var(--yta);border:2px solid var(--linje);border-radius:12px}
+#sok::placeholder{color:var(--dov)}#sok:focus{outline:0;border-color:var(--gul)}
 .stad{display:block;width:100%;padding:13px 0;border-bottom:1px solid var(--linje)}
 .stad b{display:block;font-size:31px;color:var(--gul)}
 .stad span{color:var(--dov);font-size:15px}
@@ -80,14 +82,15 @@ footer{padding:26px 20px 34px;display:flex;justify-content:space-between;align-i
 </style></head><body>
 <main id="val" hidden>
   <div class="gul"><div class="mitt"><div class="logga">Packdrop</div><div id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
-  <div id="stader" class="mitt"></div>
+  <div class="mitt"><div class="sokrad"><input id="sok" type="search" placeholder="Sök din stad" aria-label="Sök din stad" autocomplete="off"></div><div id="stader"></div></div>
 </main>
 <main id="hem" hidden><div class="mitt">
   <div id="topp"><div class="logga"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 28V4l3-3 4 3 4-3 4 3 4-3 3 3v24z" fill="#ffd500"/><path d="M13 9l5 7-5 7-5-7z" fill="#e3170a"/></svg>Packdrop</div><button id="namn" aria-label="Byt stad"></button></div>
   <button id="pa" hidden>Notiser är avstängda. Tryck här för att slå på dem.</button>
   <section id="senast"></section>
   <div id="hoger">
-    <h2>Vad vill du ha larm om?</h2><div id="typer"></div><p class="hjalp" id="typhjalp"></p>
+    <h2>Vad vill du ha larm om?</h2><div id="typer"></div>
+    <h2>Var ska vi leta?</h2><div id="var"></div><p class="hjalp" id="typhjalp"></p>
     <h2>Tidigare drops</h2><ul id="lista"></ul>
   </div>
   <div id="vakt"><h2 id="butikrubrik"></h2><div id="butiker"></div>
@@ -96,7 +99,11 @@ footer{padding:26px 20px 34px;display:flex;justify-content:space-between;align-i
 </main>
 <div id="notis" role="status" hidden></div>
 <script>{
-const STADER=[['Göteborg','Coolcard och SF Bokhandeln'],['Stockholm',"Coolcard, Dragon's Lair och SF Bokhandeln"],['Malmö','SF Bokhandeln'],['Linköping','SF Bokhandeln'],['Karlstad','Coolcard'],['Örebro','MTGbutiken'],['Annan stad','Butiker som bara finns på nätet']];
+// Butiker som ligger i staden. Åhléns finns i alla städer i listan utom Annan stad.
+const FINNS={'Coolcard':['Göteborg','Stockholm','Karlstad'],'Mystery Shack':['Göteborg'],'SF Bokhandeln':['Göteborg','Stockholm','Malmö','Linköping'],"Dragon's Lair":['Stockholm'],'Speltrollet':['Stockholm'],'Swepoke':['Malmö'],'MTGbutiken':['Örebro'],'World of Board Games':['Umeå']};
+const STORA=['Göteborg','Stockholm','Malmö','Uppsala','Linköping','Örebro','Karlstad','Umeå'];
+const STADER=[...STORA,...'Bollnäs Eskilstuna Falun Gävle Halmstad Helsingborg Jönköping Kalmar Karlskrona Katrineholm Kristianstad Lidköping Luleå Lund Mora Norrköping Norrtälje Nyköping Piteå Skellefteå Skövde Sundsvall Trollhättan Visby Västerås Växjö Ängelholm Östersund'.split(' ')];
+const vadFinns=s=>{const l=['Åhléns',...Object.keys(FINNS).filter(b=>FINNS[b].includes(s))];return l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]};
 const TYPER=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['ovrigt','Samlarboxar']];
 const $=i=>document.getElementById(i);
 const el=(t,text,far,klass)=>{const e=document.createElement(t);if(text)e.textContent=text;if(klass)e.className=klass;far?.append(e);return e};
@@ -117,17 +124,19 @@ const scen=(typ,namn)=>{const st=(x,y,r,k,inre)=>`<g transform="translate(${x} $
 
 // ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
 const T=window.Telefon||(()=>{
-  const nu=Date.now(),m=6e4;let stad='',typer='';
+  const nu=Date.now(),m=6e4;let stad='',typer='',nat=true;
   const C='https://www.coolcard.se/category/pokmon',S='https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game',M='https://mtgbutiken.quickbutik.com/pokemon',D='https://dragonslair.se/collections/pokemon',G='https://tcgstore.se/';
   const larm=[
-    {id:'a',tid:nu-4*m,butik:'Coolcard',rubrik:'Coolcard har fyllt på',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],varor:[{namn:'Prismatic Evolutions Surprise Box',typ:'ovrigt',pris:'899 kr',url:C}]},
+    {id:'f',tid:nu-22*m,butik:'Åhléns',rubrik:'Åhléns har fyllt på',plats:'I varuhuset: Göteborg Kungsgatan',stader:['Göteborg'],varor:[{namn:'ME05 booster',typ:'booster',pris:'89 kr',url:'https://www.ahlens.se/varumarken/pokemon'}]},
+    {id:'a',nat:true,tid:nu-4*m,butik:'Coolcard',rubrik:'Coolcard har fyllt på',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],varor:[{namn:'Prismatic Evolutions Surprise Box',typ:'ovrigt',pris:'899 kr',url:C}]},
     {id:'b',tid:nu-95*m,butik:'SF Bokhandeln',rubrik:'SF Bokhandeln har lagt upp nytt',plats:'Säljs i butiken',stader:['Göteborg','Stockholm','Malmö','Linköping'],varor:[{namn:'Delta Reign Elite Trainer Box',typ:'etb',pris:'999 kr',url:S},{namn:'Delta Reign Booster Bundle',typ:'booster',pris:'549 kr',url:S}]},
-    {id:'e',tid:nu-5*60*m,butik:'MTGbutiken',rubrik:'MTGbutiken har fyllt på',plats:'Webblagret',stader:['Örebro'],varor:[{namn:'Pitch Black Elite Trainer Box',typ:'etb',pris:'795 kr',url:M}]},
-    {id:'d',tid:nu-26*60*m,butik:'Tcgstore',rubrik:'Tcgstore har fyllt på',plats:'Webblagret',stader:['*'],varor:[{namn:'Phantasmal Flames Booster Box',typ:'display',pris:'3 299 kr',url:G},{namn:'Lost Thunder Booster Pack',typ:'booster',pris:'410 kr',url:G}]}];
-  const butiker=[{namn:'Coolcard',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],lager:64,ok:true,url:C},{namn:'SF Bokhandeln',plats:'Larmar när nya varor läggs upp',stader:['Göteborg','Stockholm','Malmö','Linköping'],lager:-1,ok:true,url:S},{namn:"Dragon's Lair",plats:'Webblagret',stader:['Stockholm'],lager:38,ok:true,url:D},{namn:'MTGbutiken',plats:'Webblagret',stader:['Örebro'],lager:3,ok:true,url:M},{namn:'Tcgstore',plats:'Webblagret',stader:['*'],lager:210,ok:true,url:G}];
-  const har=l=>l.stader.some(s=>s==='*'||s===stad);
-  return{exempel:true,lage:()=>JSON.stringify({stad,typer,notiser:true,kollat:nu-3*m,larm:larm.filter(har),butiker:butiker.filter(har)}),
-    valj(s){stad=s;rita()},valjTyper(t){typer=t;rita()},tillat(){},
+    {id:'e',nat:true,tid:nu-5*60*m,butik:'MTGbutiken',rubrik:'MTGbutiken har fyllt på',plats:'Webblagret',stader:['Örebro'],varor:[{namn:'Pitch Black Elite Trainer Box',typ:'etb',pris:'795 kr',url:M}]},
+    {id:'d',nat:true,tid:nu-26*60*m,butik:'Tcgstore',rubrik:'Tcgstore har fyllt på',plats:'Webblagret',stader:[],varor:[{namn:'Phantasmal Flames Booster Box',typ:'display',pris:'3 299 kr',url:G},{namn:'Lost Thunder Booster Pack',typ:'booster',pris:'410 kr',url:G}]}];
+  const alla=STADER,b=(namn,url,lager,nat=true,plats='Webblagret')=>({namn,url,lager,nat,plats,ok:true,stader:FINNS[namn]||[]});
+  const butiker=[{...b('Åhléns','https://www.ahlens.se/varumarken/pokemon',-1,false,'Lagret i varje varuhus'),stader:alla,lagerStad:{'Göteborg':3,'Malmö':2,'Stockholm':4}},b('SF Bokhandeln',S,-1,false,'Larmar när nya varor läggs upp'),b('Coolcard',C,64),b('Mystery Shack','https://mysteryshack.se/products/pokemon',31),b("Dragon's Lair",D,38),b('Speltrollet','https://speltrollet.se/collections/pokemon',52),b('Swepoke','https://www.swepoke.se/pokemon',27),b('MTGbutiken',M,3),b('World of Board Games','https://www.worldofboardgames.com/pokemon_tcg',-1,true,'Larmar när nya varor läggs upp'),b('Shinycards','https://www.shinycards.se/pokemon/82-alla-produkter',88),b('Tcgstore',G,210)];
+  larm.sort((a,b)=>b.tid-a.tid);const har=l=>nat&&l.nat||l.stader.includes(stad);
+  return{exempel:true,lage:()=>JSON.stringify({stad,typer,nat,notiser:true,kollat:nu-3*m,larm:larm.filter(har),butiker:butiker.filter(har)}),
+    valj(s){stad=s;rita()},valjTyper(t){typer=t;rita()},valjNat(p){nat=p;rita()},tillat(){},
     testa(){const n=$('notis');n.innerHTML=liten('ovrigt','Prismatic Evolutions Surprise Box');const d=el('div','',n);el('b','Coolcard har fyllt på',d);el('span','Prismatic Evolutions Surprise Box, 899 kr',d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(T.t);T.t=setTimeout(()=>n.hidden=true,4500)}};
 })();
 
@@ -142,7 +151,7 @@ let byter=false;
 window.rita=()=>{
   const l=JSON.parse(T.lage()),val=byter||!l.stad;
   $('val').hidden=!val;$('hem').hidden=val;if(val)return;
-  const mina=(l.typer||'').split(',').filter(Boolean),but=l.butiker||[];
+  const mina=(l.typer||'').split(',').filter(Boolean),but=(l.butiker||[]).map(b=>({...b,har:b.stader.includes(l.stad),lager:b.lagerStad?b.lagerStad[l.stad]??-1:b.lager})).sort((a,b)=>b.har-a.har);
   const larm=l.larm.map(x=>({...x,varor:x.varor.filter(v=>!mina.length||mina.includes(v.typ))})).filter(x=>x.varor.length);
   $('namn').textContent=l.stad;$('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
 
@@ -157,7 +166,10 @@ window.rita=()=>{
   const chip=(text,pa,ny)=>{const b=el('button',text,t);b.setAttribute('aria-pressed',pa);b.onclick=()=>T.valjTyper(ny)};
   chip('Allt',!mina.length,'');
   for(const[k,text]of TYPER){const pa=mina.includes(k);chip(text,pa,(pa?mina.filter(m=>m!==k):[...mina,k]).join(','))}
-  $('typhjalp').textContent=mina.length?'Du får bara notiser om det du valt.':'Du får notiser om allt som fylls på.';
+  const nat=l.nat!==false,annan=l.stad==='Annan stad',vr=$('var');vr.textContent='';
+  if(!annan){const b=el('button','Butiker i '+l.stad,vr);b.setAttribute('aria-pressed',true);b.disabled=true}
+  const nb=el('button','Nätbutiker',vr);nb.setAttribute('aria-pressed',nat);nb.onclick=()=>T.valjNat(!nat);
+  $('typhjalp').textContent=nat?'Nätbutikerna skickar till hela landet, så de larmar var du än bor.':'Du får bara larm från butiker i '+l.stad+'.';
 
   const u=$('lista');u.textContent='';
   const resten=x?[...(x.varor.length>1?[{...x,varor:x.varor.slice(1)}]:[]),...larm.slice(1)]:[];
@@ -167,14 +179,18 @@ window.rita=()=>{
 
   $('butikrubrik').textContent=but.length?`Vi vaktar ${but.length} ${but.length===1?'butik':'butiker'} åt dig`:'Butiker';
   const bu=$('butiker');bu.textContent='';
-  for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',b.plats,d);
+  for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',(b.har&&b.nat?'Finns i '+l.stad+'. ':'')+b.plats,d);
     if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('b',String(b.lager),i);i.append('i lager nu')}}
   if(!but.length)el('p','Butikerna visas så fort appen fått kontakt.',bu,'tomt');
   $('kollat').textContent=T.exempel?'Exempel, inte riktiga larm':l.kollat?'Senast kollat '+nar(l.kollat):'Ingen kontakt ännu';
 };
 window.bakat=()=>{if(!byter)return false;byter=false;rita();return true};
 $('valbild').innerHTML=scen('booster','Packdrop');
-for(const[s,vad]of STADER){const b=el('button','',$('stader'),'stad');el('b',s,b);el('span',vad,b);b.onclick=()=>{byter=false;T.valj(s);rita();scrollTo(0,0)}}
+const visaStader=()=>{const q=$('sok').value.trim().toLowerCase(),u=$('stader');u.textContent='';
+  const traff=q?STADER.filter(s=>s.toLowerCase().includes(q)):STORA;
+  for(const s of[...traff,'Annan stad']){const b=el('button','',u,'stad');el('b',s,b);el('span',s==='Annan stad'?'Larm från alla nätbutiker':vadFinns(s),b);
+    b.onclick=()=>{byter=false;$('sok').value='';visaStader();if(s==='Annan stad')T.valjNat(true);T.valj(s);rita();scrollTo(0,0)}}};
+$('sok').oninput=visaStader;visaStader();
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
 $('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();
 rita();

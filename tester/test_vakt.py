@@ -42,6 +42,32 @@ class Lasa(unittest.TestCase):
         v = vakt.skanna(B["sfbok"], lambda u: html, 0)
         self.assertEqual([(x["namn"], x["lager"]) for x in v.values()], [("Delta Reign Elite Trainer Box", True), ("Mini Tin Box", False)])
 
+    def test_ahlens(self):
+        p = "/produkter/barn/pokemon-me05-booster-97bd"
+        lista = f"<a href='{p}'><h3>Pokémon ME05 booster</h3><p>89 kr</p></a><a href='/produkter/barn/parm-1'><h3>Pärm till Pokékort</h3><p>99 kr</p></a>"
+        hus = lambda n, l: f"<li><h3>Åhléns {n}</h3><span>{l}</span><p>Öppet idag 10:00 - 14:00</p><p>Kungsgatan 35, 411 15</p></li>"
+        def h(kung, partille):
+            sida = "<h1>Pokémon ME05 booster</h1><p>Online: Slut i lager</p>" + hus("Göteborg City", "Slut i lager") + hus("Göteborg Kungsgatan", kung) + hus("Göteborg Partille", partille) + hus("Malmö City", "I lager")
+            return lambda u: lista if u.endswith("/pokemon") else sida
+        forst = vakt.skanna(B["ahlens"], h("Slut i lager", "Slut i lager"), 0)
+        self.assertEqual([(v["hus"], v["lager"]) for v in forst.values()], [("Göteborg City", False), ("Göteborg Kungsgatan", False), ("Göteborg Partille", False), ("Malmö City", True)])
+        lage, _ = vakt.jamfor(None, forst, 1e6)
+        _, larm = vakt.jamfor(lage, vakt.skanna(B["ahlens"], h("Få i lager", "I lager"), 0), 2e6)
+        l, = vakt.gor_larm(B["ahlens"], larm, 2e6)
+        self.assertEqual((l["stader"], l["nat"], l["plats"], [v["namn"] for v in l["varor"]]), (["Göteborg"], False, "I varuhuset: Göteborg Kungsgatan, Göteborg Partille", ["ME05 booster"]))
+
+    def test_tysta_butiker(self):
+        k = lambda s, n, pr, l="": f"<div><a href='{s}'><h3>{n}</h3></a><p>{pr}</p><p>{l}</p></div>"
+        html = "<nav><a href='/products/pokemon'>Pokemon</a><a href='/products/booster-boxar'>Booster Boxar</a></nav>" + k("/products/a", "Aura Seeker Booster box", "895 kr") + k("/products/b", "30th Booster Box Japanese", "", "Slutsåld")
+        v = vakt.skanna(B["mysteryshack"], lambda u: html, 0)
+        self.assertEqual({n: x["lager"] for n, x in v.items()}, {"/products/a": True, "/products/b": False})
+
+    def test_shinycards_och_swepoke(self):
+        html = "<a href='/pokemon/booster-pack'>Booster Pack</a><div><a href='/pokemon/booster-pack/dr'>Delta Reign Booster Pack</a> 79 kr I lager.</div><div><a href='/pokemon/booster-box/sc'>Stellar Crown Booster Box</a> Ej i lager</div>"
+        self.assertEqual([x["lager"] for x in vakt.skanna(B["shinycards"], lambda u: html, 0).values()], [True, False])
+        html = "<a href='/pokemon/singles/x'>Gengar</a> <div><a href='/alla-produkter/bb'>30th Booster Bundle</a> 879 kr</div>"
+        self.assertEqual([x["lager"] for x in vakt.skanna(B["swepoke"], lambda u: html, 0).values()], [True])
+
     def test_tom_sida_ar_fel(self):
         with self.assertRaises(vakt.Fel):
             vakt.skanna(B["coolcard"], lambda u: "<p>Vi bygger om</p>", 0)
@@ -71,7 +97,7 @@ class Jamfora(unittest.TestCase):
 
     def test_annonslank(self):
         b = {**B["coolcard"], "annons": "https://klick.example/?till={url}"}
-        l = vakt.gor_larm(b, [{"namn": "x", "pris": "", "url": "https://a.se/b?c"}], 1)
+        l, = vakt.gor_larm(b, [{"namn": "x", "pris": "", "url": "https://a.se/b?c"}], 1)
         self.assertTrue(l["annons"]); self.assertEqual(l["varor"][0]["url"], "https://klick.example/?till=https%3A%2F%2Fa.se%2Fb%3Fc")
 
 class Typ(unittest.TestCase):
