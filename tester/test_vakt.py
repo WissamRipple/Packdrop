@@ -144,6 +144,18 @@ class Jamfora(unittest.TestCase):
         self.assertEqual(vakt.fakta('<script type="application/ld+json">' + json.dumps(grupp) + "</script>"), (2999, True))
         self.assertEqual([vakt.tal(x) for x in ("3.295", "3.295,50", "3295.00", "1 899 kr", "79,20 kr", "79.2")], [3295, 3295.5, 3295, 1899, 79.2, 79.2])
 
+    def test_egenheter_i_nya_butiker(self):
+        kort = '<div><a href="https://www.x.se/product-page/a">Surging Sparks Booster Box Pris 3 899,00 kr</a><p>3 899,00 kr</p></div>'
+        v = vakt.varor_html(kort, {"typ": "html", "url": "https://x.se/", "lank": "^/product-page/", "tyst": True})["/product-page/a"]
+        self.assertEqual((v["namn"], v["pris"], v["lager"]), ("Surging Sparks Booster Box", "3 899 kr", True))
+        kort = '<div><a href="/pokemon-tcg-delta-reign-etb-pok10446-101">x</a> <p>93 kr</p> <b>Köp</b></div>'
+        v = vakt.varor_html(kort, {"typ": "html", "url": "https://x.se/", "lank": "^/pokemon-", "slugnamn": True})
+        self.assertEqual([x["namn"] for x in v.values()], ["Pokemon Tcg Delta Reign Etb"])
+        self.assertEqual(vakt.varor_html(kort, {"typ": "html", "url": "https://x.se/", "lank": "^/pokemon-", "bara": "lorcana"}), {})
+        sida = "<h1>Bundle</h1><p>879,00 kr</p><p>I lager</p>"
+        self.assertEqual(vakt.varans_sida({"url": "https://x.se/a", "pris": "879 kr"}, lambda u: sida), (879, True))
+        self.assertEqual(vakt.varans_sida({"url": "https://x.se/a", "pris": "899 kr"}, lambda u: sida), (None, None))
+
     def test_utan_moms(self):
         v = {i: {"lager": True, "pris": "79,20 kr", "url": "u"} for i in range(6)}
         with self.assertRaisesRegex(vakt.Fel, "moms"):

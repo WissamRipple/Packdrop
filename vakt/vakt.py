@@ -79,7 +79,7 @@ def varor_html(html, b):
 
     def nyckel(a):
         delar = urllib.parse.urlsplit(urllib.parse.urljoin(b["url"], a.get("href", "")))
-        if delar.netloc != urllib.parse.urlsplit(b["url"]).netloc:
+        if delar.netloc.removeprefix("www.") != urllib.parse.urlsplit(b["url"]).netloc.removeprefix("www."):
             return None
         return delar.path if monster.search(delar.path) else None
 
@@ -95,7 +95,12 @@ def varor_html(html, b):
         lankar = [x.get_text(" ", strip=True) for x in kort.find_all("a", href=True) if nyckel(x) == k]
         bild = kort.find("img", alt=True)
         namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or max(lankar, key=len, default="")
-        namn = namn or k.rsplit("/", 1)[-1].replace("-", " ").capitalize()
+        namn = re.sub(r"\s+(ordinarie )?pris\s+\d.*$", "", namn, flags=re.I)  # Wix lägger priset i länken
+        if b.get("slugnamn") or not namn:
+            namn = k.strip("/").rsplit("/", 1)[-1].replace("-", " ").title()
+            namn = re.sub(r"\s+(Pok)?\d{5,}\b.*$", "", namn)  # artikelnumret
+        if b.get("bara") and not re.search(b["bara"], f"{namn} {k}", re.I):
+            continue
         if b["typ"] == "lista":
             lager = not SLUT.search(text)
         else:
@@ -186,7 +191,14 @@ def varans_sida(v, hamta):
         j = json.loads(hamta(v["url"] + ".js"))
         kr = [x["price"] for x in j["variants"] if x["available"] or not j["available"]]
         return (min(kr) / 100 if kr else None), j["available"]
-    return fakta(hamta(v["url"]))
+    sida = hamta(v["url"])
+    kr, finns = fakta(sida)
+    if kr is None and v["pris"]:  # inga produktuppgifter alls, då ska samma pris åtminstone stå i texten
+        text = re.sub(r"\s+", " ", BeautifulSoup(sida, "html.parser").get_text(" ", strip=True))
+        if tal(v["pris"]) in {tal(p) for p in PRIS.findall(text)}:
+            kr = tal(v["pris"])
+            finns = True if FINNS.search(text) and not SLUT.search(text) else None
+    return kr, finns
 
 
 def bekrafta(b, varor, hamta, vila=1):
