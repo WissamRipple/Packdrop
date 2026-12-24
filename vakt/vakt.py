@@ -116,7 +116,8 @@ def per_varuhus(b, varor, hamta, vila):
             ut[f"{k}|{hus}"] = {**v, "hus": hus, "stad": hus.split()[0], "lager": not lager.lower().startswith("slut")}
         time.sleep(vila)
     if varor and not ut:
-        raise Fel("hittade inget lager per varuhus")
+        runt = text.find("Åhléns ")
+        raise Fel(f"hittade inget lager per varuhus ({len(text)} tecken, {text.count('i lager')} 'i lager': {text[max(runt, 0):][:200]!r})")
     return ut
 
 
@@ -136,7 +137,8 @@ def skanna(b, hamta=hamta, vila=1.5):
         alla.update(nya)
         time.sleep(vila)
     if not alla:
-        raise Fel("hittade inga varor, sidan kan ha gjorts om")
+        exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
+        raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, länkar: {exempel})")
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
     for v in alla.values():
         v["namn"] = re.sub(r"^(pok[eé]mon)( tcg)?\s*[-:,–]?\s*", "", v["namn"], flags=re.I) or v["namn"]

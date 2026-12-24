@@ -5,7 +5,7 @@ const P='com.egmt.packdrop',sleep=t=>new Promise(r=>setTimeout(r,t));
 const adb=(...a)=>x('adb',a,{encoding:'utf8',maxBuffer:5e7});
 mkdirSync('bilder',{recursive:true});let bad=0;
 const pic=n=>writeFileSync(`bilder/${n}.png`,x('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
-const ok=(b,t)=>{console.log((b?'OK   ':'FEL  ')+t);if(!b)bad++};
+const logg=[];const ok=(b,t)=>{const r=(b?'OK   ':'FEL  ')+t;console.log(r);logg.push(r);writeFileSync('bilder/prov.txt',logg.join('\n'));if(!b)bad++};
 const until=async(f,ms)=>{for(const e=Date.now()+ms;Date.now()<e;await sleep(1000)){try{const v=await f();if(v)return v}catch{}}return null};
 let ws,id=0;const wait=new Map();
 const js=async code=>{const i=++id,p=new Promise(r=>wait.set(i,r));ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:code,returnByValue:true}}));const{result:r}=await p;if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
