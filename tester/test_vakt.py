@@ -135,6 +135,13 @@ class Jamfora(unittest.TestCase):
         vakt.redda_priser(en, {}, lambda u: "inga uppgifter", 1e6, 0); self.assertEqual(en[1]["pris"], "59 kr")
         vakt.redda_priser(en, {}, trasig, 1e6, 0); self.assertEqual(en[1]["pris"], "")
 
+    def test_varianter_och_tusenpunkt(self):
+        o = lambda p, l: {"@type": "Offer", "price": p, "availability": "https://schema.org/" + l}
+        ld = lambda *x: '<script type="application/ld+json">' + json.dumps({"@type": "Product", "offers": list(x)}) + "</script>"
+        self.assertEqual(vakt.fakta(ld(o(299, "OutOfStock"), o(349, "InStock"), o(399, "InStock"))), (349, True))
+        self.assertEqual(vakt.fakta(ld(o(299, "OutOfStock"), o(349, "OutOfStock"))), (299, False))
+        self.assertEqual([vakt.tal(x) for x in ("3.295", "3.295,50", "3295.00", "1 899 kr", "79,20 kr", "79.2")], [3295, 3295.5, 3295, 1899, 79.2, 79.2])
+
     def test_utan_moms(self):
         v = {i: {"lager": True, "pris": "79,20 kr", "url": "u"} for i in range(6)}
         with self.assertRaisesRegex(vakt.Fel, "moms"):

@@ -119,7 +119,8 @@ def varor_html(html, b):
 
 def tal(pris):
     """'1 899,50 kr' blir 1899.5. Inget pris blir 0."""
-    s = re.sub(r"[^\d,.]", "", str(pris)).replace(",", ".")
+    s = re.sub(r"[^\d,.]", "", str(pris))
+    s = re.sub(r"[.,](?=\d{3}(\D|$))", "", s).replace(",", ".")  # 3.295 är tre tusen, inte tre kronor
     try:
         return float(s)
     except ValueError:
@@ -139,6 +140,15 @@ def fakta(html):
             for y in x:
                 ga(y)
         elif isinstance(x, dict):
+            if isinstance(x.get("offers"), list) and kr is None:  # flera varianter: billigaste som finns
+                alla = []
+                for y in x["offers"]:
+                    kr = finns = None
+                    ga(y)
+                    alla.append((finns, kr))
+                val = [k for f, k in alla if f and k] or [k for f, k in alla if k]
+                kr = min(val, default=None)
+                finns = True if any(f for f, _ in alla) else False if alla and all(f is False for f, _ in alla) else None
             if "Offer" in str(x.get("@type")) and kr is None:
                 spec = x.get("priceSpecification")
                 p = x.get("price") or x.get("lowPrice") or (spec.get("price") if isinstance(spec, dict) else None)
@@ -184,6 +194,8 @@ def bekrafta(b, varor, hamta, vila=1):
     for v in varor[:10]:
         try:
             kr, finns = varans_sida(v, hamta)
+            if b["typ"] == "shopify" and finns and fakta(hamta(v["url"]))[1] is False:
+                finns = False
         except Exception:
             kr, finns = None, None
         time.sleep(vila)
@@ -229,8 +241,12 @@ def krav_kronor(b, varor, hamta):
     oren = sum(tal(v["pris"]) % 1 > 0 for v in prov)
     if len(prov) >= 5 and oren > len(prov) * 0.4:
         raise Fel(f"{oren} av {len(prov)} priser slutar på ören, troligen utan moms")
-    for v in prov[:4]:
-        sida = hamta(v["url"])
+    valuta = kr = "?"
+    for v in prov[:6]:
+        try:
+            sida = hamta(v["url"])
+        except urllib.error.HTTPError:
+            continue
         m = re.search(r'price:currency"\s+content="([A-Z]{3})"|"priceCurrency"\s*:\s*"([A-Z]{3})"|"currency"\s*:\s*"([A-Z]{3})"', sida)
         valuta, kr = next((g for g in m.groups() if g), "?") if m else "?", fakta(sida)[0]
         if valuta == "SEK" and (kr is None or abs(kr - tal(v["pris"])) < 1):
