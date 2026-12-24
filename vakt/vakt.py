@@ -403,6 +403,7 @@ def main(mapp):
     lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
+    hylla = [v for v in hylla if v["butik"] in {b["namn"] for b in butiker}]  # butiker som tagits bort ska inte ligga kvar
     # Rensar larm som visat sig fel, och sådant som filtren numera sorterar bort.
     for l in ut["larm"]:
         l["varor"] = [v for v in l["varor"] if not UTAN.search(v["namn"])]
