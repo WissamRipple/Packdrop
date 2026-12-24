@@ -109,6 +109,23 @@ class Jamfora(unittest.TestCase):
         lage, _ = vakt.jamfor(None, v(**{f"p{i}": True for i in range(10)}), 1e6)
         with self.assertRaises(vakt.Fel): vakt.jamfor(lage, v(p1=True), 2e6)
 
+    def test_dubbelkoll_fore_larm(self):
+        ld = lambda p, l: '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"%s","availability":"https://schema.org/%s"}}</script>' % (p, l)
+        sidor = {"a": ld("49.00", "InStock"), "b": ld("99", "OutOfStock"), "c": "ingen info", "d": "ingen info"}
+        v = [{"namn": n, "pris": "59 kr", "url": n, "flera": n == "d"} for n in "abcde"]
+        self.assertEqual([(x["namn"], x["pris"]) for x in vakt.bekrafta(B["shinycards"], v, sidor.__getitem__, 0)], [("a", "49 kr"), ("c", "59 kr"), ("d", ""), ("e", "59 kr")])
+        self.assertEqual([x["namn"] for x in vakt.bekrafta(B["sfbok"], v[:2], sidor.__getitem__, 0)], ["a", "b"])
+
+    def test_flera_priser(self):
+        ld = '<script type="application/ld+json">{"@type":"Offer","price":49}</script>'
+        rea = lambda: {1: {"namn": "x", "pris": "59 kr", "url": "a", "flera": True}, 2: {"namn": "y", "pris": "9 kr", "url": "b", "flera": False}}
+        v = rea(); minne = vakt.redda_priser(v, {}, lambda u: ld, 1e6, 0)
+        self.assertEqual((v[1]["pris"], v[2]["pris"]), ("49 kr", "9 kr"))
+        def trasig(u): raise OSError
+        v = rea(); vakt.redda_priser(v, minne, trasig, 1e6 + 600, 0); self.assertEqual(v[1]["pris"], "49 kr")
+        v = rea(); vakt.redda_priser(v, minne, trasig, 1e6 + 9e4, 0); self.assertEqual(v[1]["pris"], "")
+        self.assertEqual((vakt.kronor(1899), vakt.kronor(35.6), vakt.PRIS.search("01 129 kr").group()), ("1 899 kr", "35,60 kr", "129 kr"))
+
     def test_annonslank(self):
         b = {**B["coolcard"], "annons": "https://klick.example/?till={url}"}
         l, = vakt.gor_larm(b, [{"namn": "x", "pris": "", "url": "https://a.se/b?c"}], 1)
@@ -131,7 +148,7 @@ class Hylla(unittest.TestCase):
         h = vakt.i_lager(B["ahlens"], {1: rad("a", True, stad="Göteborg"), 2: rad("a", True, stad="Göteborg"), 3: rad("a", True, stad="Lund"), 4: rad("a", False, stad="Mora")})
         self.assertEqual([(v["stader"], v["kr"], v["nat"]) for v in h], [(["Göteborg", "Lund"], 89, False)])
         h = vakt.i_lager(B["coolcard"], {1: rad("a", True, "1 899 kr"), 2: rad("b", True, "44,50 kr"), 3: rad("c", True, ""), 4: rad("d", None)})
-        self.assertEqual([v["kr"] for v in h], [1899, 44, 0])
+        self.assertEqual([v["kr"] for v in h], [1899, 44.5, 0])
         self.assertEqual(B["coolcard"]["stader"], h[0]["stader"])
 
 class Typ(unittest.TestCase):

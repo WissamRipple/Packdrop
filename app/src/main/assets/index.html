@@ -234,7 +234,7 @@ const ritaLager=()=>{
   const q=$('sokvara').value.trim(),alla=minaVaror();
   // Billigast först. Varor utan pris hamnar sist.
   const traff=alla.filter(v=>(!lagertyp||v.typ===lagertyp)&&(!q||passar(v.namn+' '+v.butik,q))).sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));
-  $('antal').textContent=!alla.length?'Varorna visas så fort appen fått kontakt.':traff.length?`${traff.length} ${traff.length===1?'vara':'varor'}, billigast först`+(T.exempel?' (exempel)':''):'';
+  $('antal').textContent=!alla.length?'Varorna visas så fort appen fått kontakt.':traff.length?`${traff.length} ${traff.length===1?'vara':'varor'}, billigast först`+(T.exempel?' (exempel)':L.kollat?'. Kollat '+nar(L.kollat):''):'';
   const h=$('hylla');h.textContent='';
   for(const v of traff.slice(0,visat))varurad(v,v.butik+(v.annons?'. Annonslänk':''),jagad(v.namn),h);
   if(alla.length&&!traff.length){const d=el('div','Finns inte i lager just nu. ',h,'tomt');if(q){const b=el('button',`Jaga ${q}`,d,'knapp');b.style.cssText='color:var(--gul);font-weight:700;text-decoration:underline;min-height:44px';b.onclick=()=>{laggTill(q);till('jakt')}}}
@@ -262,7 +262,7 @@ const ritaJakt=()=>{
   $('butikrubrik').textContent=but.length?`Vi vaktar ${but.length} ${but.length===1?'butik':'butiker'} åt dig`:'Butiker';
   const bu=$('butiker');bu.textContent='';
   for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',(b.har&&b.nat?'Finns i '+L.stad+'. ':'')+b.plats,d);
-    if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('b',String(b.lager),i);i.append('i lager nu')}}
+    if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('b',String(b.lager),i);i.append('varor i lager')}}
   if(!but.length)el('p','Butikerna visas så fort appen fått kontakt.',bu,'tomt');
   $('testa').hidden=!L.notiser;
 };

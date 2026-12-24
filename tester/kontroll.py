@@ -9,18 +9,15 @@ def butik(namn, varor):
     ut, ratt, fel, oklart = [], 0, 0, 0
     for v in varor:
         try:
-            if "/products/" in v["url"] and "cdn.shopify" in v["bild"]:
-                j = json.loads(vakt.hamta(v["url"] + ".js")); kr, finns = min(x["price"] for x in j["variants"] if x["available"] or not j["available"]) / 100, j["available"]
-            else:
-                kr, finns = vakt.fakta(vakt.hamta(v["url"]))
+            kr, finns = vakt.varans_sida(v, vakt.hamta)
         except Exception as e:
             ut.append(f"  OKLART {v['namn'][:60]}: {e}"); oklart += 1; continue
         prisfel = kr and abs(kr - vakt.tal(v["pris"])) >= 1
         lagerfel = finns is False and v["butik"] != "Åhléns"
         if prisfel or lagerfel:
             fel += 1; ut.append(f"  FEL {v['namn'][:60]}: appen {v['pris']}, sidan {kr} kr, i lager enligt sidan: {finns} {v['url']}")
-        elif kr is None:
-            oklart += 1; ut.append(f"  OKLART {v['namn'][:60]}: sidan saknar uppgifter")
+        elif kr is None or not v["pris"]:
+            oklart += 1; ut.append(f"  OKLART {v['namn'][:60]}: appen {v['pris'] or 'visar inget pris'}, sidan {kr}")
         else:
             ratt += 1
         time.sleep(1)

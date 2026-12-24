@@ -17,10 +17,11 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
-PRIS = re.compile(r"(?<!\d)(?:\d{1,3}(?:[\s\u00a0]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
+PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[\s\u00a0]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
+GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -150,6 +151,59 @@ def fakta(html):
     return kr or None, finns
 
 
+def kronor(belopp):
+    """1899 blir '1 899 kr', 35.6 blir '35,60 kr'."""
+    hel, ore = divmod(round(belopp * 100), 100)
+    return f"{hel:,}".replace(",", " ") + (f",{ore:02d}" if ore else "") + " kr"
+
+
+def varans_sida(v, hamta):
+    """(pris, finns) enligt varans egen sida. Shopify har samma uppgifter i ett enklare format."""
+    if "cdn.shopify" in v.get("bild", ""):
+        j = json.loads(hamta(v["url"] + ".js"))
+        kr = [x["price"] for x in j["variants"] if x["available"] or not j["available"]]
+        return (min(kr) / 100 if kr else None), j["available"]
+    return fakta(hamta(v["url"]))
+
+
+def bekrafta(b, varor, hamta, vila=1):
+    """Sista kontrollen före ett larm. Det som är slut på varans egen sida tas bort, och sidans pris gäller."""
+    ut = []
+    for v in varor[:10]:
+        try:
+            kr, finns = varans_sida(v, hamta)
+        except Exception:
+            kr, finns = None, None
+        time.sleep(vila)
+        # Varor som bara säljs i butik står ofta som slut på nätet, där går det inte att läsa ut lagret så här.
+        if finns is False and b["typ"] in ("html", "shopify"):
+            continue
+        ut.append({**v, "pris": kronor(kr) if kr else "" if v.get("flera") else v["pris"]})
+    return ut
+
+
+def redda_priser(varor, minne, hamta, nu, vila=1):
+    """Står flera priser vid en vara (rea) är det varans egen sida som avgör. Svaret sparas i sex timmar. Vet vi inte visas inget pris."""
+    nytt = {}
+    for v in varor.values():
+        if not v.get("flera"):
+            continue
+        gammal = minne.get(v["url"])
+        if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < 6 * 3600):
+            if len(nytt) >= 60:
+                v["pris"] = ""
+                continue
+            try:
+                kr = varans_sida(v, hamta)[0]
+            except Exception:
+                kr = None
+            gammal = [v["pris"], kronor(kr) if kr else "", nu]
+            time.sleep(vila)
+        nytt[v["url"]] = gammal
+        v["pris"] = gammal[1]
+    return nytt
+
+
 def varor_shopify(text, b):
     rot, ut = "https://" + urllib.parse.urlsplit(b["url"]).netloc, {}
     for p in json.loads(text)["products"]:
@@ -158,7 +212,7 @@ def varor_shopify(text, b):
         finns = [v for v in p["variants"] if v.get("available")]
         pris = (finns or p["variants"] or [{}])[0].get("price")
         ut["/products/" + p["handle"]] = {
-            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": f"{float(pris):.0f} kr" if pris else "", "lager": bool(finns),
+            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "", "lager": bool(finns),
             "url": f"{rot}/products/{p['handle']}"}
     return ut
 
@@ -167,7 +221,9 @@ def per_varuhus(b, varor, hamta, vila):
     """Åhléns skriver lagret för varje varuhus på varans egen sida. Ger en rad per vara och varuhus."""
     ut = {}
     for k, v in varor.items():
-        text = BeautifulSoup(hamta(v["url"]), "html.parser").get_text(" ", strip=True)
+        sida = hamta(v["url"])
+        text, kr = BeautifulSoup(sida, "html.parser").get_text(" ", strip=True), fakta(sida)[0]
+        v = {**v, "pris": kronor(kr) if kr else "" if v.get("flera") else v["pris"], "flera": False}
         for hus, lager in VARUHUS.findall(text):
             ut[f"{k}|{hus}"] = {**v, "hus": hus, "stad": hus.split()[0], "lager": not lager.lower().startswith("slut")}
         time.sleep(vila)
@@ -265,7 +321,7 @@ def i_lager(b, varor):
     for v in varor.values():
         if v["lager"] is not True:
             continue
-        rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": int(re.sub(r"\D", "", re.split(r"[,.]\d\d", v["pris"])[0]) or 0),
+        rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": tal(v["pris"]),
                                        "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
         if v.get("stad") and v["stad"] not in rad["stader"]:
             rad["stader"].append(v["stad"])
@@ -278,6 +334,7 @@ def main(mapp):
     las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
     lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
+    priser = las("priser.json", {})
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
     ut["butiker"] = []
     def prova(b):
@@ -291,7 +348,7 @@ def main(mapp):
         nu = time.time()
         status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else b["plats"] or "Lagret i varje varuhus",
                   "stader": b["stader"] or forr.get(b["namn"], {}).get("stader", []), "nat": b["nat"], "url": b["hem"],
-                  "lager": forr.get(b["namn"], {}).get("lager", -1), "ok": False}
+                  "lager": -1, "svarade": forr.get(b["namn"], {}).get("svarade", 0), "ok": False}
         ut["butiker"].append(status)
         try:
             if isinstance(varor, Exception):
@@ -302,11 +359,15 @@ def main(mapp):
             lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
             print(f"::warning::{b['namn']}: {e}")
+            if nu - status["svarade"] > GAMMALT:
+                hylla = [v for v in hylla if v["butik"] != b["namn"]]
             continue
+        priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, nu)
+        larm = bekrafta(b, larm, hamta) if b["typ"] != "ahlens" else larm
         ok += 1
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
         hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] != "lista" else [])
-        status.update(ok=True, lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
+        status.update(ok=True, svarade=int(nu), lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
         if b["typ"] == "ahlens":
             stader = sorted({v["stad"] for v in varor.values()})
             status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if v["stad"] == s and v["lager"]}) for s in stader})
@@ -317,7 +378,7 @@ def main(mapp):
     ut["larm"] = ut["larm"][:SPARA]
     if ok:
         ut["kollat"] = int(time.time() * 1000)
-    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla)):
+    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser)):
         (mapp / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return 0 if ok else 1
 
