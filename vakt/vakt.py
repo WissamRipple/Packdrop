@@ -102,8 +102,52 @@ def varor_html(html, b):
         if lager is None and not pris:
             continue
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
-                      "url": urllib.parse.urljoin(b["url"], k)}
+                      "url": urllib.parse.urljoin(b["url"], k),
+                      "flera": len({tal(p) for p in PRIS.findall(text.replace(namn, " "))}) > 1}
     return hittade
+
+
+def tal(pris):
+    """'1 899,50 kr' blir 1899.5. Inget pris blir 0."""
+    s = re.sub(r"[^\d,.]", "", str(pris)).replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def fakta(html):
+    """Pris och lager ur sidans egna produktuppgifter (schema.org), de som butiken lämnar till Google. Okänt blir None."""
+    soppa, kr, finns = BeautifulSoup(html, "html.parser"), None, None
+
+    def ga(x):
+        nonlocal kr, finns
+        if isinstance(x, list):
+            for y in x:
+                ga(y)
+        elif isinstance(x, dict):
+            if "Offer" in str(x.get("@type")) and kr is None:
+                spec = x.get("priceSpecification")
+                p = x.get("price") or x.get("lowPrice") or (spec.get("price") if isinstance(spec, dict) else None)
+                if p:
+                    kr = tal(p)
+                    a = str(x.get("availability", ""))
+                    finns = False if re.search("OutOfStock|SoldOut|Discontinued", a) else True if re.search("InStock|Limited|InStoreOnly|OnlineOnly", a) else None
+            for y in x.values():
+                ga(y)
+    for s in soppa.find_all("script", type="application/ld+json"):
+        try:
+            ga(json.loads(s.string or "", strict=False))
+        except ValueError:
+            pass
+    if kr is None:
+        m = soppa.find("meta", property=re.compile("price:amount")) or soppa.find(attrs={"itemprop": "price"})
+        kr = tal(m.get("content") or m.get_text()) if m else None
+        a = soppa.find(attrs={"itemprop": "availability"}) or soppa.find("meta", property=re.compile("availability"))
+        if a and finns is None:
+            a = str(a.get("href") or a.get("content"))
+            finns = False if re.search("out|sold", a, re.I) else True if re.search("in ?stock", a, re.I) else None
+    return kr or None, finns
 
 
 def varor_shopify(text, b):
