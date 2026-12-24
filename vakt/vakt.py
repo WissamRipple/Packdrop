@@ -17,7 +17,7 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
-                  r"league|biljett|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
+                  r"league|biljett|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*celebrations: classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
@@ -329,7 +329,7 @@ def skanna(b, hamta=hamta, vila=1.5):
         titel = (re.findall(r"<title[^>]*>([^<]{0,80})", text) or ["?"])[0].strip()
         raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, rubrik: {titel}, länkar: {exempel})")
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
-    for v in alla.values():
+    for v in [*alla.values()] * 2:  # vissa skriver det två gånger
         v["namn"] = re.sub(r"^(?!pok[eé]mon (center|day|go)\b)pok[eé]?(mon)?\b( tcg)?\s*[-:,–]?\s*|,\s*från pok[eé]mon\.?$", "", v["namn"], flags=re.I).strip() or v["namn"]
     kort = {k: v for k, v in alla.items() if MED.search(v["namn"]) and not UTAN.search(v["namn"])}
     return per_varuhus(b, kort, hamta, vila) if b["typ"] == "ahlens" else kort

@@ -237,10 +237,10 @@ class Typ(unittest.TestCase):
 
     def test_tillbehor_sorteras_bort(self):
         for n in ("Evoretro Premium Acrylic Display Case for Pokemon Booster Box", "Phoenix Shield: Pokemon Elite Trainer Crystal Box", "Förvaringslåda (Boosters m.m. ingår ej)",
-                  "Foil Armor - 8 gram Humidity Control Pack Display (72 Packs)", "Booster Box Case", "Mumin Booster Pack", "Magikarp 4/12 - McDonald's Collection 2016", "Misty's Starmie - #121 - Hanada City Gym Deck",
+                  "Foil Armor - 8 gram Humidity Control Pack Display (72 Packs)", "Booster Box Case", "Claydol 15 - Celebrations: Classic Collection - Classic Collection", "Mumin Booster Pack", "Magikarp 4/12 - McDonald's Collection 2016", "Misty's Starmie - #121 - Hanada City Gym Deck",
                   "Re-Ment Pokemon Terrarium Collection Vol. 12", "Akrylhållare till Paldean Fates Premium Collection", "Boltund V Box Promo", "PET Protectors for Booster Display Boxes"):
             self.assertTrue(vakt.UTAN.search(n), n)
-        for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle"):
+        for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle", "30th Celebration Classic Collection Booster Pack", "2-Pack Blister 151"):
             self.assertFalse(vakt.UTAN.search(n), n)
 
 if __name__ == "__main__": unittest.main()
