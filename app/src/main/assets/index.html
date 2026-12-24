@@ -1,95 +1,180 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Packdrop</title>
-<meta name="claude:search" content="Förhandsvisning av appen Packdrop: välj stad och få en notis när en butik fyller på Pokémonkort. En enda skärm med stort stadsnamn, en ritad butikshylla och de senaste larmen. Svart botten med gult och lite rött. Visar exempel, inte riktiga larm.">
+<meta name="claude:search" content="Förhandsvisning av appen Packdrop: välj stad och få en notis när en butik fyller på Pokémonkort. Överst det senaste droppet på en gul yta med tecknade kortpaket, sedan val av varutyp, lista med larm och vilka butiker som vaktas. Svart, gult och lite rött. Visar exempel, inte riktiga larm.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:dark;--bg:#000;--text:#fff;--gul:#ffd500;--rod:#ff3b2f}
+:root{color-scheme:dark;--svart:#000;--yta:#1b1a17;--linje:#3a3832;--text:#fff;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a;--ljusrod:#ff5a4d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
-main{max-width:560px;min-height:100vh;min-height:100dvh;margin:auto;padding:28px 24px;display:flex;flex-direction:column}
+body{margin:0;background:var(--svart);color:var(--text);font:16px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
-button:focus-visible{outline:3px solid;outline-offset:4px;border-radius:4px}
-h1{margin:0;font-size:inherit}
-h1,.stad{font-weight:800;font-stretch:condensed;letter-spacing:-.035em;line-height:1.02}
-#namn,.stad,#lista a,.knapp{color:var(--gul)}
-#lista .ny{color:var(--rod);font-weight:700}
-#namn{font-size:clamp(44px,15.5vw,84px);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.14em}
-#info{margin:22px 0 0;max-width:30ch}
-#hylla{display:block;width:100%;margin:34px 0 26px}
-#lista{list-style:none;margin:0;padding:0}
-#lista li{padding:0 0 22px}
-#lista b{display:block}
-#lista time{float:right;padding-left:12px}
-#lista a{display:block;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-small{font-size:14px}
-footer{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px}
-.knapp{min-height:48px;text-decoration:underline;text-underline-offset:3px}
-#pa{margin-top:22px;background:var(--gul);color:var(--bg);padding:14px 22px;border-radius:99px;font-weight:700;align-self:flex-start}
-#val h1{font-size:30px;margin-bottom:22px}
-.stad{display:block;width:100%;font-size:clamp(36px,11vw,58px);padding:8px 0}
-#notis{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:520px;margin:auto;background:#fff;color:#000;border-radius:22px;padding:16px 20px;animation:ner .35s ease-out}
-#notis b{display:block}
+button:focus-visible,a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+h1,h2,.stad b,.logga{font-family:sans-serif-condensed,Roboto,"Arial Narrow",sans-serif;font-stretch:condensed;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+h2{font-size:27px;padding:34px 20px 14px}
+svg{display:block}
+.mitt{max-width:1000px;margin:auto}
+
+#topp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 20px;min-height:64px}
+.logga{font-size:26px;display:flex;align-items:center;gap:9px}
+#namn{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;padding:0 14px;border:2px solid var(--linje);border-radius:12px}
+#namn::after{content:"";border:5px solid transparent;border-top:6px solid var(--gul);margin-top:6px}
+
+#senast{background:repeating-conic-gradient(from 6deg at 50% 130px,#ffbe00 0 12deg,var(--gul) 12deg 24deg);color:#000;position:relative;overflow:hidden}
+#senast .bild{position:relative;height:236px}
+#senast .bild svg{position:absolute;inset:0;width:100%;height:100%}
+#senast .ord{position:relative;padding:0 20px 24px}
+#senast p{font-weight:600}
+#senast h1{font-size:clamp(33px,9.6vw,46px);margin:5px 0 8px;text-wrap:balance}
+#senast .pris{font-size:21px;font-weight:800}
+#senast .rad{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px}
+.till{background:#000;color:var(--gul);font-weight:700;padding:14px 20px;border-radius:12px;text-decoration:none;min-height:48px}
+.farsk{background:var(--rod);color:#fff;border-radius:6px;padding:2px 8px;font-weight:700}
+
+#pa{display:block;width:100%;background:var(--rod);color:#fff;font-weight:700;padding:16px 20px}
+#typer{display:flex;gap:9px;flex-wrap:wrap;padding:0 20px}
+#typer button{min-height:44px;padding:0 15px;border:2px solid var(--linje);border-radius:12px;font-weight:600}
+#typer [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}
+.hjalp{color:var(--dov);font-size:15px;padding:12px 20px 0}
+
+#lista{padding:0 20px;display:grid;gap:12px}
+.larm{background:var(--yta);border-radius:16px;overflow:hidden}
+.larm header{display:flex;justify-content:space-between;gap:12px;padding:14px 16px 6px}
+.larm header span{color:var(--dov);font-size:14px;display:block}
+.larm time{color:var(--dov);white-space:nowrap;font-size:15px}
+.larm time.ny{color:var(--ljusrod);font-weight:700}
+.vara{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:9px 16px;color:inherit;text-decoration:none}
+.vara:last-child{padding-bottom:16px}
+.vara svg{width:52px;height:62px;background:#403d35;border-radius:9px;padding:6px}
+.vara b{font-weight:600;line-height:1.25}
+.vara i{font-style:normal;font-weight:800;color:var(--gul);white-space:nowrap}
+.tomt{background:var(--yta);border-radius:16px;padding:20px;color:var(--dov)}
+
+#butiker{padding:0 20px}
+#butiker a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--linje);color:inherit;text-decoration:none}
+#butiker span{display:block;color:var(--dov);font-size:14px}
+#butiker i{font-style:normal;text-align:right;color:var(--dov);font-size:14px;flex:none}
+#butiker i b{display:block;color:var(--gul);font-size:22px;line-height:1.1}
+#butiker i.fel{color:var(--ljusrod)}
+footer{padding:26px 20px 34px;display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--dov);font-size:15px}
+#testa{min-height:48px;padding:0 18px;border:2px solid var(--gul);border-radius:12px;color:var(--gul);font-weight:700;flex:none}
+
+#val .gul{background:repeating-conic-gradient(from 6deg at 50% 175px,#ffbe00 0 12deg,var(--gul) 12deg 24deg);color:#000;padding:16px 20px 26px;overflow:hidden}
+#val .gul svg{width:100%;height:210px;margin:6px 0 16px}
+#val h1{font-size:clamp(38px,11.5vw,56px)}
+#val .gul p{font-weight:500;margin-top:8px;max-width:34ch}
+#stader{padding:6px 20px 30px}
+.stad{display:block;width:100%;padding:13px 0;border-bottom:1px solid var(--linje)}
+.stad b{display:block;font-size:31px;color:var(--gul)}
+.stad span{color:var(--dov);font-size:15px}
+
+#notis{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:480px;margin:auto;background:#fff;color:#000;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;animation:ner .35s ease-out}
+#notis svg{width:40px;height:46px}#notis b{display:block}
 @keyframes ner{from{transform:translateY(-140%)}}
 @media(prefers-reduced-motion:reduce){#notis{animation:none}}
+@media(min-width:700px){
+ #hem>.mitt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;align-items:start}
+ #topp,#pa{grid-column:1/-1}#senast{border-radius:0 24px 24px 0}#pa{grid-row:2}#senast{grid-area:3/1}#vakt{grid-area:4/1}#hoger{grid-column:2;grid-row:3/5;padding-bottom:30px}#hoger h2:first-child{padding-top:4px}
+ #stader{columns:2;column-gap:32px}.stad{break-inside:avoid}}
 </style></head><body>
-<main id="val" hidden><h1>Var bor du?</h1><div id="stader"></div></main>
-<main id="hem" hidden>
-  <h1><button id="namn" aria-label="Byt stad"></button></h1>
-  <p id="info"></p>
-  <button id="pa" hidden>Slå på notiser</button>
-  <svg id="hylla" viewBox="0 0 312 92" aria-hidden="true"></svg>
-  <ul id="lista"></ul>
-  <footer><span id="kollat"></span><button id="testa" class="knapp">Testa en notis</button></footer>
+<main id="val" hidden>
+  <div class="gul"><div class="mitt"><div class="logga">Packdrop</div><div id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
+  <div id="stader" class="mitt"></div>
+</main>
+<main id="hem" hidden><div class="mitt">
+  <div id="topp"><div class="logga"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 28V4l3-3 4 3 4-3 4 3 4-3 3 3v24z" fill="#ffd500"/><path d="M13 9l5 7-5 7-5-7z" fill="#e3170a"/></svg>Packdrop</div><button id="namn" aria-label="Byt stad"></button></div>
+  <button id="pa" hidden>Notiser är avstängda. Tryck här för att slå på dem.</button>
+  <section id="senast"></section>
+  <div id="hoger">
+    <h2>Vad vill du ha larm om?</h2><div id="typer"></div><p class="hjalp" id="typhjalp"></p>
+    <h2>Tidigare drops</h2><ul id="lista"></ul>
+  </div>
+  <div id="vakt"><h2 id="butikrubrik"></h2><div id="butiker"></div>
+    <footer><span id="kollat"></span><button id="testa">Testa en notis</button></footer></div>
+  </div>
 </main>
 <div id="notis" role="status" hidden></div>
 <script>{
-const STADER=['Göteborg','Stockholm','Malmö','Linköping','Karlstad','Örebro','Annan stad'];
+const STADER=[['Göteborg','Coolcard och SF Bokhandeln'],['Stockholm',"Coolcard, Dragon's Lair och SF Bokhandeln"],['Malmö','SF Bokhandeln'],['Linköping','SF Bokhandeln'],['Karlstad','Coolcard'],['Örebro','MTGbutiken'],['Annan stad','Butiker som bara finns på nätet']];
+const TYPER=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['ovrigt','Samlarboxar']];
 const $=i=>document.getElementById(i);
-const el=(t,text,far)=>{const e=document.createElement(t);if(text)e.textContent=text;far?.append(e);return e};
+const el=(t,text,far,klass)=>{const e=document.createElement(t);if(text)e.textContent=text;if(klass)e.className=klass;far?.append(e);return e};
 
-// I appen svarar telefonen. I webbläsaren visas exempel så att man kan känna på skärmen.
+// ---- Egna teckningar. Varje vara får form efter typ, och färg och motiv efter namn. ----
+const FARG=[['#e3170a','#7d0a03','#ffd500'],['#2a2823','#000','#ffd500'],['#fff','#cfc8b4','#e3170a'],['#ffd500','#b98900','#000']];
+const MOTIV=['M0-17C10-7 13 0 11 7 9 15-9 15-11 7-13 1-6-1-6-7-3-5-1-4 0-17z','M0-17 5-5 17-4 8 4 11 16 0 9-11 16-8 4-17-4-5-5z','M7-16A17 17 0 1 0 7 16 13 13 0 0 1 7-16z','M0-17 13 0 0 17-13 0z'];
+const tal=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const motiv=(n,x,y,k,f)=>`<path d="${MOTIV[n%4]}" transform="translate(${x} ${y}) scale(${k})" fill="${f}"/>`;
+const paket=(f,n)=>{const[a,b,c]=FARG[f];return`<path d="M2 88V6l5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5v82l-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4z" fill="${a}"/><path d="M42 6l10-5 5 5 5-5v87l-20 4z" fill="${b}" opacity=".45"/><path d="M2 14h60M2 80h60" stroke="${b}" stroke-width="2"/><circle cx="32" cy="46" r="23" fill="${c}"/>${motiv(n,32,46,1,a)}<path d="M8 18h5v58H8z" fill="#fff" opacity=".35"/>`};
+const lada=(f,n,hog)=>{const[a,b,c]=FARG[f],y=hog?8:26;return`<path d="M2 ${y+8}l10-8h50l-8 8z" fill="${c}"/><path d="M54 ${y+8}l8-8v74l-8 14z" fill="${b}"/><path d="M2 ${y+8}h52v${80-y}H2z" fill="${a}"/><path d="M2 ${y+18}h52" stroke="${b}" stroke-width="2"/>${motiv(n,28,hog?56:62,hog?1.1:.85,c)}`};
+const rita1=(typ,namn)=>{const h=tal(namn),f=h%3,n=h>>3;
+  return typ==='etb'?lada(f,n,true):typ==='display'?lada(f,n,false):typ==='ovrigt'?`<rect x="2" y="12" width="60" height="78" rx="9" fill="${FARG[f][1]}"/><rect x="6" y="16" width="52" height="70" rx="6" fill="${FARG[f][0]}"/><circle cx="32" cy="51" r="20" fill="${FARG[f][2]}"/>${motiv(n,32,51,.85,FARG[f][0])}`:paket(f,n)};
+const liten=(typ,namn)=>`<svg viewBox="0 0 64 94" aria-hidden="true">${rita1(typ,namn)}</svg>`;
+// Solfjäder med paket
+const scen=(typ,namn)=>{const st=(x,y,r,k,inre)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-32 -47)">${inre}</g>`,h=tal(namn);
+  return`<svg viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="200" cy="222" rx="128" ry="9" fill="#b98900" opacity=".55"/>${st(118,132,-17,1.65,paket(h%2?1:2,h>>2))}${st(282,132,17,1.65,paket(h%2?2:1,h>>4))}${st(200,122,0,2.1,typ==='booster'||!typ?paket(0,h>>3):rita1(typ,namn))}</svg>`};
+
+// ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
 const T=window.Telefon||(()=>{
-  const nu=Date.now(),m=6e4;let stad='';
+  const nu=Date.now(),m=6e4;let stad='',typer='';
+  const C='https://www.coolcard.se/category/pokmon',S='https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game',M='https://mtgbutiken.quickbutik.com/pokemon',D='https://dragonslair.se/collections/pokemon',G='https://tcgstore.se/';
   const larm=[
-    {id:'a',tid:nu-4*m,rubrik:'Coolcard har fyllt på',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],varor:[{namn:'Prismatic Evolutions Surprise Box',pris:'899 kr',url:'https://www.coolcard.se/category/pokmon'}]},
-    {id:'b',tid:nu-95*m,rubrik:'SF Bokhandeln har lagt upp nytt',plats:'Säljs i butiken',stader:['Göteborg','Stockholm','Malmö','Linköping'],varor:[{namn:'Delta Reign Elite Trainer Box',pris:'999 kr',url:'https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game'},{namn:'Delta Reign Booster Bundle',pris:'549 kr',url:'https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game'}]},
-    {id:'c',tid:nu-26*60*m,rubrik:'MTGbutiken har fyllt på',plats:'Webblagret',stader:['Örebro'],varor:[{namn:'Pitch Black Elite Trainer Box',pris:'795 kr',url:'https://mtgbutiken.quickbutik.com/pokemon'}]},
-    {id:'d',tid:nu-30*60*m,rubrik:'Tcgstore har fyllt på',plats:'Webblagret',stader:['*'],varor:[{namn:'Mega Evolution Booster Bundle',pris:'',url:'https://tcgstore.se/'}]}];
-  return{exempel:true,
-    lage:()=>JSON.stringify({stad,notiser:true,kollat:nu-3*m,larm:larm.filter(l=>l.stader.some(s=>s==='*'||s===stad))}),
-    valj(s){stad=s;rita()},tillat(){},
-    testa(){const n=$('notis');n.textContent='';el('b','Coolcard har fyllt på',n);el('span','Prismatic Evolutions Surprise Box, 899 kr',n);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(T.t);T.t=setTimeout(()=>n.hidden=true,4500)}};
+    {id:'a',tid:nu-4*m,butik:'Coolcard',rubrik:'Coolcard har fyllt på',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],varor:[{namn:'Prismatic Evolutions Surprise Box',typ:'ovrigt',pris:'899 kr',url:C}]},
+    {id:'b',tid:nu-95*m,butik:'SF Bokhandeln',rubrik:'SF Bokhandeln har lagt upp nytt',plats:'Säljs i butiken',stader:['Göteborg','Stockholm','Malmö','Linköping'],varor:[{namn:'Delta Reign Elite Trainer Box',typ:'etb',pris:'999 kr',url:S},{namn:'Delta Reign Booster Bundle',typ:'booster',pris:'549 kr',url:S}]},
+    {id:'e',tid:nu-5*60*m,butik:'MTGbutiken',rubrik:'MTGbutiken har fyllt på',plats:'Webblagret',stader:['Örebro'],varor:[{namn:'Pitch Black Elite Trainer Box',typ:'etb',pris:'795 kr',url:M}]},
+    {id:'d',tid:nu-26*60*m,butik:'Tcgstore',rubrik:'Tcgstore har fyllt på',plats:'Webblagret',stader:['*'],varor:[{namn:'Phantasmal Flames Booster Box',typ:'display',pris:'3 299 kr',url:G},{namn:'Lost Thunder Booster Pack',typ:'booster',pris:'410 kr',url:G}]}];
+  const butiker=[{namn:'Coolcard',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],lager:64,ok:true,url:C},{namn:'SF Bokhandeln',plats:'Larmar när nya varor läggs upp',stader:['Göteborg','Stockholm','Malmö','Linköping'],lager:-1,ok:true,url:S},{namn:"Dragon's Lair",plats:'Webblagret',stader:['Stockholm'],lager:38,ok:true,url:D},{namn:'MTGbutiken',plats:'Webblagret',stader:['Örebro'],lager:3,ok:true,url:M},{namn:'Tcgstore',plats:'Webblagret',stader:['*'],lager:210,ok:true,url:G}];
+  const har=l=>l.stader.some(s=>s==='*'||s===stad);
+  return{exempel:true,lage:()=>JSON.stringify({stad,typer,notiser:true,kollat:nu-3*m,larm:larm.filter(har),butiker:butiker.filter(har)}),
+    valj(s){stad=s;rita()},valjTyper(t){typer=t;rita()},tillat(){},
+    testa(){const n=$('notis');n.innerHTML=liten('ovrigt','Prismatic Evolutions Surprise Box');const d=el('div','',n);el('b','Coolcard har fyllt på',d);el('span','Prismatic Evolutions Surprise Box, 899 kr',d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(T.t);T.t=setTimeout(()=>n.hidden=true,4500)}};
 })();
 
 const klocka=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
-const nar=t=>{const d=new Date(t),i=new Date();if(d.toDateString()===i.toDateString())return klocka(t);
+const nar=t=>{const min=Math.max(0,Math.round((Date.now()-t)/6e4));if(min<60)return min<1?'nyss':min+' min sedan';
+  const d=new Date(t),i=new Date();if(d.toDateString()===i.toDateString())return klocka(t);
   i.setDate(i.getDate()-1);return d.toDateString()===i.toDateString()?'i går':d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
-
-// Hyllan är tom när inget hänt det senaste dygnet, annars står det ett paket per vara.
-const hylla=n=>{let s='<path d="M0 88h312" stroke="var(--gul)" stroke-width="7"/>';
-  for(let i=0;i<7;i++){const x=6+i*44,full=i<n;
-    s+=`<g transform="translate(${x} 0)"><path d="M0 84V6l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3v78z" fill="${full?'var(--gul)':'none'}" stroke="var(--gul)" stroke-width="2.5" stroke-linejoin="round" ${full?'':'stroke-dasharray="3 6" opacity=".6"'}/>${full?'<path d="M0 17h36M0 74h36" stroke="#000" stroke-width="2.5"/><path d="M18 30l11 16-11 16L7 46z" fill="var(--rod)"/>':''}</g>`}
-  $('hylla').innerHTML=s};
+const lank=(a,url)=>{if(/^https:/.test(url))a.href=url;a.target='_blank';a.rel='noopener';if(!T.exempel)a.onclick=e=>{e.preventDefault();T.oppna(url)};return a};
+const ny=t=>Date.now()-t<36e5;
 
 let byter=false;
 window.rita=()=>{
   const l=JSON.parse(T.lage()),val=byter||!l.stad;
   $('val').hidden=!val;$('hem').hidden=val;if(val)return;
-  $('namn').textContent=l.stad;
-  $('info').textContent=l.notiser?'Du får en notis så fort vi ser att en butik fyllt på Pokémonkort.':'Notiser är avstängda, så du missar larmen.';
-  $('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
-  hylla(l.larm.filter(x=>Date.now()-x.tid<864e5).reduce((a,x)=>a+x.varor.length,0));
+  const mina=(l.typer||'').split(',').filter(Boolean),but=l.butiker||[];
+  const larm=l.larm.map(x=>({...x,varor:x.varor.filter(v=>!mina.length||mina.includes(v.typ))})).filter(x=>x.varor.length);
+  $('namn').textContent=l.stad;$('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
+
+  const s=$('senast'),x=larm[0],v=x?.varor[0];s.textContent='';
+  el('div','',s,'bild').innerHTML=scen(v?.typ,v?.namn||'Packdrop');const o=el('div','',s,'ord');
+  if(v){const p=el('p','',o);el('span',nar(x.tid),p,ny(x.tid)?'farsk':'');p.append(' '+x.rubrik);
+    el('h1',v.namn,o);el('p',x.plats+(x.varor.length>1?`, och ${x.varor.length-1} till`:'')+(x.annons?'. Annonslänk':''),o);
+    const r=el('div','',o,'rad');el('span',v.pris,r,'pris');lank(el('a','Till '+x.butik,r,'till'),v.url)}
+  else{el('h1',mina.length?'Inget av det du valt har droppat':'Inget har droppat än',o);el('p','Vi håller koll. Det plingar när något kommer in.',o)}
+
+  const t=$('typer');t.textContent='';
+  const chip=(text,pa,ny)=>{const b=el('button',text,t);b.setAttribute('aria-pressed',pa);b.onclick=()=>T.valjTyper(ny)};
+  chip('Allt',!mina.length,'');
+  for(const[k,text]of TYPER){const pa=mina.includes(k);chip(text,pa,(pa?mina.filter(m=>m!==k):[...mina,k]).join(','))}
+  $('typhjalp').textContent=mina.length?'Du får bara notiser om det du valt.':'Du får notiser om allt som fylls på.';
+
   const u=$('lista');u.textContent='';
-  for(const x of l.larm){const li=el('li','',u);el('time',nar(x.tid),li).className=Date.now()-x.tid<36e5?'ny':'';el('b',x.rubrik,li);el('small',x.plats+(x.annons?'. Annonslänk':''),li);
-    for(const v of x.varor){const a=el('a',v.namn+(v.pris?', '+v.pris:''),li);if(/^https:/.test(v.url))a.href=v.url;a.target='_blank';a.rel='noopener';
-      if(T.exempel!==true)a.onclick=e=>{e.preventDefault();T.oppna(v.url)}}}
-  if(!l.larm.length)el('li','Inget påfyllt ännu.',u);
-  $('kollat').textContent=T.exempel?'Exempel, inte riktiga larm':l.kollat?'Butikerna kollades '+nar(l.kollat):'Ingen kontakt med butikerna ännu';
+  const resten=x?[...(x.varor.length>1?[{...x,varor:x.varor.slice(1)}]:[]),...larm.slice(1)]:[];
+  for(const y of resten){const li=el('li','',u,'larm'),h=el('header','',li),d=el('div','',h);el('b',y.rubrik,d);el('span',y.plats+(y.annons?'. Annonslänk':''),d);el('time',nar(y.tid),h,ny(y.tid)?'ny':'');
+    for(const w of y.varor){const a=lank(el('a','',li,'vara'),w.url);a.innerHTML=liten(w.typ,w.namn);el('b',w.namn,a);el('i',w.pris,a)}}
+  if(!resten.length)el('li','Här samlas allt som droppat.',u,'tomt');
+
+  $('butikrubrik').textContent=but.length?`Vi vaktar ${but.length} ${but.length===1?'butik':'butiker'} åt dig`:'Butiker';
+  const bu=$('butiker');bu.textContent='';
+  for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',b.plats,d);
+    if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('b',String(b.lager),i);i.append('i lager nu')}}
+  if(!but.length)el('p','Butikerna visas så fort appen fått kontakt.',bu,'tomt');
+  $('kollat').textContent=T.exempel?'Exempel, inte riktiga larm':l.kollat?'Senast kollat '+nar(l.kollat):'Ingen kontakt ännu';
 };
 window.bakat=()=>{if(!byter)return false;byter=false;rita();return true};
-for(const s of STADER){const b=el('button',s,$('stader'));b.className='stad';b.onclick=()=>{byter=false;T.valj(s);rita();scrollTo(0,0)}}
+$('valbild').innerHTML=scen('booster','Packdrop');
+for(const[s,vad]of STADER){const b=el('button','',$('stader'),'stad');el('b',s,b);el('span',vad,b);b.onclick=()=>{byter=false;T.valj(s);rita();scrollTo(0,0)}}
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
 $('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();
 rita();

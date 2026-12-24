@@ -21,6 +21,15 @@ PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 SPARA = 100          # så många larm ligger kvar i listan
 
 
+def typ(namn):
+    """Det användaren kan välja larm om: etb, display, booster eller ovrigt (samlarboxar, tins, lekar)."""
+    for t, m in (("etb", r"elite trainer|\betb\b"), ("display", r"booster (display )?box|display"),
+                 ("ovrigt", r"build ?& ?battle|\btins?\b|collection|samling|\bbox|\bdeck")):
+        if re.search(m, namn, re.I):
+            return t
+    return "booster"
+
+
 class Fel(Exception):
     pass
 
@@ -129,8 +138,8 @@ def gor_larm(b, varor, nu):
     vad = "har lagt upp nytt" if b["typ"] == "lista" else "har fyllt på"
     mall = b.get("annons", "")
     lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
-    return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"],
-            "annons": bool(mall), "varor": [{"namn": v["namn"], "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
+    return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"],
+            "annons": bool(mall), "varor": [{"namn": v["namn"], "typ": typ(v["namn"]), "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
 
 
 def main(mapp):
@@ -139,8 +148,13 @@ def main(mapp):
     las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
     lager, ut = las("lager.json", {}), las("larm.json", {"larm": []})
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
+    forr = {s["namn"]: s for s in ut.get("butiker", [])}
+    ut["butiker"] = []
     for b in butiker:
         nu = time.time()
+        status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else b["plats"],
+                  "stader": b["stader"], "url": b["hem"], "lager": forr.get(b["namn"], {}).get("lager", -1), "ok": False}
+        ut["butiker"].append(status)
         try:
             varor = skanna(b)
             lager[b["id"]], larm = jamfor(lager.get(b["id"]), varor, nu)
@@ -148,6 +162,7 @@ def main(mapp):
             print(f"::warning::{b['namn']}: {e}")
             continue
         ok += 1
+        status.update(ok=True, lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
         if larm:
             ut["larm"].insert(0, gor_larm(b, larm, nu))
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "

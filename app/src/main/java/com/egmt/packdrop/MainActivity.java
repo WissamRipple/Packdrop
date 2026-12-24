@@ -115,6 +115,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void valjTyper(String typer) {
+            Larm.minne(MainActivity.this).edit().putString("typer", typer).apply();
+            rita();
+        }
+
+        @JavascriptInterface
         public void tillat() {
             runOnUiThread(() -> {
                 // Har man sagt nej två gånger frågar Android inte mer. Då är det inställningarna som gäller.

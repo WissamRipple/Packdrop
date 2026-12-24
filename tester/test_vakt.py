@@ -74,4 +74,11 @@ class Jamfora(unittest.TestCase):
         l = vakt.gor_larm(b, [{"namn": "x", "pris": "", "url": "https://a.se/b?c"}], 1)
         self.assertTrue(l["annons"]); self.assertEqual(l["varor"][0]["url"], "https://klick.example/?till=https%3A%2F%2Fa.se%2Fb%3Fc")
 
+class Typ(unittest.TestCase):
+    def test_typ(self):
+        for n, t in {"Delta Reign Elite Trainer Box": "etb", "Phantasmal Flames Booster Box": "display", "Journey Together Booster Display Box": "display",
+                     "Delta Reign Booster Bundle": "booster", "Delta Reign 3-Pack Blister": "booster", "Mini Tin Box": "ovrigt",
+                     "Prismatic Evolutions Surprise Box": "ovrigt", "30th Celebration Battle Deck": "ovrigt"}.items():
+            self.assertEqual(vakt.typ(n), t, n)
+
 if __name__ == "__main__": unittest.main()

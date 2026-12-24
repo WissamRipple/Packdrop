@@ -61,7 +61,9 @@ final class Larm {
             long tid = l.getLong("tid");
             if (tid <= sist || !moget(tid, nu)) continue;
             nytt = Math.max(nytt, tid);
-            if (notis && nu - tid < FARSKT && galler(l, stad(c))) visa(c, l);
+            if (!notis || nu - tid >= FARSKT || !galler(l, stad(c))) continue;
+            JSONObject mitt = bara(l, typer(c));
+            if (mitt != null) visa(c, mitt);
         }
         minne(c).edit().putString("cache", svar.toString()).putLong("sist", nytt).apply();
     }
@@ -75,6 +77,18 @@ final class Larm {
         return false;
     }
 
+    /** Valda varutyper med komma emellan. Tomt betyder allt. */
+    static String typer(Context c) { return minne(c).getString("typer", ""); }
+
+    /** Samma larm med bara de varutyper man valt, eller null om inget blir kvar. */
+    static JSONObject bara(JSONObject l, String typer) throws JSONException {
+        if (typer.isEmpty()) return l;
+        JSONArray alla = l.getJSONArray("varor"), kvar = new JSONArray();
+        for (int i = 0; i < alla.length(); i++)
+            if (("," + typer + ",").contains("," + alla.getJSONObject(i).optString("typ") + ",")) kvar.put(alla.getJSONObject(i));
+        return kvar.length() == 0 ? null : new JSONObject(l.toString()).put("varor", kvar);
+    }
+
     /** Det skärmen visar: vald stad och de senaste larmen där. */
     static JSONObject lage(Context c) throws JSONException {
         String stad = stad(c);
@@ -85,7 +99,10 @@ final class Larm {
             JSONObject l = alla.getJSONObject(i);
             if (galler(l, stad) && moget(l.getLong("tid"), nu)) ut.put(l);
         }
-        return new JSONObject().put("stad", stad).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+        JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
+        for (int i = 0; butiker != null && i < butiker.length(); i++)
+            if (galler(butiker.getJSONObject(i), stad)) mina.put(butiker.getJSONObject(i));
+        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
     static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }
