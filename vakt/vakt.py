@@ -17,7 +17,7 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
-                  r"league|biljett|turnering|mystery|löskort|pack battle|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
+                  r"league|biljett|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
@@ -25,6 +25,8 @@ VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
+KOD = Path(__file__).read_bytes()
+FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -204,13 +206,13 @@ def varans_sida(v, hamta):
 def bekrafta(b, varor, hamta, vila=1):
     """Sista kontrollen före ett larm. Det som är slut på varans egen sida tas bort, och sidans pris gäller."""
     ut = []
-    for v in varor[:10]:
+    for v in varor[:25]:
         try:
             kr, finns = varans_sida(v, hamta)
             if b["typ"] == "shopify" and finns and fakta(hamta(v["url"]))[1] is False:
                 finns = False
-        except Exception:
-            kr, finns = None, None
+        except Exception:  # gick inte att kolla, då väntar larmet till nästa gång
+            continue
         time.sleep(vila)
         # Varor som bara säljs i butik står ofta som slut på nätet, där går det inte att läsa ut lagret så här.
         if finns is False and b["typ"] in ("html", "shopify"):
@@ -324,7 +326,8 @@ def skanna(b, hamta=hamta, vila=1.5):
         krav_kronor(b, alla, hamta)
     if not alla:
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
-        raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, länkar: {exempel})")
+        titel = (re.findall(r"<title[^>]*>([^<]{0,80})", text) or ["?"])[0].strip()
+        raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, rubrik: {titel}, länkar: {exempel})")
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
     for v in alla.values():
         v["namn"] = re.sub(r"^(?!pok[eé]mon (center|day|go)\b)pok[eé]?(mon)?\b( tcg)?\s*[-:,–]?\s*|,\s*från pok[eé]mon\.?$", "", v["namn"], flags=re.I).strip() or v["namn"]
@@ -377,7 +380,7 @@ def ett_larm(b, varor, nu):
     lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
     return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"], "nat": b["nat"],
             "annons": bool(mall), "varor": [{"namn": v["namn"], "typ": typ(v["namn"]), "bild": v.get("bild", "") if b.get("bilder", True) else "",
-                       "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
+                       "pris": v["pris"], "url": lank(v["url"])} for v in varor[:25]]}
 
 
 def i_lager(b, varor):
@@ -400,6 +403,10 @@ def main(mapp):
     lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
+    # Rensar larm som visat sig fel, och sådant som filtren numera sorterar bort.
+    for l in ut["larm"]:
+        l["varor"] = [v for v in l["varor"] if not UTAN.search(v["namn"])]
+    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA]
     ut["butiker"] = []
     priser = las("priser.json", {})
 
@@ -423,7 +430,9 @@ def main(mapp):
             if isinstance(varor, Exception):
                 raise varor
             # Ändras hur butiken läses börjar den om från noll, annars skulle allt gammalt larma som nytt.
-            id = b["id"] + "@" + hashlib.sha1(json.dumps([b["url"], b.get("lank"), b["typ"], b.get("kollektioner")]).encode()).hexdigest()[:6]
+            # Gäller både butikens inställningar och koden här, även filtren kan släppa fram gammalt.
+            laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
+            id = b["id"] + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KOD).hexdigest()[:6]
             ny, larm = jamfor(lager.get(id), varor, nu)
             lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
@@ -431,7 +440,13 @@ def main(mapp):
             if nu - status["svarade"] > GAMMALT:
                 hylla = [v for v in hylla if v["butik"] != b["namn"]]
             continue
-        larm = bekrafta(b, larm, hamta) if b["typ"] != "ahlens" else larm
+        if b["typ"] != "ahlens":
+            saker = bekrafta(b, larm, hamta)
+            for k, v in varor.items():  # det som inte gick att bekräfta räknas som slut och prövas igen nästa gång
+                if v in larm and v["url"] not in {s["url"] for s in saker}:
+                    v["lager"] = ny[k]["lager"] = False
+                    ny[k]["larmat"] = 0
+            larm = saker
         ok += 1
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
         hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] != "lista" else [])

@@ -119,8 +119,40 @@ class Jamfora(unittest.TestCase):
         ld = lambda p, l: '<script type="application/ld+json">{"@type":"Product","offers":{"@type":"Offer","price":"%s","availability":"https://schema.org/%s"}}</script>' % (p, l)
         sidor = {"a": ld("49.00", "InStock"), "b": ld("99", "OutOfStock"), "c": "ingen info", "d": "ingen info"}
         v = [{"namn": n, "pris": "59 kr", "url": n, "flera": n == "d"} for n in "abcde"]
-        self.assertEqual([(x["namn"], x["pris"]) for x in vakt.bekrafta(B["shinycards"], v, sidor.__getitem__, 0)], [("a", "49 kr"), ("c", "59 kr"), ("d", ""), ("e", "59 kr")])
+        self.assertEqual([(x["namn"], x["pris"]) for x in vakt.bekrafta(B["shinycards"], v, sidor.__getitem__, 0)], [("a", "49 kr"), ("c", "59 kr"), ("d", "")])  # e gick inte att kolla, då väntar larmet
         self.assertEqual([x["namn"] for x in vakt.bekrafta(B["sfbok"], v[:2], sidor.__getitem__, 0)], ["a", "b"])
+
+    def test_hela_korningen(self):
+        """Obekräftat larmar inte utan prövas igen, ändrade inställningar larmar inte alls, och felaktiga gamla larm rensas."""
+        import tempfile, io, contextlib
+        sida, nere = {"a": True, "b": False}, set()
+        ld = lambda u: '<script type="application/ld+json">{"@type":"Offer","price":59,"availability":"%s"}</script>' % ("InStock" if sida[u] else "OutOfStock")
+        def hamta(u):
+            if u in nere: raise OSError
+            return ld(u)
+        butik = {"id": "x", "namn": "X", "typ": "html", "plats": "", "stader": [], "nat": True, "hem": "h", "url": "u", "lank": "l", "sidor": 1}
+        with tempfile.TemporaryDirectory() as m:
+            m = Path(m); (m / "butiker.json").write_text(json.dumps([butik]))
+            gammalt = [{"id": "packsonpacks-1798153742", "varor": [{"namn": "Booster"}]}, {"id": "y-1", "varor": [{"namn": "Foil Armor Humidity Pack"}]}, {"id": "z-1", "varor": [{"namn": "151 Booster"}]}]
+            (m / "larm.json").write_text(json.dumps({"larm": gammalt}))
+            spara = vakt.skanna, vakt.hamta, vakt.__file__, vakt.time.sleep
+            def kor(**l):
+                vakt.skanna = lambda b: {k: {**x, "url": k} for k, x in v(**l).items()}
+                with contextlib.redirect_stdout(io.StringIO()): vakt.main(m)
+                return [[x["namn"] for x in y["varor"]] for y in json.loads((m / "larm.json").read_text())["larm"]]
+            try:
+                vakt.hamta, vakt.__file__, vakt.time.sleep = hamta, str(m / "vakt.py"), lambda s: None
+                self.assertEqual(kor(a=False, b=False, c=False), [["151 Booster"]])
+                nere.add("a")
+                self.assertEqual(kor(a=True, b=True), [["151 Booster"]])         # a svarar inte, b är slut på sin egen sida
+                nere.clear()
+                self.assertEqual(kor(a=True, b=True), [["a"], ["151 Booster"]])  # nu gick a att bekräfta
+                self.assertEqual(kor(a=True, b=True), [["a"], ["151 Booster"]])
+                sida["b"] = True
+                (m / "butiker.json").write_text(json.dumps([{**butik, "tyst": True}]))
+                self.assertEqual(kor(a=True, b=True), [["a"], ["151 Booster"]])  # läses på nytt sätt, börjar om tyst
+            finally:
+                vakt.skanna, vakt.hamta, vakt.__file__, vakt.time.sleep = spara
 
     def test_flera_priser(self):
         ld = '<script type="application/ld+json">{"@type":"Offer","price":49}</script>'
@@ -205,6 +237,7 @@ class Typ(unittest.TestCase):
 
     def test_tillbehor_sorteras_bort(self):
         for n in ("Evoretro Premium Acrylic Display Case for Pokemon Booster Box", "Phoenix Shield: Pokemon Elite Trainer Crystal Box", "Förvaringslåda (Boosters m.m. ingår ej)",
+                  "Foil Armor - 8 gram Humidity Control Pack Display (72 Packs)", "Booster Box Case", "Mumin Booster Pack", "Magikarp 4/12 - McDonald's Collection 2016", "Misty's Starmie - #121 - Hanada City Gym Deck",
                   "Re-Ment Pokemon Terrarium Collection Vol. 12", "Akrylhållare till Paldean Fates Premium Collection", "Boltund V Box Promo", "PET Protectors for Booster Display Boxes"):
             self.assertTrue(vakt.UTAN.search(n), n)
         for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle"):
