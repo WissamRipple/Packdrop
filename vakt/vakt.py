@@ -14,6 +14,7 @@ BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/Wissam
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
                   r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
+                  r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
@@ -164,7 +165,7 @@ def kronor(belopp):
 
 def varans_sida(v, hamta):
     """(pris, finns) enligt varans egen sida. Shopify har samma uppgifter i ett enklare format."""
-    if "cdn.shopify" in v.get("bild", ""):
+    if "cdn.shopify" in v.get("bild", "") and "/products/" in v["url"]:
         j = json.loads(hamta(v["url"] + ".js"))
         kr = [x["price"] for x in j["variants"] if x["available"] or not j["available"]]
         return (min(kr) / 100 if kr else None), j["available"]
@@ -220,7 +221,7 @@ def varor_shopify(text, b):
         finns = [v for v in p["variants"] if v.get("available")]
         pris = (finns or p["variants"] or [{}])[0].get("price")
         ut["/products/" + p["handle"]] = {
-            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "", "lager": bool(finns),
+            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "", "lager": bool(finns) and not SLUT.search(p["title"]),  # förköp räknas inte som i lager
             "url": f"{rot}/products/{p['handle']}"}
     return ut
 

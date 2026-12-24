@@ -161,7 +161,7 @@ nav [aria-current=page]{color:var(--gul)}
 <div id="notis" role="status" hidden></div>
 <script>{
 // Butiker som ligger i staden. Åhléns finns i alla städer i listan utom Annan stad.
-const FINNS={'Coolcard':['Göteborg','Stockholm','Karlstad'],'Mystery Shack':['Göteborg'],'SF Bokhandeln':['Göteborg','Stockholm','Malmö','Linköping'],"Dragon's Lair":['Stockholm'],'Speltrollet':['Stockholm'],'Swepoke':['Malmö'],'MTGbutiken':['Örebro'],'World of Board Games':['Umeå']};
+const FINNS={'Coolcard':['Göteborg','Stockholm','Karlstad'],'Mystery Shack':['Göteborg'],'SF Bokhandeln':['Göteborg','Stockholm','Malmö','Linköping'],"Dragon's Lair":['Stockholm'],'Speltrollet':['Stockholm'],'Alphaspel':['Stockholm'],'Swepoke':['Malmö'],'Spelgalaxen':['Malmö'],'MTGbutiken':['Örebro'],'World of Board Games':['Umeå'],'Röda Goblinen':['Västerås'],'RGB Kingz':['Helsingborg'],'Kortarkivet':['Halmstad']};
 const STORA=['Göteborg','Stockholm','Malmö','Uppsala','Linköping','Örebro','Karlstad','Umeå'];
 const STADER=[...STORA,...'Bollnäs Eskilstuna Falun Gävle Halmstad Helsingborg Jönköping Kalmar Karlskrona Katrineholm Kristianstad Lidköping Luleå Lund Mora Norrköping Norrtälje Nyköping Piteå Skellefteå Skövde Sundsvall Trollhättan Visby Västerås Växjö Ängelholm Östersund'.split(' ')];
 const vadFinns=s=>{const l=['Åhléns',...Object.keys(FINNS).filter(b=>FINNS[b].includes(s))];return l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]};
