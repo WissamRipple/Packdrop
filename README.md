@@ -9,6 +9,11 @@ Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan välja v
 Testversionen byggs vid varje push och hamnar under Releases som `Packdrop.apk`.
 Repot måste vara publikt, annars kan appen inte läsa larmen.
 
+## Bilder
+
+Vakten sparar bara länken till butikens egen produktbild. Appen visar bilden direkt från butiken, inget kopieras hit.
+Sätt `"bilder": false` på en butik i `butiker.json` för att visa appens teckningar i stället. Be om butikens okej innan appen släpps.
+
 ## Pengar
 
 1. **Annonslänkar.** Fyll i `annons` för en butik i `butiker.json`, med `{url}` där produktens adress ska in. Då går alla länkar den vägen och märks "Annonslänk" i appen, vilket marknadsföringslagen kräver.

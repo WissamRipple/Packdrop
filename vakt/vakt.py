@@ -42,6 +42,19 @@ def hamta(url):
         return s.read().decode("utf-8", "replace")
 
 
+def bildlank(img, bas):
+    """Adressen till butikens egen bild. Bilder som laddas in sent ligger i data-src eller srcset."""
+    if img is None:
+        return ""
+    for falt in ("data-src", "data-original", "data-srcset", "srcset", "src"):
+        delar = (img.get(falt) or "").strip().split()
+        if delar and not delar[0].startswith("data:"):
+            url = urllib.parse.urljoin(bas, delar[0].rstrip(","))
+            if url.startswith("https://"):
+                return url
+    return ""
+
+
 def varor_html(html, b):
     """Hittar varje produktlänk och letar upp det största block som bara handlar om den varan."""
     soppa, monster, hittade = BeautifulSoup(html, "html.parser"), re.compile(b["lank"]), {}
@@ -76,7 +89,7 @@ def varor_html(html, b):
             lager = True  # butiken skriver bara ut när något är slut
         if lager is None and not pris:
             continue
-        hittade[k] = {"namn": namn, "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
+        hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]), "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k)}
     return hittade
 
@@ -89,7 +102,7 @@ def varor_shopify(text, b):
         finns = [v for v in p["variants"] if v.get("available")]
         pris = (finns or p["variants"] or [{}])[0].get("price")
         ut["/products/" + p["handle"]] = {
-            "namn": p["title"], "pris": f"{float(pris):.0f} kr" if pris else "", "lager": bool(finns),
+            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": f"{float(pris):.0f} kr" if pris else "", "lager": bool(finns),
             "url": f"{rot}/products/{p['handle']}"}
     return ut
 
@@ -175,7 +188,8 @@ def ett_larm(b, varor, nu):
     mall = b.get("annons", "")
     lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
     return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"], "nat": b["nat"],
-            "annons": bool(mall), "varor": [{"namn": v["namn"], "typ": typ(v["namn"]), "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
+            "annons": bool(mall), "varor": [{"namn": v["namn"], "typ": typ(v["namn"]), "bild": v.get("bild", "") if b.get("bilder", True) else "",
+                       "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
 
 
 def main(mapp):

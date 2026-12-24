@@ -10,6 +10,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
 
 import org.json.JSONArray;
@@ -133,6 +135,8 @@ final class Larm {
                 .setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(c, id, oppna, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         if (l.optBoolean("annons")) n.setSubText("Annonslänk");
+        Bitmap bild = bild(varor.getJSONObject(0).optString("bild"));
+        if (bild != null) n.setLargeIcon(bild);
         c.getSystemService(NotificationManager.class).notify(id, n.build());
     }
 
@@ -141,7 +145,25 @@ final class Larm {
         return v.optString("namn") + (pris.isEmpty() ? "" : ", " + pris);
     }
 
-    private static String hamta(String url) throws IOException {
+    /** Butikens produktbild till notisen, nedskalad. Går den inte att hämta kommer notisen ändå. */
+    private static Bitmap bild(String url) {
+        if (!url.startsWith("https://")) return null;
+        try {
+            byte[] b = las(url);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(b, 0, b.length, o);
+            o.inSampleSize = Math.max(1, Math.max(o.outWidth, o.outHeight) / 400);
+            o.inJustDecodeBounds = false;
+            return BitmapFactory.decodeByteArray(b, 0, b.length, o);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static String hamta(String url) throws IOException { return new String(las(url), StandardCharsets.UTF_8); }
+
+    private static byte[] las(String url) throws IOException {
         HttpURLConnection k = (HttpURLConnection) new URL(url).openConnection();
         k.setConnectTimeout(15_000);
         k.setReadTimeout(15_000);
@@ -149,8 +171,11 @@ final class Larm {
         try (InputStream in = k.getInputStream()) {
             ByteArrayOutputStream ut = new ByteArrayOutputStream();
             byte[] b = new byte[8192];
-            for (int n; (n = in.read(b)) > 0; ) ut.write(b, 0, n);
-            return new String(ut.toByteArray(), StandardCharsets.UTF_8);
+            for (int n; (n = in.read(b)) > 0; ) {
+                ut.write(b, 0, n);
+                if (ut.size() > 8_000_000) throw new IOException("för stor fil");
+            }
+            return ut.toByteArray();
         } finally {
             k.disconnect();
         }

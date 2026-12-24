@@ -100,6 +100,17 @@ class Jamfora(unittest.TestCase):
         l, = vakt.gor_larm(b, [{"namn": "x", "pris": "", "url": "https://a.se/b?c"}], 1)
         self.assertTrue(l["annons"]); self.assertEqual(l["varor"][0]["url"], "https://klick.example/?till=https%3A%2F%2Fa.se%2Fb%3Fc")
 
+class Bilder(unittest.TestCase):
+    def test_bilder(self):
+        k = lambda i, img: f"<div><a href='/product/{i}'>{img}</a><h3><a href='/product/{i}'>Booster {i}</a></h3>9 kr I lager</div>"
+        html = k("a", "<img src='/b/a.jpg'>") + k("b", "<img src='data:image/gif;base64,R0' data-src='//cdn.se/b.jpg'>") + k("c", "<img srcset='https://x.se/c.jpg 200w, https://x.se/c2.jpg 400w'>") + k("d", "")
+        v = vakt.skanna(B["coolcard"], lambda u: html, 0)
+        self.assertEqual([x["bild"] for x in v.values()], ["https://www.coolcard.se/b/a.jpg", "https://cdn.se/b.jpg", "https://x.se/c.jpg", ""])
+        s = json.dumps({"products": [{"title": "Booster", "handle": "x", "variants": [{"available": True, "price": "9"}], "images": [{"src": "https://cdn.shopify.com/x.jpg"}]}]})
+        x, = vakt.varor_shopify(s, B["dragonslair"]).values()
+        self.assertEqual(vakt.gor_larm(B["dragonslair"], [x], 1)[0]["varor"][0]["bild"], "https://cdn.shopify.com/x.jpg")
+        self.assertEqual(vakt.gor_larm({**B["dragonslair"], "bilder": False}, [x], 1)[0]["varor"][0]["bild"], "")
+
 class Typ(unittest.TestCase):
     def test_typ(self):
         for n, t in {"Delta Reign Elite Trainer Box": "etb", "Phantasmal Flames Booster Box": "display", "Journey Together Booster Display Box": "display",

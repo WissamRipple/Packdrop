@@ -47,6 +47,9 @@ svg{display:block}
 .vara{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:9px 16px;color:inherit;text-decoration:none}
 .vara:last-child{padding-bottom:16px}
 .vara svg{width:52px;height:62px;background:#403d35;border-radius:9px;padding:6px}
+.foto{background:#fff;display:block;object-fit:contain}
+.vara .foto{width:52px;height:62px;border-radius:9px;padding:4px}
+#senast .bild .foto{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-104px 0 0 -100px;border-radius:18px;padding:12px;border:4px solid #000}
 .vara b{font-weight:600;line-height:1.25}
 .vara i{font-style:normal;font-weight:800;color:var(--gul);white-space:nowrap}
 .tomt{background:var(--yta);border-radius:16px;padding:20px;color:var(--dov)}
@@ -115,12 +118,15 @@ const tal=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const motiv=(n,x,y,k,f)=>`<path d="${MOTIV[n%4]}" transform="translate(${x} ${y}) scale(${k})" fill="${f}"/>`;
 const paket=(f,n)=>{const[a,b,c]=FARG[f];return`<path d="M2 88V6l5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5v82l-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4z" fill="${a}"/><path d="M42 6l10-5 5 5 5-5v87l-20 4z" fill="${b}" opacity=".45"/><path d="M2 14h60M2 80h60" stroke="${b}" stroke-width="2"/><circle cx="32" cy="46" r="23" fill="${c}"/>${motiv(n,32,46,1,a)}<path d="M8 18h5v58H8z" fill="#fff" opacity=".35"/>`};
 const lada=(f,n,hog)=>{const[a,b,c]=FARG[f],y=hog?8:26;return`<path d="M2 ${y+8}l10-8h50l-8 8z" fill="${c}"/><path d="M54 ${y+8}l8-8v74l-8 14z" fill="${b}"/><path d="M2 ${y+8}h52v${80-y}H2z" fill="${a}"/><path d="M2 ${y+18}h52" stroke="${b}" stroke-width="2"/>${motiv(n,28,hog?56:62,hog?1.1:.85,c)}`};
-const rita1=(typ,namn)=>{const h=tal(namn),f=h%3,n=h>>3;
+const rita1=(typ,namn)=>{const h=tal(namn),f=h%3,n=h>>>3;
   return typ==='etb'?lada(f,n,true):typ==='display'?lada(f,n,false):typ==='ovrigt'?`<rect x="2" y="12" width="60" height="78" rx="9" fill="${FARG[f][1]}"/><rect x="6" y="16" width="52" height="70" rx="6" fill="${FARG[f][0]}"/><circle cx="32" cy="51" r="20" fill="${FARG[f][2]}"/>${motiv(n,32,51,.85,FARG[f][0])}`:paket(f,n)};
 const liten=(typ,namn)=>`<svg viewBox="0 0 64 94" aria-hidden="true">${rita1(typ,namn)}</svg>`;
 // Solfjäder med paket
-const scen=(typ,namn)=>{const st=(x,y,r,k,inre)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-32 -47)">${inre}</g>`,h=tal(namn);
-  return`<svg viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="200" cy="222" rx="128" ry="9" fill="#b98900" opacity=".55"/>${st(118,132,-17,1.65,paket(h%2?1:2,h>>2))}${st(282,132,17,1.65,paket(h%2?2:1,h>>4))}${st(200,122,0,2.1,typ==='booster'||!typ?paket(0,h>>3):rita1(typ,namn))}</svg>`};
+const scen=(typ,namn,foto)=>{const st=(x,y,r,k,inre)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-32 -47)">${inre}</g>`,h=tal(namn);
+  return`<svg viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="200" cy="222" rx="128" ry="9" fill="#b98900" opacity=".55"/>${st(118,132,-17,1.65,paket(h%2?1:2,h>>>2))}${st(282,132,17,1.65,paket(h%2?2:1,h>>>4))}${foto?'':st(200,122,0,2.1,typ==='booster'||!typ?paket(0,h>>>3):rita1(typ,namn))}</svg>`};
+// Butikens egen produktbild. Finns ingen, eller går den inte att ladda, visas teckningen.
+const fotoEller=(v,rita,far)=>{const teckna=()=>far.innerHTML=rita('');if(!/^https:/.test(v?.bild||''))return teckna();
+  far.innerHTML=rita(v.bild);const i=new Image();i.className='foto';i.alt='';i.onerror=teckna;i.src=v.bild;far.append(i)};
 
 // ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
 const T=window.Telefon||(()=>{
@@ -156,7 +162,7 @@ window.rita=()=>{
   $('namn').textContent=l.stad;$('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
 
   const s=$('senast'),x=larm[0],v=x?.varor[0];s.textContent='';
-  el('div','',s,'bild').innerHTML=scen(v?.typ,v?.namn||'Packdrop');const o=el('div','',s,'ord');
+  fotoEller(v,f=>scen(v?.typ,v?.namn||'Packdrop',f),el('div','',s,'bild'));const o=el('div','',s,'ord');
   if(v){const p=el('p','',o);el('span',nar(x.tid),p,ny(x.tid)?'farsk':'');p.append(' '+x.rubrik);
     el('h1',v.namn,o);el('p',x.plats+(x.varor.length>1?`, och ${x.varor.length-1} till`:'')+(x.annons?'. Annonslänk':''),o);
     const r=el('div','',o,'rad');el('span',v.pris,r,'pris');lank(el('a','Till '+x.butik,r,'till'),v.url)}
@@ -174,7 +180,7 @@ window.rita=()=>{
   const u=$('lista');u.textContent='';
   const resten=x?[...(x.varor.length>1?[{...x,varor:x.varor.slice(1)}]:[]),...larm.slice(1)]:[];
   for(const y of resten){const li=el('li','',u,'larm'),h=el('header','',li),d=el('div','',h);el('b',y.rubrik,d);el('span',y.plats+(y.annons?'. Annonslänk':''),d);el('time',nar(y.tid),h,ny(y.tid)?'ny':'');
-    for(const w of y.varor){const a=lank(el('a','',li,'vara'),w.url);a.innerHTML=liten(w.typ,w.namn);el('b',w.namn,a);el('i',w.pris,a)}}
+    for(const w of y.varor){const a=lank(el('a','',li,'vara'),w.url);fotoEller(w,f=>f?'':liten(w.typ,w.namn),el('div','',a));el('b',w.namn,a);el('i',w.pris,a)}}
   if(!resten.length)el('li','Här samlas allt som droppat.',u,'tomt');
 
   $('butikrubrik').textContent=but.length?`Vi vaktar ${but.length} ${but.length===1?'butik':'butiker'} åt dig`:'Butiker';
