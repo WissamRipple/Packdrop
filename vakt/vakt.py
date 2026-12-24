@@ -15,6 +15,7 @@ MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collecti
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
                   r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
+                  r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
@@ -29,7 +30,7 @@ SPARA = 400          # så många larm ligger kvar i listan
 
 def typ(namn):
     """Det användaren kan välja larm om: etb, display, booster eller ovrigt (samlarboxar, tins, lekar)."""
-    for t, m in (("etb", r"elite trainer|\betb\b"), ("display", r"booster (display )?box|booster.*display|display.*booster|^(?!.*(set|tin)\b).*display"),
+    for t, m in (("etb", r"elite trainer|\betb\b"), ("display", r"booster (display )?box|japansk box|booster.*display|display.*booster|^(?!.*(set|tin)\b).*display"),
                  ("ovrigt", r"build ?& ?battle|\btins?\b|collection|samling|\bbox|\bdeck")):
         if re.search(m, namn, re.I):
             return t
@@ -41,7 +42,9 @@ class Fel(Exception):
 
 
 def hamta(url):
-    q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv"})
+    url = urllib.parse.quote(url, safe="%/:?=&#+,;@!$'()*~[]")
+    # Vakten körs från en dator i USA. Utan kakan visar en del butiker dollar eller priser utan moms.
+    q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK"})
     with urllib.request.urlopen(q, timeout=30) as s:
         return s.read().decode("utf-8", "replace")
 
@@ -126,6 +129,9 @@ def tal(pris):
 def fakta(html):
     """Pris och lager ur sidans egna produktuppgifter (schema.org), de som butiken lämnar till Google. Okänt blir None."""
     soppa, kr, finns = BeautifulSoup(html, "html.parser"), None, None
+    valuta = re.search(r'"priceCurrency"\s*:\s*"([A-Z]{3})"|price:currency"\s+content="([A-Z]{3})"', html)
+    if valuta and "SEK" not in valuta.groups():
+        raise Fel(f"priset är i {valuta.group(1) or valuta.group(2)}, inte kronor")
 
     def ga(x):
         nonlocal kr, finns
@@ -188,7 +194,7 @@ def bekrafta(b, varor, hamta, vila=1):
     return ut
 
 
-def redda_priser(varor, minne, hamta, nu, vila=1):
+def redda_priser(varor, minne, hamta, nu, vila=1, timmar=24, lita=False):
     """Priserna från vanliga butikssidor bekräftas på varans egen sida innan de visas. Svaret gäller ett dygn, så länge
     priset i listan är detsamma. Saknar sidan uppgifter får listans pris gälla, om det bara stod ett. Annars visas inget pris."""
     nytt, hamtade = {}, 0
@@ -196,21 +202,40 @@ def redda_priser(varor, minne, hamta, nu, vila=1):
         if "flera" not in v or v["lager"] is not True:
             continue
         gammal = minne.get(v["url"])
-        if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < 24 * 3600):
+        if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < (1 if gammal[3:] == [False] else timmar) * 3600):
             if hamtade >= 70:  # resten tas nästa gång
                 v["pris"] = ""
                 continue
             hamtade += 1
             try:
-                kr = varans_sida(v, hamta)[0]
+                kr, finns = varans_sida(v, hamta)
             except Exception:
                 v["pris"] = ""
                 continue
-            gammal = [v["pris"], kronor(kr) if kr else "" if v["flera"] else v["pris"], nu]
+            gammal = [v["pris"], kronor(kr) if kr else "" if v["flera"] else v["pris"], nu, finns]
             time.sleep(vila)
         nytt[v["url"]] = gammal
         v["pris"] = gammal[1]
+        if lita and gammal[3:] == [False]:
+            v["lager"] = False  # listan säger att den finns, men varans egen sida säger slut
     return nytt
+
+
+def krav_kronor(b, varor, hamta):
+    """Shopify kan svara i besökarens valuta. En varas egen sida måste säga SEK och samma pris, annars hoppas butiken över."""
+    prov = [v for v in varor.values() if v["lager"] and v["pris"]] or [v for v in varor.values() if v["pris"]]
+    if not prov:
+        return
+    oren = sum(tal(v["pris"]) % 1 > 0 for v in prov)
+    if len(prov) >= 5 and oren > len(prov) * 0.4:
+        raise Fel(f"{oren} av {len(prov)} priser slutar på ören, troligen utan moms")
+    for v in prov[:4]:
+        sida = hamta(v["url"])
+        m = re.search(r'price:currency"\s+content="([A-Z]{3})"|"priceCurrency"\s*:\s*"([A-Z]{3})"|"currency"\s*:\s*"([A-Z]{3})"', sida)
+        valuta, kr = next((g for g in m.groups() if g), "?") if m else "?", fakta(sida)[0]
+        if valuta == "SEK" and (kr is None or abs(kr - tal(v["pris"])) < 1):
+            return
+    raise Fel(f"kunde inte bekräfta priser i kronor ({valuta}, sidan {kr}, listan {v['pris']})")
 
 
 def varor_shopify(text, b):
@@ -219,7 +244,7 @@ def varor_shopify(text, b):
         if b.get("bara") and not re.search(b["bara"], f"{p['title']} {p.get('vendor', '')}", re.I):
             continue
         finns = [v for v in p["variants"] if v.get("available")]
-        pris = (finns or p["variants"] or [{}])[0].get("price")
+        pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
         ut["/products/" + p["handle"]] = {
             "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "", "lager": bool(finns) and not SLUT.search(p["title"]),  # förköp räknas inte som i lager
             "url": f"{rot}/products/{p['handle']}"}
@@ -266,6 +291,8 @@ def skanna(b, hamta=hamta, vila=1.5):
             continue
         alla.update(nya)
         time.sleep(vila)
+    if b["typ"] == "shopify":
+        krav_kronor(b, alla, hamta)
     if not alla:
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
         raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, länkar: {exempel})")
@@ -351,7 +378,7 @@ def main(mapp):
         try:
             varor = skanna(b)
             if b["typ"] in ("html", "lista"):
-                priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time())
+                priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time(), timmar=b.get("koll", 24), lita=b["typ"] == "html")
             return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
             return e

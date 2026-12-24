@@ -30,8 +30,14 @@ class Lasa(unittest.TestCase):
 
     def test_shopify(self):
         p = lambda t, a, ven="Pokémon": {"title": t, "handle": t.lower().replace(" ", "-"), "vendor": ven, "variants": [{"available": a, "price": "89.00"}]}
+        ld = '<script type="application/ld+json">{"@type":"Offer","price":"89.00","priceCurrency":"SEK"}</script>'
         sidor = {1: [p("Lost Thunder Booster Pack", True), p("Seto Kaiba Structure Deck", True, "Yu-Gi-Oh!")], 2: [p("Pitch Black Booster Bundle", False)]}
-        v = vakt.skanna(B["tcgstore"], lambda u: json.dumps({"products": sidor.get(int(u.split("page=")[1]), [])}), 0)
+        butik = lambda u: json.dumps({"products": sidor.get(int(u.split("page=")[1]), [])}) if "page=" in u else ld
+        v = vakt.skanna(B["tcgstore"], butik, 0)
+        with self.assertRaisesRegex(vakt.Fel, "kronor"):
+            vakt.skanna(B["tcgstore"], lambda u: butik(u).replace("SEK", "USD"), 0)
+        with self.assertRaisesRegex(vakt.Fel, "kronor"):
+            vakt.skanna(B["tcgstore"], lambda u: butik(u).replace('"price":"89.00","priceC', '"price":"8.90","priceC'), 0)
         self.assertEqual([(x["namn"], x["pris"], x["lager"]) for x in v.values()],
                          [("Lost Thunder Booster Pack", "89 kr", True), ("Pitch Black Booster Bundle", "89 kr", False)])
 
@@ -128,6 +134,17 @@ class Jamfora(unittest.TestCase):
         en = {1: {"namn": "x", "pris": "59 kr", "url": "a", "flera": False, "lager": True}}
         vakt.redda_priser(en, {}, lambda u: "inga uppgifter", 1e6, 0); self.assertEqual(en[1]["pris"], "59 kr")
         vakt.redda_priser(en, {}, trasig, 1e6, 0); self.assertEqual(en[1]["pris"], "")
+
+    def test_utan_moms(self):
+        v = {i: {"lager": True, "pris": "79,20 kr", "url": "u"} for i in range(6)}
+        with self.assertRaisesRegex(vakt.Fel, "moms"):
+            vakt.krav_kronor(B["goblinen"], v, lambda u: "")
+
+    def test_varans_sida_sager_slut(self):
+        ld = '<script type="application/ld+json">{"@type":"Offer","price":79,"priceCurrency":"SEK","availability":"OutOfStock"}</script>'
+        for lita in (True, False):
+            v = {1: {"namn": "x", "pris": "79 kr", "url": "a", "flera": False, "lager": True}}
+            vakt.redda_priser(v, {}, lambda u: ld, 1e6, 0, lita=lita); self.assertEqual(v[1]["lager"], not lita)
 
     def test_antal_bredvid_pris(self):
         html = "<div><a href='/product/n'>Nihil Zero (M3) Booster display (30 Paket)</a><span>30</span><b>999 kr</b> I lager</div><div><a href='/product/z'>Zygarde Collection</a><i>101</i> <b>1 749 kr</b> Köp</div>"

@@ -9,7 +9,8 @@ def butik(namn, varor):
     ut, ratt, fel, oklart = [], 0, 0, 0
     for v in varor:
         try:
-            kr, finns = vakt.varans_sida(v, vakt.hamta)
+            kr, finns = vakt.fakta(vakt.hamta(v["url"]))
+            if kr is None: kr, finns = vakt.varans_sida(v, vakt.hamta)
         except Exception as e:
             ut.append(f"  OKLART {v['namn'][:60]}: {e}"); oklart += 1; continue
         prisfel = kr and abs(kr - vakt.tal(v["pris"])) >= 1
