@@ -17,7 +17,7 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
-PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[\s\u00a0]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
+PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
@@ -95,16 +95,20 @@ def varor_html(html, b):
             lager = not SLUT.search(text)
         else:
             lager = False if SLUT.search(text) else True if FINNS.search(text) else None
-        pris = PRIS.search(text.replace(namn, " "))  # årtal i namnet får inte bli en del av priset
+        # Radbrytning mellan sidans delar, annars kan ett antal bredvid priset ("30" och "999 kr") bli 30 999 kr.
+        # Namnet tas bort av samma skäl, det kan sluta med ett årtal.
+        rader = "\n".join(s for s in kort.stripped_strings).replace(namn, "\n")
+        priser = PRIS.findall(rader)
+        pris = priser[0] if priser else ""
         if b["typ"] == "lista" and not pris:
             continue  # en länk i menyn, ingen vara
         if b.get("tyst") and lager is None and pris:
             lager = True  # butiken skriver bara ut när något är slut
         if lager is None and not pris:
             continue
-        hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
+        hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k),
-                      "flera": len({tal(p) for p in PRIS.findall(text.replace(namn, " "))}) > 1}
+                      "flera": len({tal(p) for p in priser}) > 1}
     return hittade
 
 
@@ -183,21 +187,24 @@ def bekrafta(b, varor, hamta, vila=1):
 
 
 def redda_priser(varor, minne, hamta, nu, vila=1):
-    """Står flera priser vid en vara (rea) är det varans egen sida som avgör. Svaret sparas i sex timmar. Vet vi inte visas inget pris."""
-    nytt = {}
+    """Priserna från vanliga butikssidor bekräftas på varans egen sida innan de visas. Svaret gäller ett dygn, så länge
+    priset i listan är detsamma. Saknar sidan uppgifter får listans pris gälla, om det bara stod ett. Annars visas inget pris."""
+    nytt, hamtade = {}, 0
     for v in varor.values():
-        if not v.get("flera"):
+        if "flera" not in v or v["lager"] is not True:
             continue
         gammal = minne.get(v["url"])
-        if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < 6 * 3600):
-            if len(nytt) >= 60:
+        if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < 24 * 3600):
+            if hamtade >= 70:  # resten tas nästa gång
                 v["pris"] = ""
                 continue
+            hamtade += 1
             try:
                 kr = varans_sida(v, hamta)[0]
             except Exception:
-                kr = None
-            gammal = [v["pris"], kronor(kr) if kr else "", nu]
+                v["pris"] = ""
+                continue
+            gammal = [v["pris"], kronor(kr) if kr else "" if v["flera"] else v["pris"], nu]
             time.sleep(vila)
         nytt[v["url"]] = gammal
         v["pris"] = gammal[1]
@@ -334,12 +341,16 @@ def main(mapp):
     las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
     lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
-    priser = las("priser.json", {})
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
     ut["butiker"] = []
+    priser = las("priser.json", {})
+
     def prova(b):
         try:
-            return skanna(b)
+            varor = skanna(b)
+            if b["typ"] in ("html", "lista"):
+                priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time())
+            return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
             return e
     with ThreadPoolExecutor(len(butiker)) as p:  # olika butiker samtidigt, men en sida i taget hos var och en
@@ -362,7 +373,6 @@ def main(mapp):
             if nu - status["svarade"] > GAMMALT:
                 hylla = [v for v in hylla if v["butik"] != b["namn"]]
             continue
-        priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, nu)
         larm = bekrafta(b, larm, hamta) if b["typ"] != "ahlens" else larm
         ok += 1
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.

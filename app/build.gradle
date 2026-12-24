@@ -11,8 +11,8 @@ android {
         applicationId 'com.egmt.packdrop'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '0.1'
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "0.${System.getenv('GITHUB_RUN_NUMBER') ?: '1'}"
         buildConfigField 'String', 'DATA_URL', "\"https://raw.githubusercontent.com/${repo}/data/\""
         // Så många minuter senare får gratisanvändare larmet när Plus finns. 0 i testversionen: alla får det direkt.
         buildConfigField 'int', 'GRATIS_VANTAN_MIN', '0'

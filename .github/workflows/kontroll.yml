@@ -18,7 +18,7 @@ jobs:
       - run: |
           mkdir -p ut
           python -u vakt/vakt.py ut 2>&1 | tee ut/logg.txt
-          python -u tester/kontroll.py ut/varor.json 15 2>&1 | tee ut/kontroll.txt
+          python -u tester/kontroll.py ut/varor.json 25 2>&1 | tee ut/kontroll.txt
       - env: { TOKEN: '${{ github.token }}' }
         run: |
           cd ut && echo "$GITHUB_SHA" > sha.txt && git init -qb kontroll

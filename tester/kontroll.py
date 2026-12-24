@@ -25,7 +25,9 @@ def butik(namn, varor):
 
 alla, n = json.loads(Path(sys.argv[1]).read_text("utf-8")), int(sys.argv[2]) if len(sys.argv) > 2 else 12
 grupper = {}
-for v in alla: grupper.setdefault(v["butik"], []).append(v)
+print(f"{sum(not v['pris'] for v in alla)} av {len(alla)} varor visas utan pris tills det är bekräftat")
+for v in alla:
+    if v["pris"]: grupper.setdefault(v["butik"], []).append(v)
 random.shuffle(alla)
 with ThreadPoolExecutor(12) as p:
     for rader in p.map(lambda g: butik(g[0], random.sample(g[1], min(n, len(g[1])))), grupper.items()): print("\n".join(rader))

@@ -118,13 +118,20 @@ class Jamfora(unittest.TestCase):
 
     def test_flera_priser(self):
         ld = '<script type="application/ld+json">{"@type":"Offer","price":49}</script>'
-        rea = lambda: {1: {"namn": "x", "pris": "59 kr", "url": "a", "flera": True}, 2: {"namn": "y", "pris": "9 kr", "url": "b", "flera": False}}
+        rea = lambda: {1: {"namn": "x", "pris": "59 kr", "url": "a", "flera": True, "lager": True}, 2: {"namn": "y", "pris": "9 kr", "url": "b", "lager": True}}
         v = rea(); minne = vakt.redda_priser(v, {}, lambda u: ld, 1e6, 0)
         self.assertEqual((v[1]["pris"], v[2]["pris"]), ("49 kr", "9 kr"))
         def trasig(u): raise OSError
         v = rea(); vakt.redda_priser(v, minne, trasig, 1e6 + 600, 0); self.assertEqual(v[1]["pris"], "49 kr")
         v = rea(); vakt.redda_priser(v, minne, trasig, 1e6 + 9e4, 0); self.assertEqual(v[1]["pris"], "")
         self.assertEqual((vakt.kronor(1899), vakt.kronor(35.6), vakt.PRIS.search("01 129 kr").group()), ("1 899 kr", "35,60 kr", "129 kr"))
+        en = {1: {"namn": "x", "pris": "59 kr", "url": "a", "flera": False, "lager": True}}
+        vakt.redda_priser(en, {}, lambda u: "inga uppgifter", 1e6, 0); self.assertEqual(en[1]["pris"], "59 kr")
+        vakt.redda_priser(en, {}, trasig, 1e6, 0); self.assertEqual(en[1]["pris"], "")
+
+    def test_antal_bredvid_pris(self):
+        html = "<div><a href='/product/n'>Nihil Zero (M3) Booster display (30 Paket)</a><span>30</span><b>999 kr</b> I lager</div><div><a href='/product/z'>Zygarde Collection</a><i>101</i> <b>1 749 kr</b> Köp</div>"
+        self.assertEqual([x["pris"] for x in vakt.skanna(B["coolcard"], lambda u: html, 0).values()], ["999 kr", "1 749 kr"])
 
     def test_annonslank(self):
         b = {**B["coolcard"], "annons": "https://klick.example/?till={url}"}
