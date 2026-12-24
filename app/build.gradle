@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 // Appen läser larmen från samma repo som den byggs i.
-def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Kortlarm'
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/PackPing'
 
 android {
-    namespace 'com.egmt.kortlarm'
+    namespace 'com.egmt.packping'
     compileSdk 36
     buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.egmt.kortlarm'
+        applicationId 'com.egmt.packping'
         minSdk 26
         targetSdk 36
         versionCode 1

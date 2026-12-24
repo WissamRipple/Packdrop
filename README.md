@@ -1,4 +1,4 @@
-# Kortlarm
+# PackPing
 
 Välj stad, få en notis när en butik fyller på Pokémonkort. Inget mer.
 
@@ -6,7 +6,7 @@ Välj stad, få en notis när en butik fyller på Pokémonkort. Inget mer.
 - `vakt/` Vakten som läser butikernas sidor. Körs av GitHub Actions var tionde minut och sparar larmen i grenen `data`.
 - `vakt/butiker.json` Butikerna. En ny Shopify-butik är tre rader.
 
-Testversionen byggs vid varje push och hamnar under Releases som `Kortlarm.apk`.
+Testversionen byggs vid varje push och hamnar under Releases som `PackPing.apk`.
 Repot måste vara publikt, annars kan appen inte läsa larmen.
 
 ## Pengar
