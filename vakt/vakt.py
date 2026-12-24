@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-BOT = "PafylltBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Pafyllt)"
+BOT = "KortlarmBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Kortlarm)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)

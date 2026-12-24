@@ -45,5 +45,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - run: |
-          mv app-debug.apk Pafyllt.apk
-          gh release create "test-${{ github.run_number }}" Pafyllt.apk --prerelease --target "$GITHUB_SHA" --title "Påfyllt testversion ${{ github.run_number }}" --notes "Ladda ner Pafyllt.apk i mobilen och öppna den."
+          mv app-debug.apk Kortlarm.apk
+          gh release create "test-${{ github.run_number }}" Kortlarm.apk --prerelease --target "$GITHUB_SHA" --title "Kortlarm testversion ${{ github.run_number }}" --notes "Ladda ner Kortlarm.apk i mobilen och öppna den."

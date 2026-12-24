@@ -1,4 +1,4 @@
-package com.egmt.pafyllt;
+package com.egmt.kortlarm;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -32,7 +32,7 @@ final class Larm {
 
     private Larm() { }
 
-    static SharedPreferences minne(Context c) { return c.getSharedPreferences("pafyllt", Context.MODE_PRIVATE); }
+    static SharedPreferences minne(Context c) { return c.getSharedPreferences("kortlarm", Context.MODE_PRIVATE); }
 
     static String stad(Context c) { return minne(c).getString("stad", ""); }
 
@@ -92,7 +92,7 @@ final class Larm {
 
     static void kanal(Context c) {
         c.getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(KANAL, "Påfyllt i butik", NotificationManager.IMPORTANCE_HIGH));
+                new NotificationChannel(KANAL, "Larm från butikerna", NotificationManager.IMPORTANCE_HIGH));
     }
 
     static void visa(Context c, JSONObject l) throws JSONException {

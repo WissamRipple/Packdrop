@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 // Appen läser larmen från samma repo som den byggs i.
-def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Pafyllt'
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Kortlarm'
 
 android {
-    namespace 'com.egmt.pafyllt'
+    namespace 'com.egmt.kortlarm'
     compileSdk 36
     buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.egmt.pafyllt'
+        applicationId 'com.egmt.kortlarm'
         minSdk 26
         targetSdk 36
         versionCode 1
