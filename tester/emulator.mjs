@@ -1,7 +1,7 @@
 // Provar den riktiga appen på en emulator: välj stad, få en testnotis och kör bakgrundsjobbet.
 import{execFileSync as x}from'node:child_process';
 import{mkdirSync,writeFileSync}from'node:fs';
-const P='com.egmt.packping',sleep=t=>new Promise(r=>setTimeout(r,t));
+const P='com.egmt.packdrop',sleep=t=>new Promise(r=>setTimeout(r,t));
 const adb=(...a)=>x('adb',a,{encoding:'utf8',maxBuffer:5e7});
 mkdirSync('bilder',{recursive:true});let bad=0;
 const pic=n=>writeFileSync(`bilder/${n}.png`,x('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
@@ -19,9 +19,9 @@ try{
   await js("document.querySelector('.stad').click()");await sleep(3000);
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
-  ok(/com\.egmt\.packping\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
+  ok(/com\.egmt\.packdrop\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
   await js("document.querySelector('#testa').click()");
-  ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från PackPing'),20000),'testnotisen kom');
+  ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packdrop'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');
   adb('shell','cmd','jobscheduler','run','-f',P,'1');await sleep(8000);
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}

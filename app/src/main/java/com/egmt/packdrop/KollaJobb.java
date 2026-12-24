@@ -1,4 +1,4 @@
-package com.egmt.packping;
+package com.egmt.packdrop;
 
 import android.app.job.JobParameters;
 import android.app.job.JobService;
@@ -12,7 +12,7 @@ public class KollaJobb extends JobService {
             try {
                 Larm.synka(getApplicationContext(), true);
             } catch (Exception e) {
-                Log.w("PackPing", "Kunde inte hämta larm, försöker igen nästa gång", e);
+                Log.w("Packdrop", "Kunde inte hämta larm, försöker igen nästa gång", e);
             }
             jobFinished(p, false);
         }).start();

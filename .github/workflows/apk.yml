@@ -45,5 +45,5 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - run: |
-          mv app-debug.apk PackPing.apk
-          gh release create "test-${{ github.run_number }}" PackPing.apk --prerelease --target "$GITHUB_SHA" --title "PackPing testversion ${{ github.run_number }}" --notes "Ladda ner PackPing.apk i mobilen och öppna den."
+          mv app-debug.apk Packdrop.apk
+          gh release create "test-${{ github.run_number }}" Packdrop.apk --prerelease --target "$GITHUB_SHA" --title "Packdrop testversion ${{ github.run_number }}" --notes "Ladda ner Packdrop.apk i mobilen och öppna den."

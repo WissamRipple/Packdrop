@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 // Appen läser larmen från samma repo som den byggs i.
-def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/PackPing'
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Packdrop'
 
 android {
-    namespace 'com.egmt.packping'
+    namespace 'com.egmt.packdrop'
     compileSdk 36
     buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.egmt.packping'
+        applicationId 'com.egmt.packdrop'
         minSdk 26
         targetSdk 36
         versionCode 1

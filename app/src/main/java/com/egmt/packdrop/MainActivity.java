@@ -1,4 +1,4 @@
-package com.egmt.packping;
+package com.egmt.packdrop;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
             try {
                 Larm.synka(getApplicationContext(), false);
             } catch (Exception e) {
-                Log.w("PackPing", "Kunde inte hämta larm", e);
+                Log.w("Packdrop", "Kunde inte hämta larm", e);
             }
             rita();
         }).start();
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         public void testa() {
             try {
                 JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=pokemonkort");
-                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("rubrik", "Testlarm från PackPing").put("varor", new JSONArray().put(vara)));
+                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("rubrik", "Testlarm från Packdrop").put("varor", new JSONArray().put(vara)));
             } catch (JSONException ignored) { }
         }
     }
