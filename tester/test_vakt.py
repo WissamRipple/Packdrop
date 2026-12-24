@@ -140,6 +140,8 @@ class Jamfora(unittest.TestCase):
         ld = lambda *x: '<script type="application/ld+json">' + json.dumps({"@type": "Product", "offers": list(x)}) + "</script>"
         self.assertEqual(vakt.fakta(ld(o(299, "OutOfStock"), o(349, "InStock"), o(399, "InStock"))), (349, True))
         self.assertEqual(vakt.fakta(ld(o(299, "OutOfStock"), o(349, "OutOfStock"))), (299, False))
+        grupp = {"@type": "ProductGroup", "hasVariant": [{"@type": "Product", "offers": o(2699, "OutOfStock")}, {"@type": "Product", "offers": o(2999, "InStock")}]}
+        self.assertEqual(vakt.fakta('<script type="application/ld+json">' + json.dumps(grupp) + "</script>"), (2999, True))
         self.assertEqual([vakt.tal(x) for x in ("3.295", "3.295,50", "3295.00", "1 899 kr", "79,20 kr", "79.2")], [3295, 3295.5, 3295, 1899, 79.2, 79.2])
 
     def test_utan_moms(self):

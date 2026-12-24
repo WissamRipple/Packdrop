@@ -17,7 +17,7 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
-                  r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
+                  r"league|biljett|turnering|mystery|löskort|pack battle|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
@@ -140,9 +140,10 @@ def fakta(html):
             for y in x:
                 ga(y)
         elif isinstance(x, dict):
-            if isinstance(x.get("offers"), list) and kr is None:  # flera varianter: billigaste som finns
+            flera = next((x[n] for n in ("hasVariant", "offers") if isinstance(x.get(n), list)), None)
+            if flera and kr is None:  # flera varianter: billigaste som finns
                 alla = []
-                for y in x["offers"]:
+                for y in flera:
                     kr = finns = None
                     ga(y)
                     alla.append((finns, kr))
@@ -257,7 +258,7 @@ def krav_kronor(b, varor, hamta):
 def varor_shopify(text, b):
     rot, ut = "https://" + urllib.parse.urlsplit(b["url"]).netloc, {}
     for p in json.loads(text)["products"]:
-        if b.get("bara") and not re.search(b["bara"], f"{p['title']} {p.get('vendor', '')}", re.I):
+        if b.get("bara") and not re.search(b["bara"], f"{p['title']} {p.get('vendor', '')} {p.get('product_type', '')} {p.get('tags', '')}", re.I):
             continue
         finns = [v for v in p["variants"] if v.get("available")]
         pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
