@@ -161,8 +161,15 @@ class Hylla(unittest.TestCase):
 class Typ(unittest.TestCase):
     def test_typ(self):
         for n, t in {"Delta Reign Elite Trainer Box": "etb", "Phantasmal Flames Booster Box": "display", "Journey Together Booster Display Box": "display",
-                     "Delta Reign Booster Bundle": "booster", "Delta Reign 3-Pack Blister": "booster", "Mini Tin Box": "ovrigt",
+                     "Delta Reign Booster Bundle": "booster", "Delta Reign 3-Pack Blister": "booster", "Mini Tin Box": "ovrigt", "Lumiose City Mini Tin Display": "ovrigt", "Card Display Set Gift Box Eevee": "ovrigt", "Nihil Zero (M3) Booster display (30 Paket)": "display",
                      "Prismatic Evolutions Surprise Box": "ovrigt", "30th Celebration Battle Deck": "ovrigt"}.items():
             self.assertEqual(vakt.typ(n), t, n)
+
+    def test_tillbehor_sorteras_bort(self):
+        for n in ("Evoretro Premium Acrylic Display Case for Pokemon Booster Box", "Phoenix Shield: Pokemon Elite Trainer Crystal Box", "Förvaringslåda (Boosters m.m. ingår ej)",
+                  "Re-Ment Pokemon Terrarium Collection Vol. 12", "Akrylhållare till Paldean Fates Premium Collection", "Boltund V Box Promo", "PET Protectors for Booster Display Boxes"):
+            self.assertTrue(vakt.UTAN.search(n), n)
+        for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle"):
+            self.assertFalse(vakt.UTAN.search(n), n)
 
 if __name__ == "__main__": unittest.main()

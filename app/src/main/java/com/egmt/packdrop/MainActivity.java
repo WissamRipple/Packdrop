@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
             rita();
             try {
                 Larm.synkaVaror(getApplicationContext());
+                Larm.synkaVersion(getApplicationContext());
                 runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.nyaVaror&&nyaVaror()", null); });
             } catch (Exception e) {
                 Log.w("Packdrop", "Kunde inte hämta varorna", e);

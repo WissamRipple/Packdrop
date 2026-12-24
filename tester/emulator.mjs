@@ -19,6 +19,7 @@ try{
   await js("document.querySelector('.stad').click()");await sleep(3000);
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
+  ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),30000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
   ok(/com\.egmt\.packdrop\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
   ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt.length===1"),'en jakt sparas i telefonen');pic('2b-jakt');

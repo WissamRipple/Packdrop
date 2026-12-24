@@ -38,6 +38,21 @@ svg{display:block}
 .jagad{background:var(--rod);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;font-size:13px;white-space:nowrap}
 .tips{margin:20px 20px 0;padding:16px;border:2px dashed #6b6655;border-radius:16px;width:calc(100% - 40px);display:flex;gap:14px;align-items:center}
 .tips svg{width:38px;height:54px;flex:none}.tips b{color:var(--gul)}
+.rhuvud{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:28px 20px 12px}
+.rhuvud h2{padding:0}.rhuvud p{color:var(--dov);font-size:14px;margin-top:3px}
+.rhuvud button{color:var(--gul);font-weight:700;min-height:44px;flex:none;text-decoration:underline;text-underline-offset:3px}
+.rad2{display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}
+.rad2::-webkit-scrollbar{display:none}
+.kort{flex:0 0 156px;scroll-snap-align:start;background:var(--yta);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none;display:flex;flex-direction:column}
+.kort>div:first-child{height:148px;background:#403d35;display:grid;place-items:center}
+.kort>div:first-child:has(.foto){background:#fff}
+.kort svg{height:112px}.kort .foto{width:100%;height:148px;padding:10px}
+.kort .t{padding:11px 12px 13px;display:flex;flex-direction:column;flex:1;gap:3px}
+.kort b{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.kort i{font-style:normal;font-weight:800;font-size:19px;color:var(--gul);margin-top:auto}
+.kort span{color:var(--dov);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kort.j{box-shadow:inset 0 0 0 3px var(--rod)}
+#nyversion{display:block;width:100%;background:#fff;color:#000;font-weight:700;padding:14px 20px}
 .chips{display:flex;gap:9px;flex-wrap:wrap;padding:0 20px}
 .chips button{min-height:44px;padding:0 15px;border:2px solid var(--linje);border-radius:12px;font-weight:600}
 .chips [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}
@@ -110,10 +125,10 @@ nav [aria-current=page]{color:var(--gul)}
 <main id="hem" hidden><div class="mitt">
   <div id="topp"><div class="logga"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 28V4l3-3 4 3 4-3 4 3 4-3 3 3v24z" fill="#ffd500"/><path d="M13 9l5 7-5 7-5-7z" fill="#e3170a"/></svg>Packdrop</div><button id="namn" aria-label="Byt stad"></button></div>
   <button id="pa" hidden>Notiser är avstängda. Tryck här för att slå på dem.</button>
-  <div id="f-drops" class="delad">
+  <div id="f-drops"><button id="nyversion" hidden>Ny version av Packdrop finns. Tryck här för att uppdatera.</button><div class="delad">
     <div><section id="senast"></section><button id="tips" class="tips" hidden></button></div>
-    <div><h2>Tidigare drops</h2><ul id="lista"></ul><p class="fot"><span id="kollat"></span></p></div>
-  </div>
+    <div id="dropdel"><h2 id="listrubrik">Tidigare drops</h2><ul id="lista"></ul><div id="forsta"></div></div>
+  </div><div id="hyllor"></div><p class="fot"><span id="kollat"></span></p></div>
   <div id="f-lager" hidden>
     <h2>I lager just nu</h2>
     <div class="falt"><input id="sokvara" type="search" placeholder="Sök set eller produkt" aria-label="Sök set eller produkt" autocomplete="off"></div>
@@ -173,7 +188,7 @@ const scen=(typ,namn,foto)=>{const st=(x,y,r,k,inre)=>`<g transform="translate($
   return`<svg viewBox="0 0 400 236" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="200" cy="222" rx="128" ry="9" fill="#b98900" opacity=".55"/>${st(118,132,-17,1.65,paket(h%2?1:2,h>>>2))}${st(282,132,17,1.65,paket(h%2?2:1,h>>>4))}${foto?'':st(200,122,0,2.1,typ==='booster'||!typ?paket(0,h>>>3):rita1(typ,namn))}</svg>`};
 // Butikens egen produktbild. Finns ingen, eller går den inte att ladda, visas teckningen.
 const fotoEller=(v,rita,far)=>{const teckna=()=>far.innerHTML=rita('');if(!/^https:/.test(v?.bild||''))return teckna();
-  far.innerHTML=rita(v.bild);const i=new Image();i.className='foto';i.alt='';i.onerror=teckna;i.src=v.bild;far.append(i)};
+  far.innerHTML=rita(v.bild);const i=new Image();i.className='foto';i.alt='';i.loading='lazy';i.onerror=teckna;i.src=v.bild;far.append(i)};
 
 // ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
 const T=window.Telefon||(()=>{
@@ -209,22 +224,42 @@ const jagad=namn=>(L.jakt||[]).some(j=>passar(namn,j));
 const minaVaror=()=>varor.filter(v=>L.nat!==false&&v.nat||v.stader.includes(L.stad));
 const till=f=>{flik=f;rita();scrollTo(0,0)};
 
+// Bilden avgör mycket på startskärmen, så varor med bild och pris går före.
+const medBild=l=>l.filter(v=>v.kr).sort((a,b)=>!!b.bild-!!a.bild||a.kr-b.kr);
+const hyllrad=(far,rubrik,under,lista,visa)=>{if(!lista.length)return;
+  const h=el('div','',far,'rhuvud'),d=el('div','',h);el('h2',rubrik,d);if(under)el('p',under,d);if(visa)el('button','Visa alla',h).onclick=visa;
+  const r=el('div','',far,'rad2');
+  for(const v of lista.slice(0,14)){const a=lank(el('a','',r,'kort'+(jagad(v.namn)?' j':'')),v.url);fotoEller(v,f=>f?'':liten(v.typ,v.namn),el('div','',a));
+    const t=el('div','',a,'t');el('b',v.namn,t);el('i',v.pris,t);el('span',v.butik+(v.annons?', annonslänk':''),t)}};
+const visaLager=(typ,ord)=>()=>{lagertyp=typ;$('sokvara').value=ord||'';visat=40;till('lager')};
+const ritaHyllor=()=>{
+  const alla=medBild(minaVaror()),mina=(L.typer||'').split(',').filter(Boolean),jagade=alla.filter(v=>jagad(v.namn)),f=$('forsta'),u=$('hyllor');f.textContent=u.textContent='';
+  const hyllan=alla.filter(v=>!v.nat&&v.stader.includes(L.stad));
+  hyllrad(f,'Du jagar, och det finns',`${jagade.length} ${jagade.length===1?'vara':'varor'} i lager nu`,jagade,L.jakt.length===1?visaLager('',L.jakt[0]):null);
+  hyllrad(f,'På hyllan i '+L.stad,'I varuhuset, enligt butikens eget lager',hyllan);
+  // På bred skärm fyller de första raderna platsen bredvid den gula ytan.
+  for(const[k,rubrik,under]of[['booster','Boosters','Billigast först'],['etb','Elite Trainer Box','Billigast först'],['ovrigt','Samlarboxar','Kollektioner, tins och lekar'],['display','Booster box','Hela lådor']])
+    if(!mina.length||mina.includes(k))hyllrad(!L.larm.length&&f.querySelectorAll('.rad2').length<2?f:u,rubrik,under,alla.filter(v=>v.typ===k),visaLager(k));
+};
+// Har inget droppat visas en vara som går att köpa nu: helst något man jagar, annars en ny var fjärde timme.
+const utvald=()=>{const a=medBild(minaVaror()),j=a.filter(v=>jagad(v.namn)),s=a.filter(v=>v.bild&&['etb','ovrigt','display'].includes(v.typ)&&v.kr<2000),l=j.length?j:s.length?s:a;return l[Math.floor(Date.now()/144e5)%l.length]};
+
 const ritaDrops=()=>{
   const mina=(L.typer||'').split(',').filter(Boolean),bara=L.jaktBara&&L.jakt.length;
   const larm=L.larm.map(x=>({...x,varor:x.varor.filter(v=>jagad(v.namn)||!bara&&(!mina.length||mina.includes(v.typ))).sort((a,b)=>jagad(b.namn)-jagad(a.namn))})).filter(x=>x.varor.length);
-  const s=$('senast'),x=larm[0],v=x?.varor[0];s.textContent='';
+  const s=$('senast'),x=larm[0],v=x?.varor[0]||utvald();s.textContent='';
   fotoEller(v,f=>scen(v?.typ,v?.namn||'Packdrop',f),el('div','',s,'bild'));const o=el('div','',s,'ord');
-  if(v){const p=el('p','',o);el('span',nar(x.tid),p,ny(x.tid)?'farsk':'');p.append(' '+x.rubrik);
-    el('h1',v.namn,o);const q=el('p',x.plats+(x.varor.length>1?`, och ${x.varor.length-1} till`:'')+(x.annons?'. Annonslänk':'')+' ',o);if(jagad(v.namn))el('span','Du jagar den här',q,'jagad');
+  if(v){const p=el('p','',o);if(x){el('span',nar(x.tid),p,ny(x.tid)?'farsk':'');p.append(' '+x.rubrik)}else p.append(jagad(v.namn)?'Du jagar den, och den finns nu':'Finns att köpa just nu');
+    el('h1',v.namn,o);const q=el('p',(x?x.plats+(x.varor.length>1?`, och ${x.varor.length-1} till`:''):v.butik)+((x||v).annons?'. Annonslänk':'')+' ',o);if(x&&jagad(v.namn))el('span','Du jagar den här',q,'jagad');
     const r=el('div','',o,'rad');el('span',v.pris,r,'pris');const k=el('div','',r);
-    el('button','Tipsa',k,'dela').onclick=()=>T.dela(`${v.namn}${v.pris?' för '+v.pris:''} hos ${x.butik} just nu! ${v.url} (via Packdrop)`);lank(el('a','Till butiken',k,'till'),v.url)}
+    el('button','Tipsa',k,'dela').onclick=()=>T.dela(`${v.namn}${v.pris?' för '+v.pris:''} hos ${(x||v).butik} just nu! ${v.url} (via Packdrop)`);lank(el('a','Till butiken',k,'till'),v.url)}
   else{el('h1',bara?'Inget du jagar har droppat än':mina.length?'Inget av det du valt har droppat':'Inget har droppat än',o);el('p','Vi håller koll. Det plingar när något kommer in.',o)}
   const t=$('tips');t.hidden=!!L.jakt.length;t.innerHTML=liten('booster','Jakt');const td=el('div','',t);el('b','Jagar du något särskilt?',td);el('div','Lägg till det, så larmar vi extra tydligt när det dyker upp.',td);
   const u=$('lista');u.textContent='';
   const resten=x?[...(x.varor.length>1?[{...x,varor:x.varor.slice(1)}]:[]),...larm.slice(1)]:[];
   for(const y of resten){const li=el('li','',u,'larm'),h=el('header','',li),d=el('div','',h);el('b',y.rubrik,d);el('span',y.plats+(y.annons?'. Annonslänk':''),d);el('time',nar(y.tid),h,ny(y.tid)?'ny':'');
     for(const w of y.varor)varurad(w,'',jagad(w.namn),li)}
-  if(!resten.length)el('li','Här samlas allt som droppat.',u,'tomt');
+  $('listrubrik').hidden=!resten.length;$('nyversion').hidden=!L.nyVersion;ritaHyllor();
   $('kollat').textContent=T.exempel?'Exempel, inte riktiga larm':L.kollat?'Butikerna kollades '+nar(L.kollat):'Ingen kontakt med butikerna ännu';
 };
 
@@ -286,6 +321,7 @@ $('sok').oninput=visaStader;visaStader();
 $('sokvara').oninput=()=>{visat=40;ritaLager()};$('merhylla').onclick=()=>{visat+=40;ritaLager()};
 $('nyjakt').onsubmit=e=>{e.preventDefault();laggTill($('jaktord').value);$('jaktord').value=''};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>till(b.dataset.f);
+$('nyversion').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/releases/latest/download/Packdrop.apk');
 $('tips').onclick=()=>till('jakt');
 $('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};

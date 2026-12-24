@@ -75,6 +75,13 @@ final class Larm {
         minne(c).edit().putString("cache", svar.toString()).putLong("sist", nytt).apply();
     }
 
+    /** Numret på senaste släppta bygget, så att appen kan säga till tills den finns på Google Play. */
+    static void synkaVersion(Context c) throws IOException {
+        String s = hamta(BuildConfig.DATA_URL.replace("/data/", "/bygge/") + "status.txt");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("slapp=success nummer=(\\d+)").matcher(s);
+        if (m.find()) minne(c).edit().putInt("version", Integer.parseInt(m.group(1))).apply();
+    }
+
     private static boolean moget(long tid, long nu) { return tid <= nu - BuildConfig.GRATIS_VANTAN_MIN * 60_000L; }
 
     /** Vill man ha larm från nätbutiker också? De skickar till hela landet. */
@@ -166,7 +173,7 @@ final class Larm {
         for (int i = 0; butiker != null && i < butiker.length(); i++)
             if (galler(butiker.getJSONObject(i), stad, nat(c))) mina.put(butiker.getJSONObject(i));
         return new JSONObject().put("stad", stad).put("typer", typer(c)).put("nat", nat(c))
-                .put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+                .put("nyVersion", minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
     static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }

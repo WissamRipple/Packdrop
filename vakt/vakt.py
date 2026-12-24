@@ -13,7 +13,8 @@ from bs4 import BeautifulSoup
 BOT = "PackdropBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
-                  r"akrylskydd|akrylbox|ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
+                  r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
+                  r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
@@ -27,7 +28,7 @@ SPARA = 400          # så många larm ligger kvar i listan
 
 def typ(namn):
     """Det användaren kan välja larm om: etb, display, booster eller ovrigt (samlarboxar, tins, lekar)."""
-    for t, m in (("etb", r"elite trainer|\betb\b"), ("display", r"booster (display )?box|display"),
+    for t, m in (("etb", r"elite trainer|\betb\b"), ("display", r"booster (display )?box|booster.*display|display.*booster|^(?!.*(set|tin)\b).*display"),
                  ("ovrigt", r"build ?& ?battle|\btins?\b|collection|samling|\bbox|\bdeck")):
         if re.search(m, namn, re.I):
             return t
