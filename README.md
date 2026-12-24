@@ -1,4 +1,4 @@
-# Packdrop
+# Packtown
 
 Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga särskilda set, söka i allt som finns i lager och välja varutyper.
 
@@ -7,7 +7,7 @@ Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga sä
 - `play/` Utkast till integritetspolicy och text för Google Play.
 - `vakt/butiker.json` Butikerna. En ny Shopify-butik är tre rader.
 
-Testversionen byggs vid varje push och hamnar under Releases som `Packdrop.apk`.
+Testversionen byggs vid varje push och hamnar under Releases som `Packtown.apk`.
 Repot måste vara publikt, annars kan appen inte läsa larmen.
 
 ## Bilder

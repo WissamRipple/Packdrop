@@ -1,7 +1,7 @@
 // Provar den riktiga appen på en emulator: välj stad, få en testnotis och kör bakgrundsjobbet.
 import{execFileSync as x}from'node:child_process';
 import{mkdirSync,writeFileSync}from'node:fs';
-const P='com.egmt.packdrop',sleep=t=>new Promise(r=>setTimeout(r,t));
+const P='com.egmt.packtown',sleep=t=>new Promise(r=>setTimeout(r,t));
 const adb=(...a)=>x('adb',a,{encoding:'utf8',maxBuffer:5e7});
 mkdirSync('bilder',{recursive:true});let bad=0;
 const pic=n=>writeFileSync(`bilder/${n}.png`,x('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
@@ -20,11 +20,11 @@ try{
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
   ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),30000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
-  ok(/com\.egmt\.packdrop\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
+  ok(/com\.egmt\.packtown\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
   ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt.length===1"),'en jakt sparas i telefonen');pic('2b-jakt');
   await js("document.querySelector('#testa').click()");
-  ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packdrop'),20000),'testnotisen kom');
+  ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packtown'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');
   adb('shell','cmd','jobscheduler','run','-f',P,'1');await sleep(8000);
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}

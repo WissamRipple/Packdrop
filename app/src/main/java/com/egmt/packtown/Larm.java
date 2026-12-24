@@ -1,4 +1,4 @@
-package com.egmt.packdrop;
+package com.egmt.packtown;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -39,7 +39,7 @@ final class Larm {
 
     private Larm() { }
 
-    static SharedPreferences minne(Context c) { return c.getSharedPreferences("packdrop", Context.MODE_PRIVATE); }
+    static SharedPreferences minne(Context c) { return c.getSharedPreferences("packtown", Context.MODE_PRIVATE); }
 
     static String stad(Context c) { return minne(c).getString("stad", ""); }
 

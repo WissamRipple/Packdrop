@@ -1,8 +1,8 @@
-# Integritetspolicy för Packdrop
+# Integritetspolicy för Packtown
 
 *Utkast. Fyll i kontaktadress och datum innan den läggs ut.*
 
-Packdrop har inga konton och samlar inte in några personuppgifter.
+Packtown har inga konton och samlar inte in några personuppgifter.
 
 - **Det du väljer** (stad, varutyper, det du jagar) sparas bara i din telefon och försvinner när du tar bort appen.
 - **Larm och lager** hämtas från GitHub. GitHub ser då telefonens IP-adress, som vid vilket webbesök som helst.

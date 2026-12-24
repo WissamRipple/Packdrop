@@ -1,4 +1,4 @@
-package com.egmt.packdrop;
+package com.egmt.packtown;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
             try {
                 Larm.synka(getApplicationContext(), false);
             } catch (Exception e) {
-                Log.w("Packdrop", "Kunde inte hämta larm", e);
+                Log.w("Packtown", "Kunde inte hämta larm", e);
             }
             rita();
             try {
@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
                 Larm.synkaVersion(getApplicationContext());
                 runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.nyaVaror&&nyaVaror()", null); });
             } catch (Exception e) {
-                Log.w("Packdrop", "Kunde inte hämta varorna", e);
+                Log.w("Packtown", "Kunde inte hämta varorna", e);
             }
         }).start();
     }
@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         public void testa() {
             try {
                 JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=pokemonkort");
-                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("test", true).put("rubrik", "Testlarm från Packdrop").put("varor", new JSONArray().put(vara)));
+                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("test", true).put("rubrik", "Testlarm från Packtown").put("varor", new JSONArray().put(vara)));
             } catch (JSONException ignored) { }
         }
     }

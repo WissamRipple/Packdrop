@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
-<title>Packdrop</title>
-<meta name="claude:search" content="Förhandsvisning av appen Packdrop för Pokémonsamlare: välj stad, få en notis när en butik fyller på, sök bland allt som finns i lager med billigast först, och jaga särskilda kort. Tre flikar, svart botten med gult och lite rött och tecknade kortpaket. Visar exempel, inte riktiga larm.">
+<title>Packtown</title>
+<meta name="claude:search" content="Förhandsvisning av appen Packtown för Pokémonsamlare: välj stad, få en notis när en butik fyller på, sök bland allt som finns i lager med billigast först, och jaga särskilda kort. Tre flikar, svart botten med gult och lite rött och tecknade kortpaket. Visar exempel, inte riktiga larm.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--svart:#000;--yta:#1b1a17;--linje:#3a3832;--text:#fff;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a;--ljusrod:#ff5a4d}
@@ -119,13 +119,13 @@ nav [aria-current=page]{color:var(--gul)}
  #stader{columns:2;column-gap:32px}.stad{break-inside:avoid}}
 </style></head><body>
 <main id="val" hidden>
-  <div class="gul"><div class="mitt"><div class="logga">Packdrop</div><div id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
+  <div class="gul"><div class="mitt"><div class="logga">Packtown</div><div id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
   <div class="mitt"><div class="sokrad"><input id="sok" type="search" placeholder="Sök din stad" aria-label="Sök din stad" autocomplete="off"></div><div id="stader"></div></div>
 </main>
 <main id="hem" hidden><div class="mitt">
-  <div id="topp"><div class="logga"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 28V4l3-3 4 3 4-3 4 3 4-3 3 3v24z" fill="#ffd500"/><path d="M13 9l5 7-5 7-5-7z" fill="#e3170a"/></svg>Packdrop</div><button id="namn" aria-label="Byt stad"></button></div>
+  <div id="topp"><div class="logga"><svg width="26" height="30" viewBox="0 0 26 30"><path d="M2 28V4l3-3 4 3 4-3 4 3 4-3 3 3v24z" fill="#ffd500"/><path d="M13 9l5 7-5 7-5-7z" fill="#e3170a"/></svg>Packtown</div><button id="namn" aria-label="Byt stad"></button></div>
   <button id="pa" hidden>Notiser är avstängda. Tryck här för att slå på dem.</button>
-  <div id="f-drops"><button id="nyversion" hidden>Ny version av Packdrop finns. Tryck här för att uppdatera.</button><div class="delad">
+  <div id="f-drops"><button id="nyversion" hidden>Ny version av Packtown finns. Tryck här för att uppdatera.</button><div class="delad">
     <div><section id="senast"></section><button id="tips" class="tips" hidden></button></div>
     <div id="dropdel"><h2 id="listrubrik">Tidigare drops</h2><ul id="lista"></ul><div id="forsta"></div></div>
   </div><div id="hyllor"></div><p class="fot"><span id="kollat"></span></p></div>
@@ -248,11 +248,11 @@ const ritaDrops=()=>{
   const mina=(L.typer||'').split(',').filter(Boolean),bara=L.jaktBara&&L.jakt.length;
   const larm=L.larm.map(x=>({...x,varor:x.varor.filter(v=>jagad(v.namn)||!bara&&(!mina.length||mina.includes(v.typ))).sort((a,b)=>jagad(b.namn)-jagad(a.namn))})).filter(x=>x.varor.length);
   const s=$('senast'),x=larm[0],v=x?.varor[0]||utvald();s.textContent='';
-  fotoEller(v,f=>scen(v?.typ,v?.namn||'Packdrop',f),el('div','',s,'bild'));const o=el('div','',s,'ord');
+  fotoEller(v,f=>scen(v?.typ,v?.namn||'Packtown',f),el('div','',s,'bild'));const o=el('div','',s,'ord');
   if(v){const p=el('p','',o);if(x){el('span',nar(x.tid),p,ny(x.tid)?'farsk':'');p.append(' '+x.rubrik)}else p.append(jagad(v.namn)?'Du jagar den, och den finns nu':'Finns att köpa just nu');
     el('h1',v.namn,o);const q=el('p',(x?x.plats+(x.varor.length>1?`, och ${x.varor.length-1} till`:''):v.butik)+((x||v).annons?'. Annonslänk':'')+' ',o);if(x&&jagad(v.namn))el('span','Du jagar den här',q,'jagad');
     const r=el('div','',o,'rad');el('span',v.pris,r,'pris');const k=el('div','',r);
-    el('button','Tipsa',k,'dela').onclick=()=>T.dela(`${v.namn}${v.pris?' för '+v.pris:''} hos ${(x||v).butik} just nu! ${v.url} (via Packdrop)`);lank(el('a','Till butiken',k,'till'),v.url)}
+    el('button','Tipsa',k,'dela').onclick=()=>T.dela(`${v.namn}${v.pris?' för '+v.pris:''} hos ${(x||v).butik} just nu! ${v.url} (via Packtown)`);lank(el('a','Till butiken',k,'till'),v.url)}
   else{el('h1',bara?'Inget du jagar har droppat än':mina.length?'Inget av det du valt har droppat':'Inget har droppat än',o);el('p','Vi håller koll. Det plingar när något kommer in.',o)}
   const t=$('tips');t.hidden=!!L.jakt.length;t.innerHTML=liten('booster','Jakt');const td=el('div','',t);el('b','Jagar du något särskilt?',td);el('div','Lägg till det, så larmar vi extra tydligt när det dyker upp.',td);
   const u=$('lista');u.textContent='';
@@ -312,7 +312,7 @@ window.rita=()=>{
 };
 window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rita()};
 window.bakat=()=>{if(byter)byter=false;else if(flik!=='drops')flik='drops';else return false;rita();return true};
-$('valbild').innerHTML=scen('booster','Packdrop');
+$('valbild').innerHTML=scen('booster','Packtown');
 const visaStader=()=>{const q=$('sok').value.trim().toLowerCase(),u=$('stader');u.textContent='';
   const traff=q?STADER.filter(s=>s.toLowerCase().includes(q)):STORA;
   for(const s of[...traff,'Annan stad']){const b=el('button','',u,'stad');el('b',s,b);el('span',s==='Annan stad'?'Larm från alla nätbutiker':vadFinns(s),b);
@@ -321,7 +321,7 @@ $('sok').oninput=visaStader;visaStader();
 $('sokvara').oninput=()=>{visat=40;ritaLager()};$('merhylla').onclick=()=>{visat+=40;ritaLager()};
 $('nyjakt').onsubmit=e=>{e.preventDefault();laggTill($('jaktord').value);$('jaktord').value=''};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>till(b.dataset.f);
-$('nyversion').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/releases/latest/download/Packdrop.apk');
+$('nyversion').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk');
 $('tips').onclick=()=>till('jakt');
 $('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};

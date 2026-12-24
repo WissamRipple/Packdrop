@@ -52,8 +52,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: apk }
       - run: |
-          mv app-debug.apk Packdrop.apk
-          gh release create "v0.${{ github.run_number }}" Packdrop.apk --latest --title "Packdrop testversion ${{ github.run_number }}" --notes "Ladda ner Packdrop.apk i mobilen och öppna den."
+          mv app-debug.apk Packtown.apk
+          cp Packtown.apk Packdrop.apk  # den gamla appens uppdateringsknapp letar efter det namnet
+          gh release create "v0.${{ github.run_number }}" Packtown.apk Packdrop.apk --latest --title "Packtown testversion ${{ github.run_number }}" --notes "Ladda ner Packtown.apk i mobilen och öppna den."
 
   # Senaste byggets logg och skärmbilder, så att fel går att rätta utan att logga in på GitHub.
   resultat:

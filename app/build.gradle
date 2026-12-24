@@ -4,11 +4,11 @@ plugins { id 'com.android.application' }
 def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Packdrop'
 
 android {
-    namespace 'com.egmt.packdrop'
+    namespace 'com.egmt.packtown'
     compileSdk 36
     buildFeatures { buildConfig true }
     defaultConfig {
-        applicationId 'com.egmt.packdrop'
+        applicationId 'com.egmt.packtown'
         minSdk 26
         targetSdk 36
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
