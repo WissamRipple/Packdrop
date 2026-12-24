@@ -1,0 +1,22 @@
+# Påfyllt
+
+Välj stad, få en notis när en butik fyller på Pokémonkort. Inget mer.
+
+- `app/` Androidappen. En skärm. Frågar efter nya larm ungefär var 15:e minut i bakgrunden.
+- `vakt/` Vakten som läser butikernas sidor. Körs av GitHub Actions var tionde minut och sparar larmen i grenen `data`.
+- `vakt/butiker.json` Butikerna. En ny Shopify-butik är tre rader.
+
+Testversionen byggs vid varje push och hamnar under Releases som `Pafyllt.apk`.
+Repot måste vara publikt, annars kan appen inte läsa larmen.
+
+## Pengar
+
+1. **Annonslänkar.** Fyll i `annons` för en butik i `butiker.json`, med `{url}` där produktens adress ska in. Då går alla länkar den vägen och märks "Annonslänk" i appen, vilket marknadsföringslagen kräver.
+2. **Plus.** `GRATIS_VANTAN_MIN` i `app/build.gradle` gör att gratisanvändare får larmet så många minuter senare. Köpet läggs in med Google Play Billing när appen finns i Play Console.
+
+## Innan den släpps på Google Play
+
+- Riktig push (Firebase Cloud Messaging) i stället för var 15:e minut, och en egen server för vakten. GitHubs schema är ofta sent.
+- Egen signeringsnyckel, integritetspolicy och ett slutet test med minst 12 testare i 14 dagar för nya privata utvecklarkonton.
+- Fråga butikerna om lov att läsa deras lager.
+- Pokémon får inte vara med i appens namn eller ikon. Skriv att appen inte hör ihop med The Pokémon Company.

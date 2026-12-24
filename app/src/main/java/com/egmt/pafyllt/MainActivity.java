@@ -1,0 +1,151 @@
+package com.egmt.pafyllt;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.res.Configuration;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    private WebView web;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        boolean natt = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        FrameLayout rot = new FrameLayout(this);
+        rot.setBackgroundColor(getColor(R.color.bg));
+        // Mörka ikoner i statusraden på ljus botten.
+        rot.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | (natt ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
+        rot.setOnApplyWindowInsetsListener((v, in) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                v.setPadding(s.left, s.top, s.right, s.bottom);
+            } else {
+                v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
+            }
+            return in;
+        });
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+        web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.bg));
+        web.getSettings().setJavaScriptEnabled(true);
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+        });
+        web.addJavascriptInterface(new Brygga(), "Telefon");
+        rot.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(rot);
+        Larm.kanal(this);
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!Larm.stad(this).isEmpty()) Larm.planera(this);
+        synka();
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] p, int[] r) { rita(); }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("!!(window.bakat&&bakat())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
+    }
+
+    private void synka() {
+        new Thread(() -> {
+            try {
+                Larm.synka(getApplicationContext(), false);
+            } catch (Exception e) {
+                Log.w("Pafyllt", "Kunde inte hämta larm", e);
+            }
+            rita();
+        }).start();
+    }
+
+    private void rita() {
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.rita&&rita()", null); });
+    }
+
+    /** Det sidan kan be telefonen om. Sidan är appens egen fil, inget annat laddas. */
+    private final class Brygga {
+        @JavascriptInterface
+        public String lage() {
+            try {
+                return Larm.lage(MainActivity.this).toString();
+            } catch (JSONException e) {
+                return "{\"stad\":\"\",\"larm\":[]}";
+            }
+        }
+
+        @JavascriptInterface
+        public void valj(String stad) {
+            Larm.valj(getApplicationContext(), stad);
+            if (!Larm.tillatet(MainActivity.this)) tillat();
+            synka();
+        }
+
+        @JavascriptInterface
+        public void tillat() {
+            runOnUiThread(() -> {
+                // Har man sagt nej två gånger frågar Android inte mer. Då är det inställningarna som gäller.
+                boolean fragat = Larm.minne(MainActivity.this).getBoolean("fragat", false);
+                if (Build.VERSION.SDK_INT >= 33 && (!fragat || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))) {
+                    Larm.minne(MainActivity.this).edit().putBoolean("fragat", true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+                } else {
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void oppna(String url) {
+            if (!url.startsWith("https://")) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException ignored) { }
+        }
+
+        @JavascriptInterface
+        public void testa() {
+            try {
+                JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=pokemonkort");
+                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("rubrik", "Testlarm från Påfyllt").put("varor", new JSONArray().put(vara)));
+            } catch (JSONException ignored) { }
+        }
+    }
+}

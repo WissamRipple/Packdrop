@@ -1,0 +1,30 @@
+// Provar den riktiga appen på en emulator: välj stad, få en testnotis och kör bakgrundsjobbet.
+import{execFileSync as x}from'node:child_process';
+import{mkdirSync,writeFileSync}from'node:fs';
+const P='com.egmt.pafyllt',sleep=t=>new Promise(r=>setTimeout(r,t));
+const adb=(...a)=>x('adb',a,{encoding:'utf8',maxBuffer:5e7});
+mkdirSync('bilder',{recursive:true});let bad=0;
+const pic=n=>writeFileSync(`bilder/${n}.png`,x('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
+const ok=(b,t)=>{console.log((b?'OK   ':'FEL  ')+t);if(!b)bad++};
+const until=async(f,ms)=>{for(const e=Date.now()+ms;Date.now()<e;await sleep(1000)){try{const v=await f();if(v)return v}catch{}}return null};
+let ws,id=0;const wait=new Map();
+const js=async code=>{const i=++id,p=new Promise(r=>wait.set(i,r));ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:code,returnByValue:true}}));const{result:r}=await p;if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+try{
+  adb('install','-r','app-debug.apk');adb('shell','pm','grant',P,'android.permission.POST_NOTIFICATIONS');adb('logcat','-c');
+  adb('shell','am','start','-W','-n',P+'/.MainActivity');
+  const pid=await until(()=>adb('shell','pidof',P).trim(),30000);
+  const url=await until(async()=>{adb('forward','tcp:9222','localabstract:webview_devtools_remote_'+pid);return(await(await fetch('http://127.0.0.1:9222/json')).json()).find(t=>t.url.includes('index.html'))?.webSocketDebuggerUrl},60000);
+  ws=new WebSocket(url);ws.onmessage=m=>{const d=JSON.parse(m.data);wait.get(d.id)?.(d);wait.delete(d.id)};await new Promise((r,n)=>{ws.onopen=r;ws.onerror=n});
+  ok(await until(()=>js("document.querySelectorAll('.stad').length===7"),30000),'stadsvalet visas');await sleep(2000);pic('1-stad');
+  await js("document.querySelector('.stad').click()");await sleep(3000);
+  ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
+  ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
+  ok(/com\.egmt\.pafyllt\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
+  await js("document.querySelector('#testa').click()");
+  ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Påfyllt'),20000),'testnotisen kom');
+  adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');
+  adb('shell','cmd','jobscheduler','run','-f',P,'1');await sleep(8000);
+}catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}
+const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,15);
+ok(!crash.length,'inga krascher'+(crash.length?'\n'+crash.join('\n'):''));
+process.exit(bad?1:0);

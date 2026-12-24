@@ -1,0 +1,24 @@
+package com.egmt.pafyllt;
+
+import android.app.job.JobParameters;
+import android.app.job.JobService;
+import android.util.Log;
+
+/** Körs av Android ungefär var femtonde minut, även när appen är stängd. */
+public class KollaJobb extends JobService {
+    @Override
+    public boolean onStartJob(JobParameters p) {
+        new Thread(() -> {
+            try {
+                Larm.synka(getApplicationContext(), true);
+            } catch (Exception e) {
+                Log.w("Pafyllt", "Kunde inte hämta larm, försöker igen nästa gång", e);
+            }
+            jobFinished(p, false);
+        }).start();
+        return true;
+    }
+
+    @Override
+    public boolean onStopJob(JobParameters p) { return false; }
+}

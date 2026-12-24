@@ -1,0 +1,164 @@
+"""Kollar butikernas webblager och skriver larm till data/larm.json.
+
+Kör: python vakt/vakt.py data
+Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
+eller när en ny vara dyker upp.
+"""
+import json, re, sys, time, urllib.parse, urllib.request
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+BOT = "PafylltBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Pafyllt)"
+MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
+UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
+                  r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
+SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
+FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
+PRIS = re.compile(r"\d[\d\s\u00a0]*(?:[,.]\d\d)?\s*kr\b", re.I)
+BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
+PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
+SPARA = 100          # så många larm ligger kvar i listan
+
+
+class Fel(Exception):
+    pass
+
+
+def hamta(url):
+    q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv"})
+    with urllib.request.urlopen(q, timeout=30) as s:
+        return s.read().decode("utf-8", "replace")
+
+
+def varor_html(html, b):
+    """Hittar varje produktlänk och letar upp det största block som bara handlar om den varan."""
+    soppa, monster, hittade = BeautifulSoup(html, "html.parser"), re.compile(b["lank"]), {}
+
+    def nyckel(a):
+        delar = urllib.parse.urlsplit(urllib.parse.urljoin(b["url"], a.get("href", "")))
+        if delar.netloc != urllib.parse.urlsplit(b["url"]).netloc:
+            return None
+        return delar.path if monster.search(delar.path) else None
+
+    for a in soppa.find_all("a", href=True):
+        k = nyckel(a)
+        if not k:
+            continue
+        kort = a
+        while kort.parent is not None and {nyckel(x) for x in kort.parent.find_all("a", href=True)} - {None} == {k}:
+            kort = kort.parent
+        text = kort.get_text(" ", strip=True)
+        rubrik = kort.find(["h1", "h2", "h3", "h4", "h5"])
+        lankar = [x.get_text(" ", strip=True) for x in kort.find_all("a", href=True) if nyckel(x) == k]
+        bild = kort.find("img", alt=True)
+        namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or max(lankar, key=len, default="")
+        namn = namn or k.rsplit("/", 1)[-1].replace("-", " ").capitalize()
+        if b["typ"] == "lista":
+            lager = not SLUT.search(text)
+        else:
+            lager = False if SLUT.search(text) else True if FINNS.search(text) else None
+        pris = PRIS.search(text)
+        hittade[k] = {"namn": namn, "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
+                      "url": urllib.parse.urljoin(b["url"], k)}
+    return hittade
+
+
+def varor_shopify(text, b):
+    rot, ut = "https://" + urllib.parse.urlsplit(b["url"]).netloc, {}
+    for p in json.loads(text)["products"]:
+        if b.get("bara") and not re.search(b["bara"], f"{p['title']} {p.get('vendor', '')}", re.I):
+            continue
+        finns = [v for v in p["variants"] if v.get("available")]
+        pris = (finns or p["variants"] or [{}])[0].get("price")
+        ut["/products/" + p["handle"]] = {
+            "namn": p["title"], "pris": f"{float(pris):.0f} kr" if pris else "", "lager": bool(finns),
+            "url": f"{rot}/products/{p['handle']}"}
+    return ut
+
+
+def skanna(b, hamta=hamta, vila=1.5):
+    """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt."""
+    alla = {}
+    for sida in range(1, b["sidor"] + 1):
+        text = hamta(b["url"].replace("{sida}", str(sida)))
+        if b["typ"] == "shopify":
+            tomt = not json.loads(text)["products"]
+            nya = varor_shopify(text, b)
+        else:
+            nya = varor_html(text, b)
+            tomt = not set(nya) - set(alla)
+        if tomt:
+            break
+        alla.update(nya)
+        time.sleep(vila)
+    if not alla:
+        raise Fel("hittade inga varor, sidan kan ha gjorts om")
+    # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
+    for v in alla.values():
+        v["namn"] = re.sub(r"^(pok[eé]mon)( tcg)?\s*[-:,–]?\s*", "", v["namn"], flags=re.I) or v["namn"]
+    return {k: v for k, v in alla.items() if MED.search(v["namn"]) and not UTAN.search(v["namn"])}
+
+
+def jamfor(gammalt, varor, nu):
+    """Returnerar (nytt läge, varor att larma om). gammalt är None första gången."""
+    forsta, lage = gammalt is None, dict(gammalt or {})
+    synliga = sum(1 for p in lage.values() if not p["borta"])
+    if synliga >= 6 and len(varor) < synliga / 2:
+        raise Fel(f"bara {len(varor)} varor mot {synliga} förra gången, hoppar över")
+    larm = []
+    for k, v in varor.items():
+        if v["lager"] is None:
+            if k in lage:
+                lage[k] = {**lage[k], "borta": 0}
+            continue
+        p = lage.get(k, {"lager": False, "larmat": 0, "borta": 0})
+        larmat = p["larmat"]
+        if v["lager"] and not p["lager"] and not forsta and nu - larmat >= PAUS:
+            larm.append(v)
+            larmat = nu
+        lage[k] = {"lager": v["lager"], "larmat": larmat, "borta": 0}
+    for k in set(lage) - set(varor):
+        p = lage[k]
+        borta = min(p["borta"] + 1, BORTA)
+        lage[k] = {**p, "borta": borta, "lager": p["lager"] and borta < BORTA}
+    return lage, larm
+
+
+def gor_larm(b, varor, nu):
+    vad = "har lagt upp nytt" if b["typ"] == "lista" else "har fyllt på"
+    mall = b.get("annons", "")
+    lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
+    return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"],
+            "annons": bool(mall), "varor": [{"namn": v["namn"], "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
+
+
+def main(mapp):
+    mapp = Path(mapp)
+    mapp.mkdir(parents=True, exist_ok=True)
+    las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
+    lager, ut = las("lager.json", {}), las("larm.json", {"larm": []})
+    butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
+    for b in butiker:
+        nu = time.time()
+        try:
+            varor = skanna(b)
+            lager[b["id"]], larm = jamfor(lager.get(b["id"]), varor, nu)
+        except Exception as e:  # en trasig butik får inte stoppa de andra
+            print(f"::warning::{b['namn']}: {e}")
+            continue
+        ok += 1
+        if larm:
+            ut["larm"].insert(0, gor_larm(b, larm, nu))
+        print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "
+              f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
+    ut["larm"] = ut["larm"][:SPARA]
+    if ok:
+        ut["kollat"] = int(time.time() * 1000)
+    for f, d in (("lager.json", lager), ("larm.json", ut)):
+        (mapp / f).write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

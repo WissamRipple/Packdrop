@@ -1,0 +1,138 @@
+package com.egmt.pafyllt;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/** Hämtar larmen, väljer dem som gäller vald stad och visar notiser. */
+final class Larm {
+    static final String KANAL = "larm";
+    private static final int JOBB = 1;
+    /** Äldre larm än så visas i listan men ger ingen notis, varorna är nog slut. */
+    private static final long FARSKT = 6 * 3600_000L;
+
+    private Larm() { }
+
+    static SharedPreferences minne(Context c) { return c.getSharedPreferences("pafyllt", Context.MODE_PRIVATE); }
+
+    static String stad(Context c) { return minne(c).getString("stad", ""); }
+
+    static void valj(Context c, String stad) {
+        // Bara det som händer från och med nu ska ge notiser.
+        minne(c).edit().putString("stad", stad).putLong("sist", System.currentTimeMillis()).apply();
+        planera(c);
+    }
+
+    static void planera(Context c) {
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        if (js.getPendingJob(JOBB) != null) return;
+        // 15 minuter är det tätaste Android tillåter i bakgrunden.
+        js.schedule(new JobInfo.Builder(JOBB, new ComponentName(c, KollaJobb.class))
+                .setPeriodic(15 * 60_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build());
+    }
+
+    /** Hämtar nya larm. Med notis = false räknas de som sedda, för då står de redan på skärmen. */
+    static synchronized void synka(Context c, boolean notis) throws IOException, JSONException {
+        if (stad(c).isEmpty()) return;
+        JSONObject svar = new JSONObject(hamta(BuildConfig.LARM_URL));
+        JSONArray alla = svar.getJSONArray("larm");
+        long nu = System.currentTimeMillis(), sist = minne(c).getLong("sist", nu), nytt = sist;
+        for (int i = 0; i < alla.length(); i++) {
+            JSONObject l = alla.getJSONObject(i);
+            long tid = l.getLong("tid");
+            if (tid <= sist || !moget(tid, nu)) continue;
+            nytt = Math.max(nytt, tid);
+            if (notis && nu - tid < FARSKT && galler(l, stad(c))) visa(c, l);
+        }
+        minne(c).edit().putString("cache", svar.toString()).putLong("sist", nytt).apply();
+    }
+
+    private static boolean moget(long tid, long nu) { return tid <= nu - BuildConfig.GRATIS_VANTAN_MIN * 60_000L; }
+
+    /** Webbutiker har staden "*" och gäller alla. */
+    static boolean galler(JSONObject l, String stad) {
+        JSONArray s = l.optJSONArray("stader");
+        for (int i = 0; s != null && i < s.length(); i++) if (s.optString(i).equals("*") || s.optString(i).equals(stad)) return true;
+        return false;
+    }
+
+    /** Det skärmen visar: vald stad och de senaste larmen där. */
+    static JSONObject lage(Context c) throws JSONException {
+        String stad = stad(c);
+        JSONObject cache = new JSONObject(minne(c).getString("cache", "{}"));
+        JSONArray alla = cache.optJSONArray("larm"), ut = new JSONArray();
+        long nu = System.currentTimeMillis();
+        for (int i = 0; alla != null && i < alla.length() && ut.length() < 20; i++) {
+            JSONObject l = alla.getJSONObject(i);
+            if (galler(l, stad) && moget(l.getLong("tid"), nu)) ut.put(l);
+        }
+        return new JSONObject().put("stad", stad).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+    }
+
+    static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }
+
+    static void kanal(Context c) {
+        c.getSystemService(NotificationManager.class).createNotificationChannel(
+                new NotificationChannel(KANAL, "Påfyllt i butik", NotificationManager.IMPORTANCE_HIGH));
+    }
+
+    static void visa(Context c, JSONObject l) throws JSONException {
+        kanal(c);
+        JSONArray varor = l.getJSONArray("varor");
+        StringBuilder allt = new StringBuilder();
+        for (int i = 0; i < varor.length(); i++) allt.append(i > 0 ? "\n" : "").append(rad(varor.getJSONObject(i)));
+        String kort = rad(varor.getJSONObject(0)) + (varor.length() > 1 ? " och " + (varor.length() - 1) + " till" : "");
+        int id = l.getString("id").hashCode();
+        Intent oppna = varor.length() == 1
+                ? new Intent(Intent.ACTION_VIEW, Uri.parse(varor.getJSONObject(0).getString("url")))
+                : new Intent(c, MainActivity.class);
+        oppna.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Notification.Builder n = new Notification.Builder(c, KANAL)
+                .setSmallIcon(R.drawable.ic_notis).setColor(c.getColor(R.color.ink))
+                .setContentTitle(l.getString("rubrik")).setContentText(kort)
+                .setStyle(new Notification.BigTextStyle().bigText(allt))
+                .setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(c, id, oppna, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        if (l.optBoolean("annons")) n.setSubText("Annonslänk");
+        c.getSystemService(NotificationManager.class).notify(id, n.build());
+    }
+
+    private static String rad(JSONObject v) {
+        String pris = v.optString("pris");
+        return v.optString("namn") + (pris.isEmpty() ? "" : ", " + pris);
+    }
+
+    private static String hamta(String url) throws IOException {
+        HttpURLConnection k = (HttpURLConnection) new URL(url).openConnection();
+        k.setConnectTimeout(15_000);
+        k.setReadTimeout(15_000);
+        k.setUseCaches(false);
+        try (InputStream in = k.getInputStream()) {
+            ByteArrayOutputStream ut = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            for (int n; (n = in.read(b)) > 0; ) ut.write(b, 0, n);
+            return new String(ut.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            k.disconnect();
+        }
+    }
+}

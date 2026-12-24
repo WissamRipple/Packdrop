@@ -1,0 +1,26 @@
+plugins { id 'com.android.application' }
+
+// Appen läser larmen från samma repo som den byggs i.
+def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Pafyllt'
+
+android {
+    namespace 'com.egmt.pafyllt'
+    compileSdk 36
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'com.egmt.pafyllt'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1'
+        buildConfigField 'String', 'LARM_URL', "\"https://raw.githubusercontent.com/${repo}/data/larm.json\""
+        // Så många minuter senare får gratisanvändare larmet när Plus finns. 0 i testversionen: alla får det direkt.
+        buildConfigField 'int', 'GRATIS_VANTAN_MIN', '0'
+    }
+    signingConfigs {
+        // Bara för testversionen. Play-versionen ska ha en egen, hemlig nyckel.
+        debug { storeFile file('debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+    }
+    buildTypes { debug { signingConfig signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

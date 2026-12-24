@@ -1,0 +1,49 @@
+name: Bygg appen
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pip install -q beautifulsoup4==4.13.4 --break-system-packages && python3 tester/test_vakt.py
+      - run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: app/build/outputs/apk/debug/app-debug.apk }
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Slå på KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, script: node tester/emulator.mjs }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: skarmbilder, path: bilder/ }
+
+  slapp:
+    needs: emulator
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - run: |
+          mv app-debug.apk Pafyllt.apk
+          gh release create "test-${{ github.run_number }}" Pafyllt.apk --prerelease --target "$GITHUB_SHA" --title "Påfyllt testversion ${{ github.run_number }}" --notes "Ladda ner Pafyllt.apk i mobilen och öppna den."

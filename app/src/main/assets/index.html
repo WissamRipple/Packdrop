@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Påfyllt</title>
+<meta name="claude:search" content="Förhandsvisning av appen Påfyllt: välj stad och få en notis när en butik fyller på Pokémonkort. En enda skärm med stort stadsnamn, en ritad butikshylla och de senaste larmen. Rosa och vinrött. Visar exempel, inte riktiga larm.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffb3cf,#3a0419);--ink:light-dark(#4a0620,#ffb3cf);--folie:light-dark(#fff,#ff5c93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:560px;min-height:100vh;min-height:100dvh;margin:auto;padding:28px 24px;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible{outline:3px solid;outline-offset:4px;border-radius:4px}
+h1{margin:0;font-size:inherit}
+h1,.stad{font-weight:800;font-stretch:condensed;letter-spacing:-.035em;line-height:1.02}
+#namn{font-size:clamp(44px,15.5vw,84px);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.14em}
+#info{margin:22px 0 0;max-width:30ch}
+#hylla{display:block;width:100%;margin:34px 0 26px}
+#lista{list-style:none;margin:0;padding:0}
+#lista li{padding:0 0 22px}
+#lista b{display:block}
+#lista time{float:right;padding-left:12px}
+#lista a{color:inherit;display:block;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+small{font-size:14px}
+footer{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px}
+.knapp{min-height:48px;text-decoration:underline;text-underline-offset:3px}
+#pa{margin-top:22px;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:99px;font-weight:700;align-self:flex-start}
+#val h1{font-size:30px;margin-bottom:22px}
+.stad{display:block;width:100%;font-size:clamp(36px,11vw,58px);padding:8px 0}
+#notis{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:520px;margin:auto;background:light-dark(#fff,#ffe3ee);color:#4a0620;border-radius:22px;padding:16px 20px;box-shadow:0 12px 40px #4a062055;animation:ner .35s ease-out}
+#notis b{display:block}
+@keyframes ner{from{transform:translateY(-140%)}}
+@media(prefers-reduced-motion:reduce){#notis{animation:none}}
+</style></head><body>
+<main id="val" hidden><h1>Var bor du?</h1><div id="stader"></div></main>
+<main id="hem" hidden>
+  <h1><button id="namn" aria-label="Byt stad"></button></h1>
+  <p id="info"></p>
+  <button id="pa" hidden>Slå på notiser</button>
+  <svg id="hylla" viewBox="0 0 312 92" aria-hidden="true"></svg>
+  <ul id="lista"></ul>
+  <footer><span id="kollat"></span><button id="testa" class="knapp">Testa en notis</button></footer>
+</main>
+<div id="notis" role="status" hidden></div>
+<script>{
+const STADER=['Göteborg','Stockholm','Malmö','Linköping','Karlstad','Örebro','Annan stad'];
+const $=i=>document.getElementById(i);
+const el=(t,text,far)=>{const e=document.createElement(t);if(text)e.textContent=text;far?.append(e);return e};
+
+// I appen svarar telefonen. I webbläsaren visas exempel så att man kan känna på skärmen.
+const T=window.Telefon||(()=>{
+  const nu=Date.now(),m=6e4;let stad='';
+  const larm=[
+    {id:'a',tid:nu-4*m,rubrik:'Coolcard har fyllt på',plats:'Webblagret',stader:['Göteborg','Stockholm','Karlstad'],varor:[{namn:'Prismatic Evolutions Surprise Box',pris:'899 kr',url:'https://www.coolcard.se/category/pokmon'}]},
+    {id:'b',tid:nu-95*m,rubrik:'SF Bokhandeln har lagt upp nytt',plats:'Säljs i butiken',stader:['Göteborg','Stockholm','Malmö','Linköping'],varor:[{namn:'Delta Reign Elite Trainer Box',pris:'999 kr',url:'https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game'},{namn:'Delta Reign Booster Bundle',pris:'549 kr',url:'https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game'}]},
+    {id:'c',tid:nu-26*60*m,rubrik:'MTGbutiken har fyllt på',plats:'Webblagret',stader:['Örebro'],varor:[{namn:'Pitch Black Elite Trainer Box',pris:'795 kr',url:'https://mtgbutiken.quickbutik.com/pokemon'}]},
+    {id:'d',tid:nu-30*60*m,rubrik:'Tcgstore har fyllt på',plats:'Webblagret',stader:['*'],varor:[{namn:'Mega Evolution Booster Bundle',pris:'',url:'https://tcgstore.se/'}]}];
+  return{exempel:true,
+    lage:()=>JSON.stringify({stad,notiser:true,kollat:nu-3*m,larm:larm.filter(l=>l.stader.some(s=>s==='*'||s===stad))}),
+    valj(s){stad=s;rita()},tillat(){},
+    testa(){const n=$('notis');n.textContent='';el('b','Coolcard har fyllt på',n);el('span','Prismatic Evolutions Surprise Box, 899 kr',n);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(T.t);T.t=setTimeout(()=>n.hidden=true,4500)}};
+})();
+
+const klocka=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+const nar=t=>{const d=new Date(t),i=new Date();if(d.toDateString()===i.toDateString())return klocka(t);
+  i.setDate(i.getDate()-1);return d.toDateString()===i.toDateString()?'i går':d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
+
+// Hyllan är tom när inget hänt det senaste dygnet, annars står det ett paket per vara.
+const hylla=n=>{let s='<path d="M0 88h312" stroke="var(--ink)" stroke-width="7"/>';
+  for(let i=0;i<7;i++){const x=6+i*44,full=i<n;
+    s+=`<g transform="translate(${x} 0)"><path d="M0 84V6l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3v78z" fill="${full?'var(--folie)':'none'}" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" ${full?'':'stroke-dasharray="3 6" opacity=".45"'}/>${full?'<path d="M0 17h36M0 74h36" stroke="var(--ink)" stroke-width="2.5"/><path d="M18 30l11 16-11 16L7 46z" fill="var(--ink)"/>':''}</g>`}
+  $('hylla').innerHTML=s};
+
+let byter=false;
+window.rita=()=>{
+  const l=JSON.parse(T.lage()),val=byter||!l.stad;
+  $('val').hidden=!val;$('hem').hidden=val;if(val)return;
+  $('namn').textContent=l.stad;
+  $('info').textContent=l.notiser?'Du får en notis så fort vi ser att en butik fyllt på Pokémonkort.':'Notiser är avstängda, så du missar larmen.';
+  $('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
+  hylla(l.larm.filter(x=>Date.now()-x.tid<864e5).reduce((a,x)=>a+x.varor.length,0));
+  const u=$('lista');u.textContent='';
+  for(const x of l.larm){const li=el('li','',u);el('time',nar(x.tid),li);el('b',x.rubrik,li);el('small',x.plats+(x.annons?'. Annonslänk':''),li);
+    for(const v of x.varor){const a=el('a',v.namn+(v.pris?', '+v.pris:''),li);if(/^https:/.test(v.url))a.href=v.url;a.target='_blank';a.rel='noopener';
+      if(T.exempel!==true)a.onclick=e=>{e.preventDefault();T.oppna(v.url)}}}
+  if(!l.larm.length)el('li','Inget påfyllt ännu.',u);
+  $('kollat').textContent=T.exempel?'Exempel, inte riktiga larm':l.kollat?'Butikerna kollades '+nar(l.kollat):'Ingen kontakt med butikerna ännu';
+};
+window.bakat=()=>{if(!byter)return false;byter=false;rita();return true};
+for(const s of STADER){const b=el('button',s,$('stader'));b.className='stad';b.onclick=()=>{byter=false;T.valj(s);rita();scrollTo(0,0)}}
+$('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
+$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();
+rita();
+}</script></body></html>

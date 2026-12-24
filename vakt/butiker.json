@@ -1,0 +1,12 @@
+[
+  {"id": "coolcard", "namn": "Coolcard", "typ": "html", "plats": "Webblagret", "stader": ["Göteborg", "Stockholm", "Karlstad"],
+   "url": "https://www.coolcard.se/category/pokmon?sortBy=default&page={sida}", "lank": "^/product/[^/?#]+", "sidor": 8, "annons": ""},
+  {"id": "mtgbutiken", "namn": "MTGbutiken", "typ": "html", "plats": "Webblagret", "stader": ["Örebro"],
+   "url": "https://mtgbutiken.quickbutik.com/pokemon", "lank": "^/pokemon/[^/?#]+", "sidor": 1, "annons": ""},
+  {"id": "dragonslair", "namn": "Dragon's Lair", "typ": "shopify", "plats": "Webblagret", "stader": ["Stockholm"],
+   "url": "https://dragonslair.se/collections/pokemon/products.json?limit=250&page={sida}", "sidor": 10, "annons": ""},
+  {"id": "tcgstore", "namn": "Tcgstore", "typ": "shopify", "plats": "Webblagret", "stader": ["*"],
+   "url": "https://tcgstore.se/products.json?limit=250&page={sida}", "sidor": 40, "bara": "pok[eé]mon", "annons": ""},
+  {"id": "sfbok", "namn": "SF Bokhandeln", "typ": "lista", "plats": "Säljs i butiken", "stader": ["Göteborg", "Stockholm", "Malmö", "Linköping"],
+   "url": "https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game", "lank": "/pokemon-trading-card-game/\\d+/[^/?#]+", "sidor": 1, "annons": ""}
+]
