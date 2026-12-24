@@ -1,19 +1,20 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>Packdrop</title>
-<meta name="claude:search" content="Förhandsvisning av appen Packdrop: välj stad och få en notis när en butik fyller på Pokémonkort. En enda skärm med stort stadsnamn, en ritad butikshylla och de senaste larmen. Rosa och vinrött. Visar exempel, inte riktiga larm.">
+<meta name="claude:search" content="Förhandsvisning av appen Packdrop: välj stad och få en notis när en butik fyller på Pokémonkort. En enda skärm med stort stadsnamn, en ritad butikshylla och de senaste larmen. Svart botten med gult och lite rött. Visar exempel, inte riktiga larm.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffb3cf,#3a0419);--ink:light-dark(#4a0620,#ffb3cf);--folie:light-dark(#fff,#ff5c93)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#000;--text:#fff;--gul:#ffd500;--rod:#ff3b2f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 main{max-width:560px;min-height:100vh;min-height:100dvh;margin:auto;padding:28px 24px;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 button:focus-visible{outline:3px solid;outline-offset:4px;border-radius:4px}
 h1{margin:0;font-size:inherit}
 h1,.stad{font-weight:800;font-stretch:condensed;letter-spacing:-.035em;line-height:1.02}
+#namn,.stad,#lista a,.knapp{color:var(--gul)}
+#lista .ny{color:var(--rod);font-weight:700}
 #namn{font-size:clamp(44px,15.5vw,84px);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.14em}
 #info{margin:22px 0 0;max-width:30ch}
 #hylla{display:block;width:100%;margin:34px 0 26px}
@@ -21,14 +22,14 @@ h1,.stad{font-weight:800;font-stretch:condensed;letter-spacing:-.035em;line-heig
 #lista li{padding:0 0 22px}
 #lista b{display:block}
 #lista time{float:right;padding-left:12px}
-#lista a{color:inherit;display:block;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+#lista a{display:block;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 small{font-size:14px}
 footer{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px}
 .knapp{min-height:48px;text-decoration:underline;text-underline-offset:3px}
-#pa{margin-top:22px;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:99px;font-weight:700;align-self:flex-start}
+#pa{margin-top:22px;background:var(--gul);color:var(--bg);padding:14px 22px;border-radius:99px;font-weight:700;align-self:flex-start}
 #val h1{font-size:30px;margin-bottom:22px}
 .stad{display:block;width:100%;font-size:clamp(36px,11vw,58px);padding:8px 0}
-#notis{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:520px;margin:auto;background:light-dark(#fff,#ffe3ee);color:#4a0620;border-radius:22px;padding:16px 20px;box-shadow:0 12px 40px #4a062055;animation:ner .35s ease-out}
+#notis{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:520px;margin:auto;background:#fff;color:#000;border-radius:22px;padding:16px 20px;animation:ner .35s ease-out}
 #notis b{display:block}
 @keyframes ner{from{transform:translateY(-140%)}}
 @media(prefers-reduced-motion:reduce){#notis{animation:none}}
@@ -67,9 +68,9 @@ const nar=t=>{const d=new Date(t),i=new Date();if(d.toDateString()===i.toDateStr
   i.setDate(i.getDate()-1);return d.toDateString()===i.toDateString()?'i går':d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
 
 // Hyllan är tom när inget hänt det senaste dygnet, annars står det ett paket per vara.
-const hylla=n=>{let s='<path d="M0 88h312" stroke="var(--ink)" stroke-width="7"/>';
+const hylla=n=>{let s='<path d="M0 88h312" stroke="var(--gul)" stroke-width="7"/>';
   for(let i=0;i<7;i++){const x=6+i*44,full=i<n;
-    s+=`<g transform="translate(${x} 0)"><path d="M0 84V6l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3v78z" fill="${full?'var(--folie)':'none'}" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" ${full?'':'stroke-dasharray="3 6" opacity=".45"'}/>${full?'<path d="M0 17h36M0 74h36" stroke="var(--ink)" stroke-width="2.5"/><path d="M18 30l11 16-11 16L7 46z" fill="var(--ink)"/>':''}</g>`}
+    s+=`<g transform="translate(${x} 0)"><path d="M0 84V6l3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3v78z" fill="${full?'var(--gul)':'none'}" stroke="var(--gul)" stroke-width="2.5" stroke-linejoin="round" ${full?'':'stroke-dasharray="3 6" opacity=".6"'}/>${full?'<path d="M0 17h36M0 74h36" stroke="#000" stroke-width="2.5"/><path d="M18 30l11 16-11 16L7 46z" fill="var(--rod)"/>':''}</g>`}
   $('hylla').innerHTML=s};
 
 let byter=false;
@@ -81,7 +82,7 @@ window.rita=()=>{
   $('pa').hidden=l.notiser;$('testa').hidden=!l.notiser;
   hylla(l.larm.filter(x=>Date.now()-x.tid<864e5).reduce((a,x)=>a+x.varor.length,0));
   const u=$('lista');u.textContent='';
-  for(const x of l.larm){const li=el('li','',u);el('time',nar(x.tid),li);el('b',x.rubrik,li);el('small',x.plats+(x.annons?'. Annonslänk':''),li);
+  for(const x of l.larm){const li=el('li','',u);el('time',nar(x.tid),li).className=Date.now()-x.tid<36e5?'ny':'';el('b',x.rubrik,li);el('small',x.plats+(x.annons?'. Annonslänk':''),li);
     for(const v of x.varor){const a=el('a',v.namn+(v.pris?', '+v.pris:''),li);if(/^https:/.test(v.url))a.href=v.url;a.target='_blank';a.rel='noopener';
       if(T.exempel!==true)a.onclick=e=>{e.preventDefault();T.oppna(v.url)}}}
   if(!l.larm.length)el('li','Inget påfyllt ännu.',u);

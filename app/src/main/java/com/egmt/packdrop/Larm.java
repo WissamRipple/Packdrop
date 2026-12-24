@@ -107,7 +107,7 @@ final class Larm {
                 : new Intent(c, MainActivity.class);
         oppna.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Notification.Builder n = new Notification.Builder(c, KANAL)
-                .setSmallIcon(R.drawable.ic_notis).setColor(c.getColor(R.color.ink))
+                .setSmallIcon(R.drawable.ic_notis).setColor(c.getColor(R.color.rod))
                 .setContentTitle(l.getString("rubrik")).setContentText(kort)
                 .setStyle(new Notification.BigTextStyle().bigText(allt))
                 .setAutoCancel(true)
