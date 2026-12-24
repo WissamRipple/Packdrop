@@ -4,7 +4,7 @@ Kör: python vakt/vakt.py data
 Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
 eller när en ny vara dyker upp.
 """
-import json, re, sys, time, urllib.parse, urllib.request
+import hashlib, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -13,10 +13,11 @@ from bs4 import BeautifulSoup
 BOT = "PackdropBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
+                  r"akrylskydd|akrylbox|ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
                   r"league|biljett|turnering|mystery|löskort|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
-PRIS = re.compile(r"\d[\d\s\u00a0]*(?:[,.]\d\d)?\s*kr\b", re.I)
+PRIS = re.compile(r"(?<!\d)(?:\d{1,3}(?:[\s\u00a0]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
@@ -46,13 +47,24 @@ def bildlank(img, bas):
     """Adressen till butikens egen bild. Bilder som laddas in sent ligger i data-src eller srcset."""
     if img is None:
         return ""
-    for falt in ("data-src", "data-original", "data-srcset", "srcset", "src"):
-        delar = (img.get(falt) or "").strip().split()
-        if delar and not delar[0].startswith("data:"):
-            url = urllib.parse.urljoin(bas, delar[0].rstrip(","))
-            if url.startswith("https://"):
-                return url
+    for falt in ("data-srcset", "srcset", "data-src", "data-original", "src"):
+        varde = (img.get(falt) or "").strip()
+        if not varde or varde.startswith("data:"):
+            continue
+        if "srcset" in falt:  # flera storlekar: ta den minsta som är minst 300 bred, annars den största
+            val = [(int(w), u) for u, w in re.findall(r"(\S+)\s+(\d+)w", varde)]
+            varde = (min((v for v in val if v[0] >= 300), default=None) or max(val))[1] if val else varde.split()[0].rstrip(",")
+        url = urllib.parse.urljoin(bas, varde.replace(" ", "%20"))
+        if url.startswith("https://"):
+            return url
     return ""
+
+
+def bakgrund(kort, bas):
+    """En del butiker lägger bilden som bakgrund i stället."""
+    m = re.search(r"url\([\"']?([^\"')]+)", " ".join(str(e.get("style", "")) + " url(" + str(e.get("data-bg", ")")) + ")" for e in kort.find_all(True)))
+    url = urllib.parse.urljoin(bas, m.group(1)) if m else ""
+    return url if url.startswith("https://") else ""
 
 
 def varor_html(html, b):
@@ -82,14 +94,14 @@ def varor_html(html, b):
             lager = not SLUT.search(text)
         else:
             lager = False if SLUT.search(text) else True if FINNS.search(text) else None
-        pris = PRIS.search(text)
+        pris = PRIS.search(text.replace(namn, " "))  # årtal i namnet får inte bli en del av priset
         if b["typ"] == "lista" and not pris:
             continue  # en länk i menyn, ingen vara
         if b.get("tyst") and lager is None and pris:
             lager = True  # butiken skriver bara ut när något är slut
         if lager is None and not pris:
             continue
-        hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]), "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
+        hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": " ".join(pris.group().split()) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k)}
     return hittade
 
@@ -123,9 +135,17 @@ def per_varuhus(b, varor, hamta, vila):
 
 def skanna(b, hamta=hamta, vila=1.5):
     """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt."""
-    alla = {}
-    for sida in range(1, b["sidor"] + 1):
-        text = hamta(b["url"].replace("{sida}", str(sida)))
+    alla, klar, text = {}, "", ""
+    for adress, sida in ((b["url"].replace("{kol}", k), s) for k in b.get("kollektioner", [""]) for s in range(1, b["sidor"] + 1)):
+        if adress == klar:
+            continue
+        try:
+            text = hamta(adress.replace("{sida}", str(sida)))
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and sida > 1:  # förbi sista sidan
+                klar = adress
+                continue
+            raise
         if b["typ"] == "shopify":
             tomt = not json.loads(text)["products"]
             nya = varor_shopify(text, b)
@@ -133,7 +153,8 @@ def skanna(b, hamta=hamta, vila=1.5):
             nya = varor_html(text, b)
             tomt = not set(nya) - set(alla)
         if tomt:
-            break
+            klar = adress
+            continue
         alla.update(nya)
         time.sleep(vila)
     if not alla:
@@ -141,14 +162,14 @@ def skanna(b, hamta=hamta, vila=1.5):
         raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, länkar: {exempel})")
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
     for v in alla.values():
-        v["namn"] = re.sub(r"^(pok[eé]mon)( tcg)?\s*[-:,–]?\s*", "", v["namn"], flags=re.I) or v["namn"]
+        v["namn"] = re.sub(r"^(?!pok[eé]mon (center|day|go)\b)pok[eé]?(mon)?\b( tcg)?\s*[-:,–]?\s*|,\s*från pok[eé]mon\.?$", "", v["namn"], flags=re.I).strip() or v["namn"]
     kort = {k: v for k, v in alla.items() if MED.search(v["namn"]) and not UTAN.search(v["namn"])}
     return per_varuhus(b, kort, hamta, vila) if b["typ"] == "ahlens" else kort
 
 
 def jamfor(gammalt, varor, nu):
     """Returnerar (nytt läge, varor att larma om). gammalt är None första gången."""
-    forsta, lage = gammalt is None, dict(gammalt or {})
+    forsta, lage = not gammalt, dict(gammalt or {})
     synliga = sum(1 for p in lage.values() if not p["borta"])
     if synliga >= 6 and len(varor) < synliga / 2:
         raise Fel(f"bara {len(varor)} varor mot {synliga} förra gången, hoppar över")
@@ -231,13 +252,16 @@ def main(mapp):
         try:
             if isinstance(varor, Exception):
                 raise varor
-            lager[b["id"]], larm = jamfor(lager.get(b["id"]), varor, nu)
+            # Ändras hur butiken läses börjar den om från noll, annars skulle allt gammalt larma som nytt.
+            id = b["id"] + "@" + hashlib.sha1(json.dumps([b["url"], b.get("lank"), b["typ"], b.get("kollektioner")]).encode()).hexdigest()[:6]
+            ny, larm = jamfor(lager.get(id), varor, nu)
+            lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
             print(f"::warning::{b['namn']}: {e}")
             continue
         ok += 1
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
-        hylla = [v for v in hylla if v["butik"] != b["namn"]] + i_lager(b, varor)
+        hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] != "lista" else [])
         status.update(ok=True, lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
         if b["typ"] == "ahlens":
             stader = sorted({v["stad"] for v in varor.values()})

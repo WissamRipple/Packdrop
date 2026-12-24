@@ -68,6 +68,20 @@ class Lasa(unittest.TestCase):
         html = "<a href='/pokemon/singles/x'>Gengar</a> <div><a href='/alla-produkter/bb'>30th Booster Bundle</a> 879 kr</div>"
         self.assertEqual([x["lager"] for x in vakt.skanna(B["swepoke"], lambda u: html, 0).values()], [True])
 
+    def test_verkliga_fel(self):
+        html = "<div style='background-image:url(/b.jpg)'><a href='/pokemon/tins/m'>Mega Ex Tin Summer 2026</a> 399 kr</div>"
+        x, = vakt.skanna(B["swepoke"], lambda u: html, 0).values()
+        self.assertEqual((x["pris"], x["bild"]), ("399 kr", "https://www.swepoke.se/b.jpg"))
+        def h(u):
+            if u.endswith("page=2"): raise vakt.urllib.error.HTTPError(u, 404, "", {}, None)
+            return cool(("a", "Pokemon Center Booster Box, från POKEMON.", "10 500 kr", "I lager", "Köp"))
+        x, = vakt.skanna(B["coolcard"], h, 0).values()
+        self.assertEqual((x["namn"], x["pris"]), ("Pokemon Center Booster Box", "10 500 kr"))
+        besokt = []
+        d = lambda u: besokt.append(u) or json.dumps({"products": [] if "page=2" in u else [{"title": "Booster " + u.split("/")[4], "handle": u.split("/")[4], "variants": []}]})
+        self.assertEqual(len(vakt.skanna(B["dragonslair"], d, 0)), 4)
+        self.assertEqual(len(besokt), 8)
+
     def test_tom_sida_ar_fel(self):
         with self.assertRaises(vakt.Fel):
             vakt.skanna(B["coolcard"], lambda u: "<p>Vi bygger om</p>", 0)
@@ -105,7 +119,7 @@ class Bilder(unittest.TestCase):
         k = lambda i, img: f"<div><a href='/product/{i}'>{img}</a><h3><a href='/product/{i}'>Booster {i}</a></h3>9 kr I lager</div>"
         html = k("a", "<img src='/b/a.jpg'>") + k("b", "<img src='data:image/gif;base64,R0' data-src='//cdn.se/b.jpg'>") + k("c", "<img srcset='https://x.se/c.jpg 200w, https://x.se/c2.jpg 400w'>") + k("d", "")
         v = vakt.skanna(B["coolcard"], lambda u: html, 0)
-        self.assertEqual([x["bild"] for x in v.values()], ["https://www.coolcard.se/b/a.jpg", "https://cdn.se/b.jpg", "https://x.se/c.jpg", ""])
+        self.assertEqual([x["bild"] for x in v.values()], ["https://www.coolcard.se/b/a.jpg", "https://cdn.se/b.jpg", "https://x.se/c2.jpg", ""])
         s = json.dumps({"products": [{"title": "Booster", "handle": "x", "variants": [{"available": True, "price": "9"}], "images": [{"src": "https://cdn.shopify.com/x.jpg"}]}]})
         x, = vakt.varor_shopify(s, B["dragonslair"]).values()
         self.assertEqual(vakt.gor_larm(B["dragonslair"], [x], 1)[0]["varor"][0]["bild"], "https://cdn.shopify.com/x.jpg")
