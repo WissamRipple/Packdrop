@@ -111,6 +111,15 @@ class Bilder(unittest.TestCase):
         self.assertEqual(vakt.gor_larm(B["dragonslair"], [x], 1)[0]["varor"][0]["bild"], "https://cdn.shopify.com/x.jpg")
         self.assertEqual(vakt.gor_larm({**B["dragonslair"], "bilder": False}, [x], 1)[0]["varor"][0]["bild"], "")
 
+class Hylla(unittest.TestCase):
+    def test_i_lager(self):
+        rad = lambda u, l, p="89 kr", **k: {"namn": "ME05 booster", "pris": p, "url": u, "lager": l, **k}
+        h = vakt.i_lager(B["ahlens"], {1: rad("a", True, stad="Göteborg"), 2: rad("a", True, stad="Göteborg"), 3: rad("a", True, stad="Lund"), 4: rad("a", False, stad="Mora")})
+        self.assertEqual([(v["stader"], v["kr"], v["nat"]) for v in h], [(["Göteborg", "Lund"], 89, False)])
+        h = vakt.i_lager(B["coolcard"], {1: rad("a", True, "1 899 kr"), 2: rad("b", True, "44,50 kr"), 3: rad("c", True, ""), 4: rad("d", None)})
+        self.assertEqual([v["kr"] for v in h], [1899, 44, 0])
+        self.assertEqual(B["coolcard"]["stader"], h[0]["stader"])
+
 class Typ(unittest.TestCase):
     def test_typ(self):
         for n, t in {"Delta Reign Elite Trainer Box": "etb", "Phantasmal Flames Booster Box": "display", "Journey Together Booster Display Box": "display",

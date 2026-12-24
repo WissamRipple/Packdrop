@@ -192,11 +192,24 @@ def ett_larm(b, varor, nu):
                        "pris": v["pris"], "url": lank(v["url"])} for v in varor[:10]]}
 
 
+def i_lager(b, varor):
+    """Butikens varor som går att köpa nu. Varuhusens rader slås ihop till en per vara, med städerna där den finns."""
+    ut = {}
+    for v in varor.values():
+        if v["lager"] is not True:
+            continue
+        rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": int(re.sub(r"\D", "", re.split(r"[,.]\d\d", v["pris"])[0]) or 0),
+                                       "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
+        if v.get("stad") and v["stad"] not in rad["stader"]:
+            rad["stader"].append(v["stad"])
+    return list(ut.values())
+
+
 def main(mapp):
     mapp = Path(mapp)
     mapp.mkdir(parents=True, exist_ok=True)
     las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
-    lager, ut = las("lager.json", {}), las("larm.json", {"larm": []})
+    lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
     ut["butiker"] = []
@@ -221,6 +234,8 @@ def main(mapp):
             print(f"::warning::{b['namn']}: {e}")
             continue
         ok += 1
+        # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
+        hylla = [v for v in hylla if v["butik"] != b["namn"]] + i_lager(b, varor)
         status.update(ok=True, lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
         if b["typ"] == "ahlens":
             stader = sorted({v["stad"] for v in varor.values()})
@@ -232,8 +247,8 @@ def main(mapp):
     ut["larm"] = ut["larm"][:SPARA]
     if ok:
         ut["kollat"] = int(time.time() * 1000)
-    for f, d in (("lager.json", lager), ("larm.json", ut)):
-        (mapp / f).write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf-8")
+    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla)):
+        (mapp / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return 0 if ok else 1
 
 

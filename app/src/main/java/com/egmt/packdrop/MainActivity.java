@@ -89,6 +89,12 @@ public class MainActivity extends Activity {
                 Log.w("Packdrop", "Kunde inte hämta larm", e);
             }
             rita();
+            try {
+                Larm.synkaVaror(getApplicationContext());
+                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.nyaVaror&&nyaVaror()", null); });
+            } catch (Exception e) {
+                Log.w("Packdrop", "Kunde inte hämta varorna", e);
+            }
         }).start();
     }
 
@@ -118,6 +124,32 @@ public class MainActivity extends Activity {
         public void valjTyper(String typer) {
             Larm.minne(MainActivity.this).edit().putString("typer", typer).apply();
             rita();
+        }
+
+        @JavascriptInterface
+        public String varor() { return Larm.varor(MainActivity.this); }
+
+        @JavascriptInterface
+        public void valjJakt(String json) {
+            Larm.minne(MainActivity.this).edit().putString("jakt", json).apply();
+            rita();
+        }
+
+        @JavascriptInterface
+        public void valjJaktBara(boolean pa) {
+            Larm.minne(MainActivity.this).edit().putBoolean("jaktBara", pa).apply();
+            rita();
+        }
+
+        @JavascriptInterface
+        public void valjTyst(boolean pa) {
+            Larm.minne(MainActivity.this).edit().putBoolean("tyst", pa).apply();
+            rita();
+        }
+
+        @JavascriptInterface
+        public void dela(String text) {
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Tipsa en vän"));
         }
 
         @JavascriptInterface
@@ -152,7 +184,7 @@ public class MainActivity extends Activity {
         public void testa() {
             try {
                 JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=pokemonkort");
-                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("rubrik", "Testlarm från Packdrop").put("varor", new JSONArray().put(vara)));
+                Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("test", true).put("rubrik", "Testlarm från Packdrop").put("varor", new JSONArray().put(vara)));
             } catch (JSONException ignored) { }
         }
     }

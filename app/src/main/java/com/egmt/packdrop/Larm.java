@@ -19,15 +19,20 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.text.Normalizer;
+import java.time.LocalTime;
+import java.util.Locale;
 
 /** Hämtar larmen, väljer dem som gäller vald stad och visar notiser. */
 final class Larm {
-    static final String KANAL = "larm";
+    static final String KANAL = "larm", TYST = "larm_tyst";
     private static final int JOBB = 1;
     /** Äldre larm än så visas i listan men ger ingen notis, varorna är nog slut. */
     private static final long FARSKT = 6 * 3600_000L;
@@ -55,7 +60,7 @@ final class Larm {
     /** Hämtar nya larm. Med notis = false räknas de som sedda, för då står de redan på skärmen. */
     static synchronized void synka(Context c, boolean notis) throws IOException, JSONException {
         if (stad(c).isEmpty()) return;
-        JSONObject svar = new JSONObject(hamta(BuildConfig.LARM_URL));
+        JSONObject svar = new JSONObject(hamta(BuildConfig.DATA_URL + "larm.json"));
         JSONArray alla = svar.getJSONArray("larm");
         long nu = System.currentTimeMillis(), sist = minne(c).getLong("sist", nu), nytt = sist;
         for (int i = 0; i < alla.length(); i++) {
@@ -64,7 +69,7 @@ final class Larm {
             if (tid <= sist || !moget(tid, nu)) continue;
             nytt = Math.max(nytt, tid);
             if (!notis || nu - tid >= FARSKT || !galler(l, stad(c), nat(c))) continue;
-            JSONObject mitt = bara(l, typer(c));
+            JSONObject mitt = bara(c, l);
             if (mitt != null) visa(c, mitt);
         }
         minne(c).edit().putString("cache", svar.toString()).putLong("sist", nytt).apply();
@@ -85,13 +90,66 @@ final class Larm {
     /** Valda varutyper med komma emellan. Tomt betyder allt. */
     static String typer(Context c) { return minne(c).getString("typer", ""); }
 
-    /** Samma larm med bara de varutyper man valt, eller null om inget blir kvar. */
-    static JSONObject bara(JSONObject l, String typer) throws JSONException {
-        if (typer.isEmpty()) return l;
-        JSONArray alla = l.getJSONArray("varor"), kvar = new JSONArray();
+    /** Det man jagar, som en lista med sökord. */
+    static JSONArray jakt(Context c) {
+        try {
+            return new JSONArray(minne(c).getString("jakt", "[]"));
+        } catch (JSONException e) {
+            return new JSONArray();
+        }
+    }
+
+    private static String enkel(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** Alla ord i jakten ska finnas i namnet, i vilken ordning som helst. */
+    static boolean jagas(String namn, JSONArray jakt) {
+        String n = enkel(namn);
+        for (int i = 0; i < jakt.length(); i++) {
+            boolean alla = true;
+            for (String ord : enkel(jakt.optString(i)).trim().split("\\s+")) alla &= n.contains(ord);
+            if (alla) return true;
+        }
+        return false;
+    }
+
+    /** Samma larm med bara det man vill ha, jakterna först. Null om inget blir kvar. */
+    static JSONObject bara(Context c, JSONObject l) throws JSONException {
+        String typer = typer(c);
+        JSONArray alla = l.getJSONArray("varor"), jakt = jakt(c), kvar = new JSONArray();
+        boolean baraJakt = minne(c).getBoolean("jaktBara", false) && jakt.length() > 0, traff = false;
         for (int i = 0; i < alla.length(); i++)
-            if (("," + typer + ",").contains("," + alla.getJSONObject(i).optString("typ") + ",")) kvar.put(alla.getJSONObject(i));
-        return kvar.length() == 0 ? null : new JSONObject(l.toString()).put("varor", kvar);
+            if (jagas(alla.getJSONObject(i).optString("namn"), jakt)) {
+                kvar.put(alla.getJSONObject(i));
+                traff = true;
+            }
+        for (int i = 0; i < alla.length() && !baraJakt; i++) {
+            JSONObject v = alla.getJSONObject(i);
+            if (!jagas(v.optString("namn"), jakt) && (typer.isEmpty() || ("," + typer + ",").contains("," + v.optString("typ") + ","))) kvar.put(v);
+        }
+        if (kvar.length() == 0) return null;
+        JSONObject ut = new JSONObject(l.toString()).put("varor", kvar);
+        return traff ? ut.put("rubrik", "Du jagar den här: " + l.getString("rubrik")) : ut;
+    }
+
+    private static File hylla(Context c) { return new File(c.getFilesDir(), "varor.json"); }
+
+    /** Allt som går att köpa just nu. Hämtas bara när appen är öppen. */
+    static void synkaVaror(Context c) throws IOException { Files.write(hylla(c).toPath(), las(BuildConfig.DATA_URL + "varor.json")); }
+
+    static String varor(Context c) {
+        try {
+            return new String(Files.readAllBytes(hylla(c).toPath()), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return "[]";
+        }
+    }
+
+    /** Mellan 22 och 7 kommer notiserna utan ljud, om man valt det. */
+    private static boolean tystNu(Context c) {
+        int h = LocalTime.now().getHour();
+        return minne(c).getBoolean("tyst", true) && (h >= 22 || h < 7);
     }
 
     /** Det skärmen visar: vald stad och de senaste larmen där. */
@@ -107,14 +165,16 @@ final class Larm {
         JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
         for (int i = 0; butiker != null && i < butiker.length(); i++)
             if (galler(butiker.getJSONObject(i), stad, nat(c))) mina.put(butiker.getJSONObject(i));
-        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("nat", nat(c)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("nat", nat(c))
+                .put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
     static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }
 
     static void kanal(Context c) {
-        c.getSystemService(NotificationManager.class).createNotificationChannel(
-                new NotificationChannel(KANAL, "Larm från butikerna", NotificationManager.IMPORTANCE_HIGH));
+        NotificationManager m = c.getSystemService(NotificationManager.class);
+        m.createNotificationChannel(new NotificationChannel(KANAL, "Larm från butikerna", NotificationManager.IMPORTANCE_HIGH));
+        m.createNotificationChannel(new NotificationChannel(TYST, "Larm på natten, utan ljud", NotificationManager.IMPORTANCE_LOW));
     }
 
     static void visa(Context c, JSONObject l) throws JSONException {
@@ -128,7 +188,7 @@ final class Larm {
                 ? new Intent(Intent.ACTION_VIEW, Uri.parse(varor.getJSONObject(0).getString("url")))
                 : new Intent(c, MainActivity.class);
         oppna.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        Notification.Builder n = new Notification.Builder(c, KANAL)
+        Notification.Builder n = new Notification.Builder(c, tystNu(c) && !l.optBoolean("test") ? TYST : KANAL)
                 .setSmallIcon(R.drawable.ic_notis).setColor(c.getColor(R.color.rod))
                 .setContentTitle(l.getString("rubrik")).setContentText(kort)
                 .setStyle(new Notification.BigTextStyle().bigText(allt))

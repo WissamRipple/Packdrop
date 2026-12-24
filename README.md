@@ -1,9 +1,10 @@
 # Packdrop
 
-Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan välja vilka varutyper man vill ha larm om.
+Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga särskilda set, söka i allt som finns i lager och välja varutyper.
 
 - `app/` Androidappen. Skärmen ligger i `app/src/main/assets/index.html`. Frågar efter nya larm ungefär var 15:e minut i bakgrunden.
-- `vakt/` Vakten som läser butikernas sidor. Körs av GitHub Actions var tionde minut och sparar larmen i grenen `data`.
+- `vakt/` Vakten som läser butikernas sidor. Körs av GitHub Actions var tionde minut och sparar larmen (`larm.json`) och allt som går att köpa (`varor.json`) i grenen `data`.
+- `play/` Utkast till integritetspolicy och text för Google Play.
 - `vakt/butiker.json` Butikerna. En ny Shopify-butik är tre rader.
 
 Testversionen byggs vid varje push och hamnar under Releases som `Packdrop.apk`.
