@@ -1,5 +1,20 @@
 # Packtown
 
+## Testare sökes!
+
+Packtown säger till när Pokémonkort fylls på i svenska butiker. Välj din stad och få en notis. Innan appen kan släppas på Google Play behöver den testas av en mindre grupp. Det är gratis.
+
+1. **Gå med i testgruppen:** https://groups.google.com/g/packtown-testare
+2. **Tacka ja och ladda ner appen:** https://play.google.com/apps/testing/com.egmt.packtown
+
+Använd samma Google-konto i båda stegen och ha kvar appen i minst 14 dagar. Du behöver en Android-telefon, finnas i Sverige och ha fyllt 18 år. Har du en äldre Packtown härifrån, ta bort den först. Frågor: egmtindustries@gmail.com
+
+<img src="play/bilder/Testare%20sokes.png" width="360" alt="Testare sökes. QR-koden går till testgruppen på Google Grupper.">
+
+Fristående app. Inte kopplad till Nintendo, The Pokémon Company eller butikerna.
+
+## Om projektet
+
 Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga särskilda set, söka i allt som finns i lager och välja varutyper.
 
 - `app/` Androidappen. Skärmen ligger i `app/src/main/assets/index.html`. Frågar efter nya larm ungefär var 15:e minut i bakgrunden.
