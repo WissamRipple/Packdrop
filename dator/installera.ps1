@@ -8,38 +8,57 @@ $kod = if ($env:PACKTOWN_KOD) { $env:PACKTOWN_KOD } else { 'main' }
 $gren = if ($env:PACKTOWN_GREN) { $env:PACKTOWN_GREN } else { 'data' }
 
 function Klara($vad) { if ($LASTEXITCODE -ne 0) { throw "$vad gick inte (kod $LASTEXITCODE)" } }
-function Hamta-Path { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + $env:Path }
 function Finn-Python {
-    foreach ($p in @('py -3', 'python')) {
-        $d = $p.Split(' '); if (-not (Get-Command $d[0] -ErrorAction SilentlyContinue)) { continue }
+    foreach ($p in @("$hem\py\python.exe", 'py -3', 'python')) {
+        $d = if ($p -like '*\*') { @($p) } else { $p.Split(' ') }
+        if (-not (Get-Command $d[0] -ErrorAction SilentlyContinue)) { continue }
         # Windows har en låtsas-python som bara öppnar butiken, därför provas den på riktigt.
-        try { $v = & $d[0] @($d | Select-Object -Skip 1) -c 'import sys; print(sys.executable if sys.version_info >= (3, 11) else "")' 2>$null } catch { $v = '' }
+        try { $v = & $d[0] @($d | Select-Object -Skip 1) -c 'import sys, venv, ensurepip; print(sys.executable if sys.version_info[:2] > (3, 10) else str())' 2>$null } catch { $v = '' }
         if ($LASTEXITCODE -eq 0 -and $v) { return "$v".Trim() }
     }
+}
+function Hamta-Fil($url, $fil, $sha) {
+    for ($i = 1; $i -le 3; $i++) {
+        try { Invoke-WebRequest -UseBasicParsing $url -OutFile $fil; break } catch { if ($i -eq 3) { throw "Kunde inte hämta $url ($_)" }; Start-Sleep 5 }
+    }
+    if ((Get-FileHash $fil -Algorithm SHA256).Hash -ne $sha) { Remove-Item $fil; throw "Filen från $url är inte den väntade" }
 }
 
 try {
     Write-Host 'Installerar Packtowns vakt' -ForegroundColor Yellow
-    Hamta-Path
-    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-Host '1/5 Hämtar Git ...'
-        winget install --id Git.Git -e --source winget --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null
-        Hamta-Path; $env:Path += ";$env:LOCALAPPDATA\Programs\Git\cmd"
-        if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git gick inte att installera' }
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    New-Item -ItemType Directory -Force $hem | Out-Null
+    # Saknas Git eller Python hämtas egna kopior till Packtowns mapp. Inget annat på datorn ändras.
+    $egna = [bool]$env:PACKTOWN_EGNA  # för prov: låtsas att de saknas
+    if (Test-Path "$hem\git\cmd\git.exe") { $env:Path = "$hem\git\cmd;$env:Path"; Write-Host '1/5 Git finns' }
+    elseif ($egna -or -not (Get-Command git -ErrorAction SilentlyContinue)) {
+        Write-Host '1/5 Hämtar Git, det tar någon minut ...'
+        $sl = Invoke-RestMethod -UseBasicParsing 'https://api.github.com/repos/git-for-windows/git/releases/latest'
+        $f = $sl.assets | Where-Object { $_.name -like 'PortableGit-*-64-bit.7z.exe' } | Select-Object -First 1
+        if (-not $f -or "$($f.digest)" -notlike 'sha256:*') { throw 'Git gick inte att hitta' }
+        $fil = Join-Path $env:TEMP 'packtown-git.exe'
+        Hamta-Fil $f.browser_download_url $fil $f.digest.Substring(7)
+        Start-Process $fil -ArgumentList '-y', '-gm2', "-o`"$hem\git`"" -Wait
+        if (-not (Test-Path "$hem\git\cmd\git.exe")) { throw 'Git gick inte att packa upp' }
+        Remove-Item $fil -ErrorAction SilentlyContinue
+        $env:Path = "$hem\git\cmd;$env:Path"
+        # Inloggningen sköts av Gits eget fönster och sparas i Windows.
+        & "$hem\git\cmd\git.exe" config --system --replace-all credential.helper manager; Klara 'Git'
     } else { Write-Host '1/5 Git finns' }
-    $python = Finn-Python
+
+    $python = if ($egna) { $null } else { Finn-Python }
     if (-not $python) {
         Write-Host '2/5 Hämtar Python ...'
-        winget install --id Python.Python.3.13 -e --source winget --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Null
-        Hamta-Path; $python = Finn-Python
-        if (-not $python) { $python = "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" }
-        if (-not (Test-Path $python)) { throw 'Python gick inte att installera' }
+        $fil = Join-Path $env:TEMP 'packtown-python.zip'
+        Hamta-Fil 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.zip' $fil 'PYSHA'
+        Expand-Archive $fil "$hem\py" -Force; Remove-Item $fil -ErrorAction SilentlyContinue
+        $python = Finn-Python
+        if (-not $python) { throw 'Python gick inte att starta' }
     } else { Write-Host '2/5 Python finns' }
 
     Write-Host '3/5 Hämtar vakten ...'
     # En vakt som redan går stoppas, bara den som ligger i vår egen mapp.
     Get-CimInstance Win32_Process -Filter "Name like 'python%'" | Where-Object { $_.CommandLine -like "*$repo\dator\vakt_dator.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    New-Item -ItemType Directory -Force $hem | Out-Null
     $ErrorActionPreference = 'Continue'  # git skriver vanliga upplysningar som om de vore fel
     if (Test-Path "$repo\.git") { git -C $repo fetch -q origin $kod; Klara 'Hämtningen'; git -C $repo reset -q --hard FETCH_HEAD; Klara 'Uppdateringen' }
     else { git clone -q -c core.autocrlf=false --single-branch --branch $kod https://github.com/WissamRipple/Packdrop.git $repo; Klara 'Hämtningen' }
