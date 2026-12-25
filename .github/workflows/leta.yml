@@ -2,30 +2,13 @@ name: leta
 on: { push: { branches: [leta] } }
 permissions: { contents: write }
 jobs:
-  dator:
-    runs-on: windows-latest
-    timeout-minutes: 25
+  leta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - shell: powershell
-        env: { PACKTOWN_KOD: leta, PACKTOWN_GREN: leta-data, TOKEN: '${{ github.token }}' }
-        run: |
-          $ErrorActionPreference='Continue'; $R='https://github.com/WissamRipple/Packdrop.git'
-          git config --global user.name x; git config --global user.email x@x
-          $b=[Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:TOKEN"))
-          $env:GIT_CONFIG_COUNT='1'; $env:GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'; $env:GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $b"
-          git clone -q --bare --branch data $R $env:TEMP\d
-          git -C $env:TEMP\d push -q -f $R data:leta-data
-          $full=$env:Path; $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          Remove-Item $env:SystemRoot\py.exe,$env:SystemRoot\pyw.exe -Force -ErrorAction SilentlyContinue
-          "REN git=$((Get-Command git -ea 0).Source) python=$((Get-Command python -ea 0).Source) py=$((Get-Command py -ea 0).Source)" | Out-File -Encoding utf8 svar.txt
-          powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Append -Encoding utf8 svar.txt
-          $hem="$env:LOCALAPPDATA\Packtown"; $g="$hem\git\cmd\git.exe"; $sig=Get-AuthenticodeSignature $hem\py\python.exe
-          $rad=@("PYSIG $($sig.Status) $($sig.SignerCertificate.Subject)","GIT $(& $g --version) GCM $(& $g credential-manager --version) HELPER $(& $g config --show-origin --get-all credential.helper)")
-          $rad+=Get-CimInstance Win32_Process -Filter "Name like 'python%'" | % { $_.CommandLine }
-          $rad+='--- igen, ska hitta det som finns'; $rad | Out-File -Append -Encoding utf8 svar.txt
-          "VENV $(Get-Content $hem\python\pyvenv.cfg -Raw)" | Out-File -Append -Encoding utf8 svar.txt
-          powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Append -Encoding utf8 svar.txt
-          Get-Content $hem\vakten.txt -Encoding UTF8 | Out-File -Append -Encoding utf8 svar.txt
-          $env:Path=$full; mkdir ut | Out-Null; Copy-Item svar.txt ut\; cd ut; git init -qb s; git add .; git commit -qm svar; git push -qf $R s:leta-svar
+      - run: |
+          pip install -q beautifulsoup4==4.13.4; mkdir -p ut
+          python leta.py 2>ut/fel.txt || true
+          cd ut; git init -qb s; git add .; git -c user.name=x -c user.email=x@x commit -qm svar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/WissamRipple/Packdrop.git" s:leta-svar
