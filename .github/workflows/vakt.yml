@@ -3,7 +3,7 @@ on:
   schedule: [{ cron: '3-59/10 * * * *' }]
   workflow_dispatch:
   push: { branches: [main], paths: ['vakt/**', '.github/workflows/vakt.yml'] }
-permissions: { contents: write }
+permissions: { contents: write, id-token: write }  # id-token: för direktnotiserna, se vakt/notis.py
 concurrency: { group: vakt }
 jobs:
   vakt:
@@ -20,6 +20,7 @@ jobs:
           else git worktree add -q --orphan -b data data; fi
       - run: |
           set -o pipefail
+          cp data/larm.json /tmp/fore.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore.json
           python -u vakt/vakt.py data 2>&1 | tee data/logg.txt
       - name: Spara läget och larmen
         working-directory: data
@@ -29,3 +30,5 @@ jobs:
           # En enda commit som byts ut, annars växer repot med hundra commits om dagen.
           if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Läget nu"; else git commit -q -m "Läget nu"; fi
           git push -qf origin data
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - run: python vakt/notis.py /tmp/fore.json data/larm.json "$SHA"

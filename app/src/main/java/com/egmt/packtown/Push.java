@@ -16,7 +16,10 @@ public class Push extends FirebaseMessagingService {
     public void onMessageReceived(RemoteMessage m) {
         Log.i("Packtown", "Väckt av servern");
         try {
-            Larm.synka(getApplicationContext(), true);
+            // GitHub mellanlagrar i fem minuter. Med läsningens eget id i adressen kommer det nya direkt.
+            String sha = m.getData().get("sha");
+            boolean finns = sha != null && sha.matches("[0-9a-f]{40}") && BuildConfig.DATA_URL.endsWith("/data/");
+            Larm.synka(getApplicationContext(), true, finns ? BuildConfig.DATA_URL.replaceFirst("data/$", sha + "/") : BuildConfig.DATA_URL);
         } catch (Exception e) {
             Log.w("Packtown", "Kunde inte hämta larm, kollen var femtonde minut tar det", e);
         }
@@ -31,7 +34,7 @@ public class Push extends FirebaseMessagingService {
         Set<String> vill = new HashSet<>();
         vill.add(amne(Larm.stad(c)));
         if (Larm.nat(c)) vill.add("nat");
-        for (String a : vill) if (!har(c).contains(a)) FirebaseMessaging.getInstance().subscribeToTopic(a).addOnSuccessListener(v -> minns(c, a, true));
+        for (String a : vill) if (!har(c).contains(a)) FirebaseMessaging.getInstance().subscribeToTopic(a).addOnSuccessListener(v -> minns(c, a, true)).addOnFailureListener(e -> Log.w("Packtown", "Direktnotiser kunde inte slås på", e));
         for (String a : har(c)) if (!vill.contains(a)) FirebaseMessaging.getInstance().unsubscribeFromTopic(a).addOnSuccessListener(v -> minns(c, a, false));
     }
 
@@ -41,6 +44,7 @@ public class Push extends FirebaseMessagingService {
     private static synchronized void minns(Context c, String amne, boolean pa) {
         Set<String> s = har(c);
         if (pa) s.add(amne); else s.remove(amne);
+        Log.i("Packtown", "Direktnotiser för " + s);
         Larm.minne(c).edit().putStringSet("amnen", s).apply();
     }
 }

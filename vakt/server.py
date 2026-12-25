@@ -38,10 +38,10 @@ def villkor(larm):
     return [" || ".join(f"'{x}' in topics" for x in a[i:i + 5]) for i in range(0, len(a), 5)]
 
 
-def vack(projekt, larm, nyckel):
+def vack(projekt, larm, nyckel, mer={}):
     # Bara en väckning. Appen hämtar larmen själv och väljer dem som gäller, så inget om användaren skickas hit.
     for v in villkor(larm):
-        m = {"message": {"condition": v, "data": {"nytt": "1"}, "android": {"priority": "HIGH", "ttl": "3600s"}}}
+        m = {"message": {"condition": v, "data": {"nytt": "1", **mer}, "android": {"priority": "HIGH", "ttl": "3600s"}}}
         skicka(f"https://fcm.googleapis.com/v1/projects/{projekt}/messages:send", json.dumps(m).encode(), "application/json", nyckel)
 
 

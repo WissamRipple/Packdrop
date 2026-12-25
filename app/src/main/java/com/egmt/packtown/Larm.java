@@ -59,9 +59,11 @@ final class Larm {
     }
 
     /** Hämtar nya larm. Med notis = false räknas de som sedda, för då står de redan på skärmen. */
-    static synchronized void synka(Context c, boolean notis) throws IOException, JSONException {
+    static void synka(Context c, boolean notis) throws IOException, JSONException { synka(c, notis, BuildConfig.DATA_URL); }
+
+    static synchronized void synka(Context c, boolean notis, String kalla) throws IOException, JSONException {
         if (stad(c).isEmpty()) return;
-        JSONObject svar = new JSONObject(hamta(BuildConfig.DATA_URL + "larm.json"));
+        JSONObject svar = new JSONObject(hamta(kalla + "larm.json"));
         JSONArray alla = svar.getJSONArray("larm");
         long nu = System.currentTimeMillis(), sist = minne(c).getLong("sist", nu), nytt = sist;
         for (int i = 0; i < alla.length(); i++) {

@@ -250,6 +250,19 @@ class Server(unittest.TestCase):
         self.assertEqual(server.villkor([{"nat": True, "stader": ["Göteborg"]}, {"nat": False, "stader": ["Lund"]}]), ["'nat' in topics || 'stad-goteborg' in topics || 'stad-lund' in topics"])
         self.assertEqual([v.count("topics") for v in server.villkor([{"nat": False, "stader": list("abcdefg")}])], [5, 2])
 
+    def test_github_vacker_bara_for_nya_larm(self):
+        import notis, tempfile, io, contextlib
+        skickat, spara = [], (notis.nyckel, notis.server.vack)
+        try:
+            notis.nyckel, notis.server.vack = lambda: "k", lambda p, l, k, mer: skickat.append(([x["id"] for x in l], mer))
+            with tempfile.TemporaryDirectory() as m, contextlib.redirect_stdout(io.StringIO()):
+                a, b = Path(m) / "a", Path(m) / "b"
+                a.write_text('{"larm":[{"id":"x-1"}]}'); b.write_text('{"larm":[{"id":"y-2"},{"id":"x-1"}]}')
+                notis.main(a, b, "f" * 40); notis.main(b, b, "f" * 40)
+        finally:
+            notis.nyckel, notis.server.vack = spara
+        self.assertEqual(skickat, [(["y-2"], {"sha": "f" * 40})])
+
     def test_misslyckad_vackning_provas_igen(self):
         import server, tempfile, contextlib, io
         with tempfile.TemporaryDirectory() as m:

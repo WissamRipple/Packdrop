@@ -24,6 +24,7 @@ jobs:
   emulator:
     needs: apk
     runs-on: ubuntu-latest
+    permissions: { contents: read, id-token: write }  # för att prova en riktig direktnotis
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

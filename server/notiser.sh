@@ -21,8 +21,8 @@ fi
 [ -n "$APP" ] || stopp "Appen gick inte att lägga till. Kör igen om en stund."
 
 echo "3/4 Identiteten som bara får skicka notiser"
-SA=vakt@$P.iam.gserviceaccount.com
-gcloud iam service-accounts describe "$SA" --project "$P" >/dev/null 2>&1 || { gcloud iam service-accounts create vakt --project "$P" --display-name=Vakten; sleep 10; }
+SA=packtown-vakt@$P.iam.gserviceaccount.com
+gcloud iam service-accounts describe "$SA" --project "$P" >/dev/null 2>&1 || { gcloud iam service-accounts create packtown-vakt --project "$P" --display-name=Vakten; sleep 10; }
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/firebasecloudmessaging.admin --condition=None >/dev/null
 
 echo "4/4 GitHub får låna den, men bara från huvudgrenen i Packtowns repo"

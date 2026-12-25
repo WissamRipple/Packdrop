@@ -31,8 +31,8 @@ gcloud storage buckets describe "gs://$HINK" --project "$P" >/dev/null 2>&1 ||
 gcloud storage buckets add-iam-policy-binding "gs://$HINK" --member=allUsers --role=roles/storage.objectViewer >/dev/null
 
 echo "4/5 Serverns egen identitet, som bara får lägga ut larm och skicka notiser"
-SA=vakt@$P.iam.gserviceaccount.com
-gcloud iam service-accounts describe "$SA" --project "$P" >/dev/null 2>&1 || { gcloud iam service-accounts create vakt --project "$P" --display-name=Vakten; sleep 10; }
+SA=packtown-vakt@$P.iam.gserviceaccount.com
+gcloud iam service-accounts describe "$SA" --project "$P" >/dev/null 2>&1 || { gcloud iam service-accounts create packtown-vakt --project "$P" --display-name=Vakten; sleep 10; }
 gcloud storage buckets add-iam-policy-binding "gs://$HINK" --member="serviceAccount:$SA" --role=roles/storage.objectAdmin >/dev/null
 gcloud projects add-iam-policy-binding "$P" --member="serviceAccount:$SA" --role=roles/firebasecloudmessaging.admin --condition=None >/dev/null
 

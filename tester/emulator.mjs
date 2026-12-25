@@ -32,6 +32,13 @@ try{
   adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov1','--es','nytt','1');
   ok(await until(()=>adb('logcat','-d','-s','Packtown').includes('Väckt av servern'),20000),'servern kan väcka appen');await sleep(5000);
   ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
+  // En riktig direktnotis hela vägen: GitHub -> Google -> appen. Mora får prova, så att inga andra väcks.
+  const antal=()=>adb('logcat','-d','-s','Packtown').split('Väckt av servern').length,fore=antal();
+  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2000);await js("Telefon.valj('Mora')");
+  const klar=await until(()=>adb('logcat','-d','-s','Packtown').includes('stad-mora'),60000);adb('shell','input','keyevent','HOME');
+  const t0=Date.now();let svar='';const kom=klar&&await until(async()=>{try{svar=x('python3',['vakt/notis.py','--prov','Mora'],{encoding:'utf8',stdio:'pipe'}).trim()}catch(e){svar=String(e.stderr).slice(-600)}await sleep(12000);return antal()>fore},150000);
+  logg.push(`${kom?'OK   ':'OBS  '}riktig direktnotis via Google (prenumererar: ${!!klar}, sändning: ${svar}, ${Math.round((Date.now()-t0)/1000)} s)`);console.log(logg.at(-1));writeFileSync('bilder/prov.txt',logg.join('\n'));
+  if(!kom)writeFileSync('bilder/push.txt',adb('logcat','-d').split('\n').filter(l=>/packtown|firebase|GCM|FCM/i.test(l)).slice(-120).join('\n'));
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}
 const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,15);
 ok(!crash.length,'inga krascher'+(crash.length?'\n'+crash.join('\n'):''));
