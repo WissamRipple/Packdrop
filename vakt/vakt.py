@@ -4,7 +4,7 @@ Kör: python vakt/vakt.py data
 Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
 eller när en ny vara dyker upp.
 """
-import hashlib, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -27,6 +27,7 @@ VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
+VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
 SPARA = 400          # så många larm ligger kvar i listan
@@ -119,6 +120,8 @@ def varor_html(html, b):
             continue  # en länk i menyn, ingen vara
         if b.get("tyst") and lager is None and pris:
             lager = True  # butiken skriver bara ut när något är slut
+        if b.get("finns"):  # butiker där köpknappen syns även när varan är slut eller bara kan förbokas
+            lager = False if SLUT.search(text) else True if re.search(b["finns"], text, re.I) else None
         if lager is None and not pris:
             continue
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
@@ -413,7 +416,7 @@ def main(mapp):
     ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA]
     ut["butiker"] = []
     priser = las("priser.json", {})
-    vila = {k: t for k, t in las("vila.json", {}).items() if t > time.time()}
+    vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
 
     def prova(b):
         try:
@@ -474,7 +477,7 @@ def main(mapp):
             v["set"], v["sprak"], v["nyckel"] = sortera.tolka(v["namn"])
     if ok:
         ut["kollat"] = int(time.time() * 1000)
-    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser), ("vila.json", vila)):
+    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser), (VILFIL, vila)):
         (mapp / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return 0 if ok else 1
 
