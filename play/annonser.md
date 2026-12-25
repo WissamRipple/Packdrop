@@ -1,19 +1,21 @@
 # Så slås annonserna på
 
-Koden är klar. Det enda som saknas är två id:n från AdMob. De är inte hemliga.
+Vänta till efter det slutna testet, så att ingen testare råkar klicka på annonserna. Id:na är inte hemliga.
 
-1. Skapa ett konto på admob.google.com och lägg till Packtown som Android-app.
-2. Skapa en annonsenhet av typen **Banner**.
-3. Skapa meddelandet för EU under **Sekretess och meddelanden**. Utan det visas inga annonser i Sverige.
-4. Spara id:na i `app/annons.json`:
+Gjort den 25 december 2026: AdMob-kontot, appen Packtown, bannern och samtyckesfrågan för EU (svenska och engelska, med knappen "Samtycker inte").
+
+Kvar:
+
+1. Fyll i betalningsuppgifterna i AdMob. Det gör kontots ägare själv.
+2. Spara id:na i `app/annons.json`:
 
    ```json
-   {"app": "ca-app-pub-0000000000000000~0000000000", "banner": "ca-app-pub-0000000000000000/0000000000"}
+   {"app": "ca-app-pub-7407421370805662~5523210714", "banner": "ca-app-pub-7407421370805662/2423917422"}
    ```
 
-5. Bygg en ny version till Play och ändra svaren enligt `svar-i-play-console.md`.
-6. Lägg upp `app-ads.txt` på webbplatsen som står på appens sida i Play. AdMob visar raden som ska stå där.
-7. När appen är ute för alla: koppla den till Play i AdMob. Google granskar den innan annonserna visas fullt ut.
+3. Bygg en ny version till Play och ändra svaren enligt `svar-i-play-console.md`.
+4. Lägg upp `app-ads.txt` på webbplatsen som står på appens sida i Play. AdMob visar raden som ska stå där.
+5. När appen är ute för alla: koppla den till Play i AdMob. Google granskar den innan annonserna visas fullt ut.
 
 Klicka aldrig på egna annonser, då kan kontot stängas av. Prova med `./gradlew assembleDebug -Pannonsprov=ja`, som visar Googles provannonser.
 

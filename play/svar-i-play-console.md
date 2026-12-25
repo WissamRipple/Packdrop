@@ -11,7 +11,7 @@ Gäller appen som den är byggd nu. Rutan "med annonser" gäller först när `ap
 | Kan locka barn | Nej, appen är för vuxna samlare. Texten och bilderna visar inga figurer |
 | Nyhetsapp, hälsoapp, finansiella tjänster, myndighetsapp | Nej |
 | Annons-id | Nej. **Med annonser: Ja, för annonsering, statistik och skydd mot fusk** |
-| Innehållsklassning | Kategori: övriga appar. Inget våld, sex, språk, droger eller spel om pengar. Användare kan inte prata med varandra. Platsen delas inte. Inga köp i appen |
+| Innehållsklassning | Kategori: övriga appar. Onlineinnehåll: ja, eftersom appen visar produktlistor. Inget våld, sex, språk, droger eller spel om pengar. Användare kan inte prata med varandra. Platsen delas inte. Inga köp i appen |
 
 ## Datasäkerhet
 
@@ -34,5 +34,7 @@ Samlar appen in data? **Ja.** Krypteras den på vägen? **Ja.** Kan man skapa ko
 Källor: firebase.google.com/docs/android/play-data-disclosure och developers.google.com/admob/android/privacy/play-data-disclosure
 
 ## Slutet test
+
+Inskickat för granskning den 25 december 2026, version 17. Bilderna i butiken är märkta som gjorda med AI.
 
 Nya privata konton måste ha minst 12 testare som är med 14 dagar i sträck innan appen får släppas till alla. Ta med 20, så gör det inget om någon hoppar av. Testarna måste ta bort testversionen från GitHub först, för den är signerad med en annan nyckel.
