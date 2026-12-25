@@ -38,7 +38,7 @@ try {
         if (-not $f -or "$($f.digest)" -notlike 'sha256:*') { throw 'Git gick inte att hitta' }
         $fil = Join-Path $env:TEMP 'packtown-git.exe'
         Hamta-Fil $f.browser_download_url $fil $f.digest.Substring(7)
-        Start-Process $fil -ArgumentList '-y', '-gm2', "-o`"$hem\git`"" -Wait
+        Start-Process $fil -ArgumentList '-y', "-o`"$hem\git`"" -Wait
         if (-not (Test-Path "$hem\git\cmd\git.exe")) { throw 'Git gick inte att packa upp' }
         Remove-Item $fil -ErrorAction SilentlyContinue
         $env:Path = "$hem\git\cmd;$env:Path"

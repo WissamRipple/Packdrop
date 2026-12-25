@@ -21,6 +21,9 @@ jobs:
           $h=(Get-FileHash py.zip).Hash; "PY $h" | Out-File -Encoding utf8 svar.txt
           $k=[IO.File]::ReadAllText("$pwd\dator\installera.ps1").Replace('PYSHA',$h); [IO.File]::WriteAllText("$pwd\dator\installera.ps1",$k,(New-Object Text.UTF8Encoding $true))
           powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Append -Encoding utf8 svar.txt
+          $m=(Invoke-RestMethod -UseBasicParsing https://api.github.com/repos/git-for-windows/git/releases/latest).assets | ? { $_.name -match '^MinGit-[\d.]+-64-bit.zip$' } | select -First 1
+          Invoke-WebRequest -UseBasicParsing $m.browser_download_url -OutFile m.zip; Expand-Archive m.zip m
+          "MINGIT $($m.name) $((gci m -Recurse -Filter '*credential-manager*').FullName -join ' ')" | Out-File -Append -Encoding utf8 svar.txt
           $hem="$env:LOCALAPPDATA\Packtown"; $g="$hem\git\cmd\git.exe"; $sig=Get-AuthenticodeSignature $hem\py\python.exe
           $rad=@("PYSIG $($sig.Status) $($sig.SignerCertificate.Subject)","GIT $(& $g --version) GCM $(& $g credential-manager --version) HELPER $(& $g config --show-origin --get-all credential.helper)")
           $rad+=Get-CimInstance Win32_Process -Filter "Name like 'python%'" | % { $_.CommandLine }
