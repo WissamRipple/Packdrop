@@ -1,4 +1,4 @@
-﻿# Installerar Packtowns vakt: kollar butikerna var femte minut medan datorn är på. Kräver inte administratör.
+﻿# Installerar Packtowns vakt: ser till att butikerna kollas var tionde minut medan datorn är på. Kräver inte administratör.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -82,7 +82,7 @@ try {
     $s.TargetPath = "$hem\python\Scripts\pythonw.exe"; $s.Arguments = "-E `"$repo\dator\vakt_dator.py`""; $s.WorkingDirectory = $hem; $s.Save()
     Remove-Item "$hem\vakten.txt" -ErrorAction SilentlyContinue
     Start-Process $s.TargetPath -ArgumentList $s.Arguments -WorkingDirectory $hem
-    Write-Host 'Första rundan tar några minuter ...'
+    Write-Host 'Väcker GitHub ...'
     $rad = $null
     for ($i = 0; $i -lt 90 -and -not $rad; $i++) { Start-Sleep 5; $rad = Get-Content "$hem\vakten.txt" -Encoding UTF8 -ErrorAction SilentlyContinue | Select-String 'Klart|hoppades' | Select-Object -Last 1 }
     if ("$rad" -like '*Klart*') { Write-Host "KLART! Vakten är igång. $rad" -ForegroundColor Green } else { throw "Första rundan blev inte klar. $rad" }

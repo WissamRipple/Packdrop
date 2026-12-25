@@ -1,18 +1,17 @@
-"""Packtowns vakt på en vanlig dator: kollar butikerna var femte minut så länge datorn är på.
+"""Packtowns vakt på en vanlig dator: ser till att GitHub kollar butikerna var tionde minut så länge datorn är på.
 
-Läget delas med GitHub genom grenen data. Är datorn av tar GitHub över av sig självt.
-Skriver bara till grenen data. Inloggningen till GitHub sköts av Git och Windows, inget lösenord finns här.
+GitHubs egen klocka hoppar över många rundor, då kan det gå 40 minuter. Datorn frågar aldrig butikerna själv:
+de flesta av dem svarar inte en vanlig hemadress. Är datorn av går GitHub vidare i sin egen takt.
+Inloggningen till GitHub sköts av Git och Windows, inget lösenord finns här.
 """
 import json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 HEM = REPO.parent
-DATA = HEM / "data"
 GREN = os.environ.get("PACKTOWN_GREN", "data")
-RUNDA = 300
-FILER = ("lager.json", "larm.json", "varor.json", "priser.json", "vila.json", "logg.txt")
-PYTHON = sys.executable.replace("pythonw.exe", "python.exe")
+RUNDA = 120  # så ofta tittar den efter (sekunder)
+VILA = 540    # så länge ska det gå mellan kollerna (sekunder)
 TYST = {"creationflags": 0x08000000} if os.name == "nt" else {}  # inget svart fönster
 if (HEM / "git" / "cmd").exists():  # egen kopia av Git, när datorn inte hade någon
     os.environ["PATH"] = f"{HEM / 'git' / 'cmd'}{os.pathsep}{os.environ.get('PATH', '')}"
@@ -37,42 +36,25 @@ def logga(t):
     print(t, flush=True)
 
 
-def ids():
-    return [l["id"] for l in json.loads((DATA / "larm.json").read_text("utf-8"))["larm"]]
-
-
-def vack(nya, sha):
-    """Ber GitHub skicka direktnotisen. Rätten att skicka ligger hos Google och GitHub, inte på den här datorn."""
+def vack():
+    """Ber GitHub kolla butikerna nu. Lagret, larmen och notiserna sköts där, precis som när datorn är av."""
     svar = git("credential", "fill", input="protocol=https\nhost=github.com\n\n")
     nyckel = re.search(r"^password=(.+)$", svar, re.M).group(1)
     adress = re.search(r"github\.com[/:]([^/]+/[^/]+?)(\.git)?$", git("remote", "get-url", "origin")).group(1)
-    q = urllib.request.Request(f"https://api.github.com/repos/{adress}/actions/workflows/notis.yml/dispatches",
-                               json.dumps({"ref": "main", "inputs": {"sha": sha, "ids": ",".join(nya)}}).encode(),
+    q = urllib.request.Request(f"https://api.github.com/repos/{adress}/actions/workflows/vakt.yml/dispatches", json.dumps({"ref": "main"}).encode(),
                                {"Authorization": "Bearer " + nyckel, "Accept": "application/vnd.github+json", "User-Agent": "Packtown-vakten"})
     urllib.request.urlopen(q, timeout=30).read()
 
 
-def runda():
+def runda(vackt):
+    """Väcker GitHub om butikerna inte har kollats på ett tag. Ger tiden för senaste väckningen."""
     git("fetch", "-q", "--depth", "1", "origin", f"+refs/heads/{GREN}:refs/remotes/origin/{GREN}")
-    fore_sha = git("rev-parse", f"origin/{GREN}")
-    if not DATA.exists():
-        git("worktree", "prune")
-        git("worktree", "add", "-q", "--detach", str(DATA), fore_sha)
-    git("reset", "-q", "--hard", fore_sha, var=DATA)
-    fore = set(ids())
-    r = subprocess.run([PYTHON, "-u", str(REPO / "vakt" / "vakt.py"), str(DATA)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900, env=MILJO, **TYST)
-    (DATA / "logg.txt").write_text("Från datorn\n" + r.stdout + r.stderr, "utf-8")
-    if r.returncode:
-        raise RuntimeError("ingen butik svarade: " + (r.stderr or r.stdout)[-300:])
-    nya = [i for i in ids() if i not in fore]
-    git("add", *[f for f in FILER if (DATA / f).exists()], var=DATA)
-    git("-c", "user.name=vakt", "-c", "user.email=vakt@users.noreply.github.com", "commit", "-q", "--amend", "--reset-author", "-m", "Läget nu", var=DATA)
-    sha = git("rev-parse", "HEAD", var=DATA)
-    # Har GitHub hunnit före gäller dess läge. Då kastas den här rundan, annars kan samma vara larma två gånger.
-    git("push", "-q", f"--force-with-lease=refs/heads/{GREN}:{fore_sha}", "origin", f"HEAD:refs/heads/{GREN}", var=DATA)
-    if nya and GREN == "data":
-        vack(nya, sha)
-    logga(f"Klart, {len(nya)} nya larm")
+    alder = time.time() - int(git("log", "-1", "--format=%ct", f"origin/{GREN}"))
+    if vackt and (alder < VILA or time.time() - vackt < VILA):
+        return vackt
+    vack()
+    logga(f"Klart, GitHub kollar butikerna nu. Förra kollen var för {alder / 60:.0f} minuter sedan")
+    return time.time()
 
 
 def uppdatera():
@@ -101,14 +83,14 @@ def ensam():
 def main():
     las = ensam()  # noqa: F841, låset gäller så länge programmet lever
     logga("Vakten startar")
-    senast = 0
+    senast = vackt = 0
     while True:
         start = time.time()
         try:
             if start - senast > 3600 and GREN == "data":
                 uppdatera()
                 senast = start
-            runda()
+            vackt = runda(vackt)
         except Exception as e:  # nätet är nere, datorn vaknade nyss och så vidare
             logga(f"Rundan hoppades över: {e}")
         if "--en" in sys.argv:

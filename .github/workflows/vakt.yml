@@ -18,24 +18,18 @@ jobs:
         run: |
           if git fetch -q --depth 1 origin data; then git worktree add -q -B data data origin/data
           else git worktree add -q --orphan -b data data; fi
-          # Kollade en dator nyss (dator/vakt_dator.py) behövs inte GitHub den här gången.
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && head -1 data/logg.txt 2>/dev/null | grep -q "Från datorn" && [ $(( $(date +%s) - $(git -C data log -1 --format=%ct) )) -lt 900 ]; then
-            echo "Datorn sköter det"; echo "HOPPA=1" >> "$GITHUB_ENV"; fi
-      - if: env.HOPPA != '1'
-        run: |
+      - run: |
           set -o pipefail
           cp data/larm.json /tmp/fore.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore.json
           python -u vakt/vakt.py data 2>&1 | tee data/logg.txt
       - name: Spara läget och larmen
-        if: env.HOPPA != '1'
         working-directory: data
         run: |
           git config user.name vakt; git config user.email vakt@users.noreply.github.com
-          git add lager.json larm.json varor.json priser.json vila.json logg.txt
+          git add lager.json larm.json varor.json priser.json vila-github.json logg.txt
           FORE=$(git rev-parse -q --verify HEAD || true)
           # En enda commit som byts ut, annars växer repot med hundra commits om dagen.
           if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Läget nu"; else git commit -q -m "Läget nu"; fi
           git push -q --force-with-lease="data:$FORE" origin data  # hann en dator före gäller dess läge
           echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-      - if: env.HOPPA != '1'
-        run: python vakt/notis.py /tmp/fore.json data/larm.json "$SHA"
+      - run: python vakt/notis.py /tmp/fore.json data/larm.json "$SHA"
