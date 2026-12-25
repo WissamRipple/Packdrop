@@ -18,6 +18,7 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
 
 import org.json.JSONArray;
@@ -55,6 +56,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Brygga(), "Telefon");
         rot.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(rot);
+        // Från Android 16 anropas inte onBackPressed längre, där gäller det här i stället.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::bakat);
         Larm.kanal(this);
         web.loadUrl("file:///android_asset/index.html");
     }
@@ -80,7 +83,10 @@ public class MainActivity extends Activity {
 
     @SuppressWarnings("deprecation")
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { bakat(); }
+
+    /** Stänger det som är öppet eller går till första fliken. Är man redan där läggs appen undan. */
+    private void bakat() {
         web.evaluateJavascript("!!(window.bakat&&bakat())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
 
