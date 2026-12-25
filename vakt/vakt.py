@@ -25,7 +25,7 @@ VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
-KOD = Path(__file__).read_bytes()
+KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
 SPARA = 400          # så många larm ligger kvar i listan
 
@@ -410,14 +410,19 @@ def main(mapp):
     ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA]
     ut["butiker"] = []
     priser = las("priser.json", {})
+    vila = {k: t for k, t in las("vila.json", {}).items() if t > time.time()}
 
     def prova(b):
         try:
+            if b["id"] in vila:
+                raise Fel("får vara i fred en stund, den bad oss vänta")
             varor = skanna(b)
             if b["typ"] in ("html", "lista"):
                 priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time(), timmar=b.get("koll", 24), lita=b["typ"] == "html")
             return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
+            if getattr(e, "code", 0) in (403, 429):
+                vila[b["id"]] = int(time.time()) + 3600
             return e
     with ThreadPoolExecutor(len(butiker)) as p:  # olika butiker samtidigt, men en sida i taget hos var och en
         svar = list(p.map(prova, butiker))
@@ -462,7 +467,7 @@ def main(mapp):
     ut["larm"] = ut["larm"][:SPARA]
     if ok:
         ut["kollat"] = int(time.time() * 1000)
-    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser)):
+    for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser), ("vila.json", vila)):
         (mapp / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
     return 0 if ok else 1
 

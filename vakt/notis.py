@@ -26,9 +26,9 @@ def nyckel():
                  {"scope": ["https://www.googleapis.com/auth/firebase.messaging"], "lifetime": "600s"}, lan)["accessToken"]
 
 
-def main(fore, nu, sha):
-    fore = server.id_i(Path(fore))
-    larm = [l for l in json.loads(Path(nu).read_text("utf-8"))["larm"] if l["id"] not in fore]
+def main(fore, nu, sha, ids=None):
+    fore = set() if ids else server.id_i(Path(fore))
+    larm = [l for l in json.loads(Path(nu).read_text("utf-8"))["larm"] if (l["id"] in ids if ids else l["id"] not in fore)]
     if not larm:
         return print("Inga nya larm")
     for forsok in range(3):
@@ -48,5 +48,7 @@ if __name__ == "__main__":
             print("skickat")
         except Exception as e:
             sys.exit(f"{e} {e.read()[:500] if hasattr(e, 'read') else ''}")
+    elif sys.argv[1] == "--ids":
+        main(None, sys.argv[3], sys.argv[4], set(sys.argv[2].split(",")))
     else:
         main(*sys.argv[1:4])
