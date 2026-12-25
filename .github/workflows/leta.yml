@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - shell: powershell
-        env: { PACKTOWN_EGNA: '1', PACKTOWN_KOD: leta, PACKTOWN_GREN: leta-data, TOKEN: '${{ github.token }}' }
+        env: { PACKTOWN_KOD: leta, PACKTOWN_GREN: leta-data, TOKEN: '${{ github.token }}' }
         run: |
           $ErrorActionPreference='Continue'; $R='https://github.com/WissamRipple/Packdrop.git'
           git config --global user.name x; git config --global user.email x@x
@@ -17,18 +17,15 @@ jobs:
           $env:GIT_CONFIG_COUNT='1'; $env:GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'; $env:GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $b"
           git clone -q --bare --branch data $R $env:TEMP\d
           git -C $env:TEMP\d push -q -f $R data:leta-data
-          Invoke-WebRequest -UseBasicParsing https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.zip -OutFile py.zip
-          $h=(Get-FileHash py.zip).Hash; "PY $h" | Out-File -Encoding utf8 svar.txt
-          $k=[IO.File]::ReadAllText("$pwd\dator\installera.ps1").Replace('PYSHA',$h); [IO.File]::WriteAllText("$pwd\dator\installera.ps1",$k,(New-Object Text.UTF8Encoding $true))
+          $full=$env:Path; $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          Remove-Item $env:SystemRoot\py.exe,$env:SystemRoot\pyw.exe -Force -ErrorAction SilentlyContinue
+          "REN git=$((Get-Command git -ea 0).Source) python=$((Get-Command python -ea 0).Source) py=$((Get-Command py -ea 0).Source)" | Out-File -Encoding utf8 svar.txt
           powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Append -Encoding utf8 svar.txt
-          $m=(Invoke-RestMethod -UseBasicParsing https://api.github.com/repos/git-for-windows/git/releases/latest).assets | ? { $_.name -match '^MinGit-[\d.]+-64-bit.zip$' } | select -First 1
-          Invoke-WebRequest -UseBasicParsing $m.browser_download_url -OutFile m.zip; Expand-Archive m.zip m
-          "MINGIT $($m.name) $((gci m -Recurse -Filter '*credential-manager*').FullName -join ' ')" | Out-File -Append -Encoding utf8 svar.txt
           $hem="$env:LOCALAPPDATA\Packtown"; $g="$hem\git\cmd\git.exe"; $sig=Get-AuthenticodeSignature $hem\py\python.exe
           $rad=@("PYSIG $($sig.Status) $($sig.SignerCertificate.Subject)","GIT $(& $g --version) GCM $(& $g credential-manager --version) HELPER $(& $g config --show-origin --get-all credential.helper)")
           $rad+=Get-CimInstance Win32_Process -Filter "Name like 'python%'" | % { $_.CommandLine }
           $rad+='--- igen, ska hitta det som finns'; $rad | Out-File -Append -Encoding utf8 svar.txt
-          $env:PACKTOWN_EGNA=''
+          "VENV $(Get-Content $hem\python\pyvenv.cfg -Raw)" | Out-File -Append -Encoding utf8 svar.txt
           powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Append -Encoding utf8 svar.txt
           Get-Content $hem\vakten.txt -Encoding UTF8 | Out-File -Append -Encoding utf8 svar.txt
-          mkdir ut | Out-Null; Copy-Item svar.txt ut\; cd ut; git init -qb s; git add .; git commit -qm svar; git push -qf $R s:leta-svar
+          $env:Path=$full; mkdir ut | Out-Null; Copy-Item svar.txt ut\; cd ut; git init -qb s; git add .; git commit -qm svar; git push -qf $R s:leta-svar
