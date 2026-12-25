@@ -4,11 +4,23 @@ Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga sä
 
 - `app/` Androidappen. Skärmen ligger i `app/src/main/assets/index.html`. Frågar efter nya larm ungefär var 15:e minut i bakgrunden.
 - `vakt/` Vakten som läser butikernas sidor. Körs av GitHub Actions var tionde minut och sparar larmen (`larm.json`) och allt som går att köpa (`varor.json`) i grenen `data`.
+- `vakt/server.py` och `server/satt-upp.sh` Vakten på en egen server i Google Cloud, med direktnotiser. Se nedan.
 - `play/` Utkast till integritetspolicy och text för Google Play.
 - `vakt/butiker.json` Butikerna. En ny Shopify-butik är tre rader.
 
 Testversionen byggs vid varje push och hamnar under Releases som `Packtown.apk`.
 Repot måste vara publikt, annars kan appen inte läsa larmen.
+
+## Server och direktnotiser
+
+GitHub kör schemalagda jobb när det finns plats, i praktiken med 40 minuters mellanrum eller mer. Servern kollar ungefär var femte minut och väcker telefonerna direkt.
+
+1. Skapa projektet `packtown` på console.firebase.google.com och koppla ett betalkonto till det.
+2. Öppna shell.cloud.google.com och kör `bash <(curl -sL https://raw.githubusercontent.com/WissamRipple/Packdrop/main/server/satt-upp.sh)`
+3. Spara raden som skrivs ut som `app/push.json`. Nästa bygge får direktnotiser och läser larmen från servern.
+4. Ta bort `schedule` i `.github/workflows/vakt.yml` när alla har den nya versionen.
+
+Servern hämtar ny kod från `main` var sjätte timme. Loggen: `gcloud compute ssh vakt --zone=us-central1-a --command='journalctl -u vakt -n 50'`
 
 ## Bilder
 
@@ -22,7 +34,7 @@ Sätt `"bilder": false` på en butik i `butiker.json` för att visa appens teckn
 
 ## Innan den släpps på Google Play
 
-- Riktig push (Firebase Cloud Messaging) i stället för var 15:e minut, och en egen server för vakten. GitHubs schema är ofta sent.
+- Servern igång, se ovan.
 - Egen signeringsnyckel, integritetspolicy och ett slutet test med minst 12 testare i 14 dagar för nya privata utvecklarkonton.
 - Fråga butikerna om lov att läsa deras lager.
 - Pokémon får inte vara med i appens namn eller ikon. Skriv att appen inte hör ihop med The Pokémon Company.
