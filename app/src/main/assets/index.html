@@ -38,8 +38,12 @@ svg{display:block}a{color:inherit;text-decoration:none}
 .gulyta::before,.gulyta::after{content:"";position:absolute;left:0;right:0;height:8px;background:var(--krus);z-index:1}
 .gulyta::before{top:0}.gulyta::after{bottom:0;transform:scaleY(-1)}
 #senast .bild{position:relative;height:252px;display:block;width:100%}
-#senast .bild svg{position:absolute;inset:0;width:100%;height:100%}
-#senast .bild .foto{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-90px 0 0 -100px;border-radius:16px;padding:12px;border:4px solid #000;transform:rotate(-2.5deg)}
+.hog{position:relative;overflow:hidden}
+.hog .yta{position:absolute;left:50%;top:50%;background:#fff;border:4px solid #000;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.hog .foto{width:100%;height:100%;padding:9px}
+.hog .m{width:204px;height:204px;margin:-90px 0 0 -102px;transform:rotate(-2.5deg)}
+.hog .v,.hog .h{width:142px;height:158px;margin:-52px 0 0 -178px;transform:rotate(-13deg)}
+.hog .h{margin-left:36px;transform:rotate(12deg)}
 #senast .ord{position:relative;padding:0 20px 32px}
 #senast .ord>p{font-weight:600}
 #senast h1{font-size:clamp(31px,9vw,44px);margin:8px 0 10px;text-wrap:balance}
@@ -53,16 +57,17 @@ svg{display:block}a{color:inherit;text-decoration:none}
 .gulyta .lapp.gul{background:#fff}.gulyta .lapp.slut{background:rgba(0,0,0,.72);color:#fff}
 
 .tips{margin:22px 20px 0;padding:16px;border:2px dashed #6b6655;border-radius:16px;width:calc(100% - 40px);display:flex;gap:14px;align-items:center}
-.tips svg{width:38px;height:54px;flex:none}.tips b{color:var(--gul)}
+.tips svg{width:40px;height:40px;flex:none;fill:none;stroke:var(--rod);stroke-width:2.2;stroke-linecap:round}.tips b{color:var(--gul)}
 .rhuvud{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:34px 20px 14px}
 .rhuvud h2{padding:0}.rhuvud p{color:var(--dov);font-size:14px;margin-top:4px}
 .rhuvud .lank{flex:none;margin-bottom:-10px}
 .rad2{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}
 .rad2::-webkit-scrollbar{display:none}
 .kort{flex:0 0 152px;scroll-snap-align:start;display:flex;flex-direction:column;position:relative}
-.kort .yta{height:152px;border-radius:14px;background:#403d35;display:grid;place-items:center;overflow:hidden}
-.kort .yta:has(.foto){background:#fff}
-.kort svg{height:112px}.kort .foto{width:100%;height:152px;padding:10px}
+.yta{background:#2c2922}.yta:has(.klar){background:#fff}.foto{opacity:0;transition:opacity .18s}.foto.klar{opacity:1}
+.yta .ord{font:400 17px/1.12 Anton,sans-serif;color:var(--dov);text-align:center;padding:6px;overflow-wrap:anywhere}
+.kort .yta{height:152px;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.kort .foto{width:100%;height:152px;padding:10px}
 .kort b{font-weight:500;font-size:15px;line-height:1.27;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.54em;margin-top:10px}
 .siffra{color:var(--gul);font-size:22px;white-space:nowrap}
 .kort .siffra{margin-top:5px}
@@ -72,10 +77,10 @@ svg{display:block}a{color:inherit;text-decoration:none}
 .gulyta .siffra{color:#000}
 
 /* Seten som paket */
-.sett{flex:0 0 128px;height:188px;scroll-snap-align:start;position:relative;text-align:center;padding:26px 10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--b),var(--a) 10%,var(--l) 26%,var(--a) 40%,var(--a) 76%,var(--b));color:var(--c)}
+.sett{flex:0 0 136px;height:226px;scroll-snap-align:start;position:relative;text-align:center;padding:26px 10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--b),var(--a) 10%,var(--l) 26%,var(--a) 40%,var(--a) 76%,var(--b));color:var(--c)}
 .sett::before,.sett::after{content:"";position:absolute;left:0;right:0;height:20px;background:var(--krus),repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(0,0,0,.14) 2px 6px)}
 .sett::before{top:0}.sett::after{bottom:0;transform:scaleY(-1)}
-.sett svg{width:58px;height:58px;flex:none}
+.sett .yta{width:104px;height:92px;border-radius:10px;overflow:hidden;display:grid;place-items:center;flex:none}.sett .foto{width:104px;height:92px;padding:5px}
 .sett b{font-size:18px;line-height:1.14;text-wrap:balance}
 .sett span{font-size:13px;font-weight:700;line-height:1.25}
 
@@ -87,9 +92,8 @@ svg{display:block}a{color:inherit;text-decoration:none}
 #lista{padding:0 20px}
 .vara{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linje);width:100%}
 #hylla{padding:0 20px}
-.vara .yta{width:62px;height:62px;border-radius:10px;background:#403d35;display:grid;place-items:center;overflow:hidden}
-.vara .yta:has(.foto){background:#fff}
-.vara svg{height:50px}.foto{background:#fff;display:block;object-fit:contain}.vara .foto{width:62px;height:62px;padding:4px}
+.vara .yta{width:62px;height:62px;border-radius:10px;display:grid;place-items:center;overflow:hidden}.vara .yta .ord{font-size:12px}
+.foto{background:#fff;display:block;object-fit:contain}.vara .foto{width:62px;height:62px;padding:4px}
 .vara b{font-weight:500;line-height:1.27;display:block}
 .vara span{color:var(--dov);font-size:14px;display:block;line-height:1.4}
 .vara .lapp{display:inline-block;font-size:13px;padding:1px 7px;margin:5px 0 0}
@@ -134,8 +138,8 @@ nav [aria-current=page]{color:var(--gul)}
 #blad{position:fixed;left:0;right:0;bottom:0;max-width:620px;max-height:90vh;margin:auto;overflow-y:auto;overscroll-behavior:contain;background:var(--yta);z-index:4;padding-bottom:24px;animation:upp .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes upp{from{transform:translateY(60%)}}@keyframes tona{from{opacity:0}}
 #blad .topp{padding:26px 20px 26px;display:grid;grid-template-columns:116px 1fr;gap:16px;align-items:center}
-#blad .yta{width:116px;height:132px;background:#fff;border:4px solid #000;border-radius:14px;display:grid;place-items:center;overflow:hidden}
-#blad .yta svg{height:104px}#blad .yta .foto{width:108px;height:124px;padding:6px}
+#blad .yta{width:116px;height:132px;border:4px solid #000;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+#blad .yta .foto{width:108px;height:124px;padding:6px}
 #blad h2{padding:0;font-size:25px;text-wrap:balance}#blad .topp p{font-weight:600;margin-top:6px}
 #blad .stang{position:absolute;right:6px;top:12px;color:#000;font-size:28px;z-index:2}
 #blad .kopa{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:18px 20px 4px}
@@ -151,10 +155,10 @@ nav [aria-current=page]{color:var(--gul)}
 #blad .fin{color:var(--dov);font-size:14px;padding:14px 20px 0}
 
 #val .gulyta{padding:16px 20px 34px}
-#val .stadbild{height:190px;margin:4px -20px 20px;overflow:hidden;position:relative}
-#val .stadbild svg{width:100%;height:100%}
-#val .hus{animation:res .6s cubic-bezier(.2,1.3,.4,1) backwards;transform-box:fill-box;transform-origin:50% 100%}
-@keyframes res{from{transform:translateY(110%)}}
+#val .stadbild{height:236px;margin:0 -20px 14px}
+#val .stadbild>svg{width:170px;height:170px;margin:30px auto 0}
+#val .yta{animation:res .5s cubic-bezier(.2,1.3,.4,1) backwards}#val .v{animation-delay:.08s}#val .h{animation-delay:.16s}
+@keyframes res{from{transform:translateY(130%)}}
 #val h1{font-size:clamp(38px,11.5vw,56px)}
 #val .gulyta p{font-weight:500;margin-top:8px;max-width:34ch}
 #stader{padding:0 20px 30px}.sokrad{padding:18px 20px 4px}
@@ -174,7 +178,7 @@ nav [aria-current=page]{color:var(--gul)}
  #stader{columns:2;column-gap:32px}.stad{break-inside:avoid}}
 </style></head><body>
 <main id="val" hidden>
-  <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
+  <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild hog" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
   <div class="mitt"><div class="sokrad"><input id="sok" type="search" placeholder="Sök din stad" aria-label="Sök din stad" autocomplete="off"></div><div id="stader"></div></div>
 </main>
 <main id="hem" hidden><div class="mitt">
@@ -245,25 +249,17 @@ const jagarV=(v,j)=>{const{vad,tak}=delaJakt(j),kr=krFor(v);if(tak&&kr>tak)retur
 const nyckelnamn=n=>{const[set,,form,...rest]=n.split('|');return`${set} ${FORM[form]||''}${rest.length?' '+rest.join(' '):''}`};
 const jaktnamn=vad=>{if(vad[0]==='@')return vad.slice(1);if(vad[0]!=='=')return vad;const n=vad.slice(1);return nyckelnamn(n)+', '+(SPRAK[n.split('|')[1]]||'').toLowerCase()};
 
-// ---- Egna teckningar. Varje vara får form efter typ, och färg och motiv efter namn. ----
-const FARG=[['#e3170a','#7d0a03','#ffd500'],['#2a2823','#000','#ffd500'],['#fff','#cfc8b4','#e3170a'],['#ffd500','#b98900','#000']];
-const MOTIV=['M0-17C10-7 13 0 11 7 9 15-9 15-11 7-13 1-6-1-6-7-3-5-1-4 0-17z','M0-17 5-5 17-4 8 4 11 16 0 9-11 16-8 4-17-4-5-5z','M7-16A17 17 0 1 0 7 16 13 13 0 0 1 7-16z','M0-17 13 0 0 17-13 0z'];
 const tal=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-const motiv=(n,x,y,k,f)=>`<path d="${MOTIV[n%4]}" transform="translate(${x} ${y}) scale(${k})" fill="${f}"/>`;
-const paket=(f,n)=>{const[a,b,c]=FARG[f];return`<path d="M2 88V6l5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5v82l-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5 4z" fill="${a}"/><path d="M42 6l10-5 5 5 5-5v87l-20 4z" fill="${b}" opacity=".45"/><path d="M2 14h60M2 80h60" stroke="${b}" stroke-width="2"/><circle cx="32" cy="46" r="23" fill="${c}"/>${motiv(n,32,46,1,a)}<path d="M8 18h5v58H8z" fill="#fff" opacity=".35"/>`};
-const lada=(f,n,hog)=>{const[a,b,c]=FARG[f],y=hog?8:26;return`<path d="M2 ${y+8}l10-8h50l-8 8z" fill="${c}"/><path d="M54 ${y+8}l8-8v74l-8 14z" fill="${b}"/><path d="M2 ${y+8}h52v${80-y}H2z" fill="${a}"/><path d="M2 ${y+18}h52" stroke="${b}" stroke-width="2"/>${motiv(n,28,hog?56:62,hog?1.1:.85,c)}`};
-const rita1=(typ,namn)=>{const h=tal(namn),f=h%3,n=h>>>3;
-  return typ==='etb'?lada(f,n,true):typ==='display'?lada(f,n,false):typ==='ovrigt'?`<rect x="2" y="12" width="60" height="78" rx="9" fill="${FARG[f][1]}"/><rect x="6" y="16" width="52" height="70" rx="6" fill="${FARG[f][0]}"/><circle cx="32" cy="51" r="20" fill="${FARG[f][2]}"/>${motiv(n,32,51,.85,FARG[f][0])}`:paket(f,n)};
-const liten=(typ,namn)=>`<svg viewBox="0 0 64 94" aria-hidden="true">${rita1(typ,namn)}</svg>`;
 const kryss=(x,y,w,h,t)=>{const s=w/t,a=s*.45;let d=`M${x} ${y+a}`;for(let i=0;i<t;i++)d+=`L${x+s*(i+.5)} ${y}L${x+s*(i+1)} ${y+a}`;return d+`V${y+h}H${x}z`};
 const markeSvg=f=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${kryss(8,36,26,45,4)}${kryss(37,14,26,67,4)}${kryss(66,44,26,37,4)}M4 85h92v8H4z" fill="${f}"/><path d="M50 29l9 17-9 17-9-17z" fill="#e3170a"/></svg>`;
 for(const e of document.querySelectorAll('[data-marke]'))e.innerHTML=markeSvg(e.dataset.marke)+'Packtown';
-const scen=(typ,namn,foto)=>{const g=(x,y,r,k,inre)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-32 -47)">${inre}</g>`,h=tal(namn);
-  return`<svg viewBox="0 0 400 262" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="200" cy="246" rx="132" ry="9" fill="#b98900" opacity=".55"/>${g(110,150,-15,1.75,paket(h%2?1:2,h>>>2))}${g(290,150,15,1.75,paket(h%2?2:1,h>>>4))}${foto?'':g(200,140,0,2.2,typ==='booster'||!typ?paket(0,h>>>3):rita1(typ,namn))}</svg>`};
-const stadbild=()=>{let ut='';[[34,1.35,1,0],[88,1.9,0,1],[142,1.5,2,2],[196,2.05,1,3],[252,1.6,0,0],[306,1.95,2,1],[362,1.45,1,2]].forEach(([x,k,f,m],i)=>ut+=`<g class="hus" style="animation-delay:${i*.07}s"><g transform="translate(${x-32*k} ${184-88*k}) scale(${k})">${paket(f,m)}</g></g>`);return`<svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ut}<path d="M0 182h400v8H0z" fill="#000"/></svg>`};
-// Butikens egen produktbild. Finns ingen, eller går den inte att ladda, visas teckningen.
-const fotoEller=(v,rita,far)=>{const teckna=()=>far.innerHTML=rita('');if(!/^https:/.test(v?.bild||''))return teckna();
-  far.innerHTML=rita(v.bild);const i=new Image();i.className='foto';i.alt='';i.loading='lazy';i.onerror=teckna;i.src=v.bild;far.append(i)};
+// Bara butikernas riktiga produktbilder. Laddar inte en bild provas nästa butiks bild på samma vara, annars står namnet där.
+const bilder=x=>[...new Set((x?.alla||[x]).map(v=>v?.bild).filter(b=>/^https:/.test(b||'')))].sort((a,b)=>/shopify/.test(b)-/shopify/.test(a));
+const TEXT={etb:'ETB',display:'Booster box',booster:'Booster',ovrigt:'Box'};
+const foto=(x,far,slut)=>{const kvar=bilder(x),prova=()=>{const u=kvar.shift();far.textContent='';if(!u){el('div',x?.set&&!SERIER.includes(x.set)?x.set:TEXT[x?.typ||x?.v?.typ]||'',far,'ord');return slut?.()}
+  const i=new Image();i.className='foto';i.alt='';i.loading='lazy';i.decoding='async';i.onload=()=>i.naturalWidth>40?i.classList.add('klar'):prova();i.onerror=prova;i.src=u;far.append(i)};prova();return far};
+// Tre varor i en hög, den viktigaste överst
+const hog=(far,x,sidor)=>{far.textContent='';sidor.slice(0,2).forEach((p,i)=>{const y=el('div','',far,'yta '+'vh'[i]);foto(p,y,()=>y.remove())});foto(x,el('div','',far,'yta m'))};
 
 // ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
 const T=window.Telefon||(()=>{
@@ -302,7 +298,7 @@ const rakna=()=>{
   const mina=varor.filter(v=>L.nat!==false&&v.nat||v.stader.includes(L.stad)),g=new Map();P=[];viaUrl=new Map();viaNyckel=new Map();
   for(const v of mina){let p=v.jfr&&g.get(v.nyckel);if(!p){p={alla:[],typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||''};P.push(p);if(v.jfr){g.set(v.nyckel,p);viaNyckel.set(v.nyckel,p)}}p.alla.push(v);viaUrl.set(v.url,p)}
   for(const p of P){p.alla.sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));p.v=p.alla[0];p.kr=p.v.kr||0;p.butiker=new Set(p.alla.map(v=>v.butik)).size;
-    const rest=p.nyckel.split('|').slice(3);p.namn=p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.namn;p.bild=(p.alla.find(v=>v.bild)||p.v).bild;
+    const rest=p.nyckel.split('|').slice(3);p.namn=p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.namn;p.bild=bilder(p)[0]||'';
     const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.sok=enkel(p.namn+' '+p.alla.map(v=>v.namn+' '+v.butik).join(' '))}
   // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
   fynd=P.filter(p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88).sort((a,b)=>a.kr/a.mitt-b.kr/b.mitt);
@@ -314,18 +310,19 @@ const allvar=()=>P.filter(p=>p.kr);
 const status=(v,x)=>{const b=(L.butiker||[]).find(b=>b.namn===x.butik);if(!b||!b.ok||!(b.lager>=0||b.lagerStad)||!varor.length)return'';
   if(viaUrl.has(v.url))return'kvar';return Date.now()-x.tid>12e5&&L.kollat-x.tid>6e5?'slut':''};
 
-const bildruta=(v,far,typ,namn)=>fotoEller(v,f=>f?'':liten(typ,namn),el('div','',far,'yta'));
-const kortet=(p,far,lapp,under)=>{const a=el('button','',far,'kort'+(p.alla.some(jagad)?' j':''));bildruta(p,a,p.typ,p.namn);if(lapp)el('div',lapp,a,'lapp rod');
+const bildruta=(x,far,slut)=>foto(x,el('div','',far,'yta'),slut);
+const kortet=(p,far,lapp,under)=>{const a=el('button','',far,'kort'+(p.alla.some(jagad)?' j':''));bildruta(p,a,()=>{if(!T.exempel)a.remove()});if(lapp)el('div',lapp,a,'lapp rod');
   el('b',p.namn,a);el('div',p.kr?kronor(p.kr):'',a,'siffra');el('span',under||(p.butiker>1?`Billigast av ${p.butiker} butiker`:p.v.butik),a);a.onclick=()=>visaBlad(p)};
 const rubrik=(far,namn,under,visa,text='Visa alla')=>{const h=el('div','',far,'rhuvud'),d=el('div','',h);el('h2',namn,d);if(under)el('p',under,d);if(visa)el('button',text,h,'lank').onclick=visa};
 const hyllrad=(far,namn,under,lista,visa,lapp,rad)=>{if(!lista.length)return;rubrik(far,namn,under,visa);const r=el('div','',far,'rad2');for(const p of lista.slice(0,14))kortet(p,r,lapp?.(p),rad?.(p))};
 const visaLager=(o={})=>()=>{lagertyp=o.typ||'';lagersprak='';lagerset=o.set||'';$('sokvara').value=o.ord||'';$('ordning').value=o.ordning||(o.typ?'butiker':'kr');visat=40;till('lager')};
 
-const setten=()=>{const m=new Map();for(const p of allvar())if(p.set&&!SERIER.includes(p.set)){const s=m.get(p.set)||{namn:p.set,antal:0,kr:1e9,tyngd:0};s.antal++;s.tyngd+=p.butiker;s.kr=Math.min(s.kr,p.kr);m.set(p.set,s)}
+const setten=()=>{const m=new Map();for(const p of allvar())if(p.set&&!SERIER.includes(p.set)){const s=m.get(p.set)||{namn:p.set,antal:0,kr:1e9,tyngd:0,p:[]};s.antal++;if(p.bild)s.p.push(p);s.tyngd+=p.butiker;s.kr=Math.min(s.kr,p.kr);m.set(p.set,s)}
   return[...m.values()].filter(s=>s.antal>2).sort((a,b)=>b.tyngd-a.tyngd)};
 const PAKET=[['#e3170a','#8d0c04','#ff6a4a','#ffd500'],['#2c2922','#0c0b09','#5d5749','#ffd500'],['#f4efe0','#bdb49c','#fff','#c9130a'],['#ffd500','#c79300','#fff0a0','#000']];
 const settkort=(s,far,i)=>{const[a,b,l,c]=PAKET[i%4],k=el('button','',far,'sett');k.style.cssText=`--a:${a};--b:${b};--l:${l};--c:${c}`;
-  const h=tal(s.namn);k.innerHTML=`<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="23" fill="${c}"/>${motiv(h>>>3,0,0,1,a)}</svg>`;el('b',s.namn,k);el('span',`${st(s.antal,'vara','varor')}, från ${kronor(s.kr)}`,k);k.onclick=visaLager({set:s.namn,ordning:'butiker'})};
+  // Setets mest sålda booster visar bäst vilket set det är.
+  const vikt=p=>(p.typ==='booster'?100:p.typ==='etb'?50:0)+p.butiker;foto(s.p.sort((a,b)=>vikt(b)-vikt(a))[0]||{set:s.namn},el('div','',k,'yta'));el('b',s.namn,k);el('span',`${st(s.antal,'vara','varor')}, från ${kronor(s.kr)}`,k);k.onclick=visaLager({set:s.namn,ordning:'butiker'})};
 
 const ritaHyllor=()=>{
   const f=$('forsta'),u=$('hyllor');f.textContent=u.textContent='';const mina=(L.typer||'').split(',').filter(Boolean),alla=allvar();
@@ -347,7 +344,7 @@ const ritaDrops=()=>{
   const farska=alla.filter(d=>d.status!=='slut'&&Date.now()-d.x.tid<864e5),d=farska.find(d=>jagad(d.v))||farska[0];
   const jp=allvar().filter(p=>p.alla.some(jagad)),snygga=allvar().filter(p=>p.bild&&p.typ!=='booster'&&p.kr<2000).sort((a,b)=>b.butiker-a.butiker).slice(0,20);
   const val=jp.length?jp:fynd.filter(p=>p.bild).length?fynd.filter(p=>p.bild).slice(0,8):snygga.length?snygga:allvar(),p=d?viaUrl.get(d.v.url)||viaNyckel.get(d.v.nyckel):val[Math.floor(Date.now()/144e5)%val.length],v=d?d.v:p?.v;
-  const oppna=()=>visaBlad(p,d);const bild=el('button','',s,'bild');bild.setAttribute('aria-label','Visa varan');fotoEller(d?v:p,f=>scen(v?.typ,v?.namn||'Packtown',f),bild);
+  const oppna=()=>visaBlad(p,d);const bild=el('button','',s,'bild hog');bild.setAttribute('aria-label','Visa varan');if(v)hog(bild,d&&v.bild?v:p||v,snygga.filter(q=>q!==p&&q.set!==(v.set||'-')).slice(0,2));
   const o=el('div','',s,'ord');
   if(v){bild.onclick=oppna;const q=el('p','',o);
     if(d){el('span',nar(d.x.tid),q,'lapp '+(ny(d.x.tid)?'rod':'svart'));q.append(d.x.rubrik)}else{if(jagad(v))el('span','Du jagar den',q,'lapp rod');q.append(jagad(v)?'Finns i lager nu':fynd.includes(p)?'Billigare än vanligt':'Finns att köpa just nu')}
@@ -356,10 +353,10 @@ const ritaDrops=()=>{
     else under.append(fynd.includes(p)?`Oftast runt ${kronor(p.mitt)}. Billigast hos ${v.butik}`:(p.butiker>1?`Billigast av ${p.butiker} butiker, hos ${v.butik}`:v.butik));
     const r=el('div','',o,'rad');el('span',v.pris,r,'siffra');lank(el('a','Till butiken',r,'knapp'),v.url);if((d?d.x:v).annons)el('p','Annonslänk',o)}
   else{const mina=L.typer,bara=L.jaktBara&&L.jakt.length;el('h1',bara?'Inget du jagar har droppat än':mina?'Inget av det du valt har droppat':'Vi håller koll åt dig',o);el('p','Det plingar när något kommer in.',o)}
-  const t=$('tips');t.hidden=!!L.jakt.length;t.innerHTML=liten('booster','Jakt');const td=el('div','',t);el('b','Jagar du något särskilt?',td);el('div','Lägg till det, med ett högsta pris om du vill. Då larmar vi extra tydligt.',td);
+  const t=$('tips');t.hidden=!!L.jakt.length;t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';const td=el('div','',t);el('b','Jagar du något särskilt?',td);el('div','Lägg till det, med ett högsta pris om du vill. Då larmar vi extra tydligt.',td);
 
   const u=$('lista'),resten=alla.filter(x=>x!==d);u.textContent='';
-  for(const x of resten.slice(0,allaDrops?60:5)){const a=el('button','',u,'vara'+(x.status==='slut'?' borta':''));bildruta(x.v,a,x.v.typ,x.v.namn);const m=el('div','',a);el('b',x.v.namn,m);el('span',x.x.butik+', '+nar(x.x.tid),m);lappar(x,m);
+  for(const x of resten.slice(0,allaDrops?60:5)){const a=el('button','',u,'vara'+(x.status==='slut'?' borta':''));bildruta(x.v.bild?x.v:viaNyckel.get(x.v.nyckel)||x.v,a);const m=el('div','',a);el('b',x.v.namn,m);el('span',x.x.butik+', '+nar(x.x.tid),m);lappar(x,m);
     el('div',x.v.pris||'',el('div','',a,'hoger'),'siffra');a.onclick=()=>visaBlad(viaUrl.get(x.v.url)||viaNyckel.get(x.v.nyckel),x)}
   $('listrubrik').hidden=!resten.length;$('merdrops').hidden=allaDrops||resten.length<=5;$('merdrops').textContent=`Visa alla ${resten.length}`;$('nyversion').hidden=!L.nyVersion;ritaHyllor();
   const k=$('kollat'),n=(L.butiker||[]).length;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):'Ingen kontakt med butikerna ännu');
@@ -380,7 +377,7 @@ const ritaLager=()=>{
   traff.sort((a,b)=>o==='namn'?a.namn.localeCompare(b.namn,'sv'):o==='butiker'?b.butiker-a.butiker||(a.kr||1e9)-(b.kr||1e9):(a.kr||1e9)-(b.kr||1e9));
   $('antal').textContent=!P.length?'Varorna visas så fort appen fått kontakt.':st(traff.length,'vara','varor');
   const h=$('hylla');h.textContent='';
-  for(const p of traff.slice(0,visat)){const a=el('button','',h,'vara');bildruta(p,a,p.typ,p.namn);const m=el('div','',a);el('b',p.namn,m);
+  for(const p of traff.slice(0,visat)){const a=el('button','',h,'vara');bildruta(p,a);const m=el('div','',a);el('b',p.namn,m);
     el('span',[p.butiker>1?p.butiker+' butiker':p.v.butik,SPRAK[p.sprak]?.toLowerCase()].filter(Boolean).join(', '),m);if(p.alla.some(jagad))el('i','Du jagar den',m,'lapp rod').style.fontStyle='normal';else if(fynd.includes(p))el('i',spar(p),m,'lapp rod').style.fontStyle='normal';
     const r=el('div','',a,'hoger');el('div',p.kr?kronor(p.kr):'',r,'siffra');if(p.max>p.kr)el('span','till '+kronor(p.max),r);a.onclick=()=>visaBlad(p)}
   if(P.length&&!traff.length){const d=el('div','Finns inte i lager just nu. ',h,'tomt'),x=$('sokvara').value.trim();if(x)el('button',`Jaga ${x}`,d,'lank').onclick=()=>{laggTill(x);till('jakt')}}
@@ -391,7 +388,7 @@ const ritaLager=()=>{
 let oppen=null;
 const stang=()=>{oppen=null;$('blad').hidden=$('skugga').hidden=true;document.body.classList.remove('last')};
 const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='';
-  const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp,v.typ,v.namn);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
+  const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
   const o=el('div','',topp);el('h2',d?v.namn:p.namn,o).id='bladnamn';el('p',[SPRAK[v.sprak],p&&p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
   const slut=d?.status==='slut',visas=slut&&p?p.v:v;
   if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+visas.butik||'',pris);lank(el('a','Till butiken',k,'knapp'),visas.url)}
@@ -447,9 +444,10 @@ window.rita=()=>{
   for(const b of document.querySelectorAll('nav button'))b.dataset.f===flik?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   ({drops:ritaDrops,lager:ritaLager,jakt:ritaJakt})[flik]();
 };
-window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita()};
+window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
+// Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.
+let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));if(l.length<3){f.innerHTML=markeSvg('#000');return}valklar=true;hog(f,l[0],l.slice(1))};
 window.bakat=()=>{if(oppen)return stang(),true;if(byter)byter=false;else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
-$('valbild').innerHTML=stadbild();
 const visaStader=()=>{const q=$('sok').value.trim().toLowerCase(),u=$('stader');u.textContent='';
   const traff=q?STADER.filter(s=>s.toLowerCase().includes(q)):STORA;
   for(const s of[...traff,'Annan stad']){const b=el('button','',u,'stad');el('b',s,b);el('span',s==='Annan stad'?'Larm från alla nätbutiker':vadFinns(s),b);
