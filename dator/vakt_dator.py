@@ -16,6 +16,8 @@ PYTHON = sys.executable.replace("pythonw.exe", "python.exe")
 TYST = {"creationflags": 0x08000000} if os.name == "nt" else {}  # inget svart fönster
 if (HEM / "git" / "cmd").exists():  # egen kopia av Git, när datorn inte hade någon
     os.environ["PATH"] = f"{HEM / 'git' / 'cmd'}{os.pathsep}{os.environ.get('PATH', '')}"
+for _ in ("PYTHONHOME", "PYTHONPATH"):  # kan komma från andra program
+    os.environ.pop(_, None)
 MILJO = {**os.environ, "PYTHONUTF8": "1", "GIT_TERMINAL_PROMPT": "0"}
 
 

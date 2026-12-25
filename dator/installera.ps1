@@ -28,6 +28,8 @@ try {
     Write-Host 'Installerar Packtowns vakt' -ForegroundColor Yellow
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     New-Item -ItemType Directory -Force $hem | Out-Null
+    # Inställningar från andra program kan få vår Python att leta på fel ställe.
+    $env:PYTHONHOME = $null; $env:PYTHONPATH = $null
     # Saknas Git eller Python hämtas egna kopior till Packtowns mapp. Inget annat på datorn ändras.
     $egna = [bool]$env:PACKTOWN_EGNA  # för prov: låtsas att de saknas
     if (Test-Path "$hem\git\cmd\git.exe") { $env:Path = "$hem\git\cmd;$env:Path"; Write-Host '1/5 Git finns' }
@@ -53,7 +55,13 @@ try {
         Hamta-Fil 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.zip' $fil 'B26CA4B4EE51E157836049934D2B8EABD55939BE296F3130254251B6DF96EC2F'
         Expand-Archive $fil "$hem\py" -Force; Remove-Item $fil -ErrorAction SilentlyContinue
         $python = Finn-Python
-        if (-not $python) { throw 'Python gick inte att starta' }
+        if (-not $python) {
+            $ErrorActionPreference = 'Continue'
+            $ut = & "$hem\py\python.exe" -c 'import sys, venv, ensurepip; print(sys.version)' 2>&1 | ForEach-Object { "$_" }
+            Write-Host "Kod $LASTEXITCODE. $($ut -join ' | ')"
+            Write-Host "Windows $([Environment]::OSVersion.Version), $env:PROCESSOR_ARCHITECTURE, $((Get-ChildItem "$hem\py" -ErrorAction SilentlyContinue).Count) filer, signatur $((Get-AuthenticodeSignature "$hem\py\python.exe").Status)"
+            throw 'Python gick inte att starta'
+        }
     } else { Write-Host '2/5 Python finns' }
 
     Write-Host '3/5 Hämtar vakten ...'
@@ -71,7 +79,7 @@ try {
 
     Write-Host '5/5 Startar vakten, nu och varje gång Windows startar'
     $s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Packtown-vakten.lnk'))
-    $s.TargetPath = "$hem\python\Scripts\pythonw.exe"; $s.Arguments = "`"$repo\dator\vakt_dator.py`""; $s.WorkingDirectory = $hem; $s.Save()
+    $s.TargetPath = "$hem\python\Scripts\pythonw.exe"; $s.Arguments = "-E `"$repo\dator\vakt_dator.py`""; $s.WorkingDirectory = $hem; $s.Save()
     Remove-Item "$hem\vakten.txt" -ErrorAction SilentlyContinue
     Start-Process $s.TargetPath -ArgumentList $s.Arguments -WorkingDirectory $hem
     Write-Host 'Första rundan tar några minuter ...'
