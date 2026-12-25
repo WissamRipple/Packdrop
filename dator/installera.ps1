@@ -10,7 +10,7 @@ $gren = if ($env:PACKTOWN_GREN) { $env:PACKTOWN_GREN } else { 'data' }
 function Klara($vad) { if ($LASTEXITCODE -ne 0) { throw "$vad gick inte (kod $LASTEXITCODE)" } }
 function Finn-Python {
     foreach ($p in @("$hem\py\python.exe", 'py -3', 'python')) {
-        $d = if ($p -like '*\*') { @($p) } else { $p.Split(' ') }
+        $d = @(if ($p -like '*\*') { $p } else { $p.Split(' ') })  # @() ytterst, annars blir en ensam sökväg text och $d[0] bara 'C'
         if (-not (Get-Command $d[0] -ErrorAction SilentlyContinue)) { continue }
         # Windows har en låtsas-python som bara öppnar butiken, därför provas den på riktigt.
         try { $v = & $d[0] @($d | Select-Object -Skip 1) -c 'import sys, venv, ensurepip; print(sys.executable if sys.version_info[:2] > (3, 10) else str())' 2>$null } catch { $v = '' }
