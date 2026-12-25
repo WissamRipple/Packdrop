@@ -26,9 +26,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.text.Normalizer;
 import java.time.LocalTime;
-import java.util.Locale;
 
 /** Hämtar larmen, väljer dem som gäller vald stad och visar notiser. */
 final class Larm {
@@ -109,18 +107,9 @@ final class Larm {
         }
     }
 
-    static String enkel(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
-    }
-
-    /** Alla ord i jakten ska finnas i namnet, i vilken ordning som helst. */
-    static boolean jagas(String namn, JSONArray jakt) {
-        String n = enkel(namn);
-        for (int i = 0; i < jakt.length(); i++) {
-            boolean alla = true;
-            for (String ord : enkel(jakt.optString(i)).trim().split("\\s+")) alla &= n.contains(ord);
-            if (alla) return true;
-        }
+    private static boolean jagas(JSONObject v, JSONArray jakt) {
+        for (int i = 0; i < jakt.length(); i++)
+            if (Jakt.traffar(jakt.optString(i), v.optString("namn"), v.optString("set"), v.optString("nyckel"), v.optString("pris"))) return true;
         return false;
     }
 
@@ -130,13 +119,13 @@ final class Larm {
         JSONArray alla = l.getJSONArray("varor"), jakt = jakt(c), kvar = new JSONArray();
         boolean baraJakt = minne(c).getBoolean("jaktBara", false) && jakt.length() > 0, traff = false;
         for (int i = 0; i < alla.length(); i++)
-            if (jagas(alla.getJSONObject(i).optString("namn"), jakt)) {
+            if (jagas(alla.getJSONObject(i), jakt)) {
                 kvar.put(alla.getJSONObject(i));
                 traff = true;
             }
         for (int i = 0; i < alla.length() && !baraJakt; i++) {
             JSONObject v = alla.getJSONObject(i);
-            if (!jagas(v.optString("namn"), jakt) && (typer.isEmpty() || ("," + typer + ",").contains("," + v.optString("typ") + ","))) kvar.put(v);
+            if (!jagas(v, jakt) && (typer.isEmpty() || ("," + typer + ",").contains("," + v.optString("typ") + ","))) kvar.put(v);
         }
         if (kvar.length() == 0) return null;
         JSONObject ut = new JSONObject(l.toString()).put("varor", kvar);

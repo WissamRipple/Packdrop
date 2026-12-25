@@ -10,6 +10,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+import sortera
+
 BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle", re.I)
 UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder|blind box|toploader|deck ?box|deck protector|"
@@ -465,6 +467,10 @@ def main(mapp):
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
+    sortera.marke(hylla)
+    for l in ut["larm"]:
+        for v in l["varor"]:
+            v["set"], v["sprak"], v["nyckel"] = sortera.tolka(v["namn"])
     if ok:
         ut["kollat"] = int(time.time() * 1000)
     for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser), ("vila.json", vila)):

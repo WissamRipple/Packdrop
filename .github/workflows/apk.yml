@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: pip install -q beautifulsoup4==4.13.4 --break-system-packages && python3 tester/test_vakt.py
+      - run: pip install -q beautifulsoup4==4.13.4 --break-system-packages && python3 tester/test_vakt.py && javac -encoding utf-8 -d /tmp/klass app/src/main/java/com/egmt/packtown/Jakt.java tester/JaktTest.java && java -cp /tmp/klass com.egmt.packtown.JaktTest
       - run: |
           set -o pipefail
           chmod +x gradlew && ./gradlew --no-daemon assembleDebug 2>&1 | tee bygg.txt

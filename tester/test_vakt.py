@@ -243,6 +243,33 @@ class Typ(unittest.TestCase):
         for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle", "30th Celebration Classic Collection Booster Pack", "2-Pack Blister 151"):
             self.assertFalse(vakt.UTAN.search(n), n)
 
+class Sortera(unittest.TestCase):
+    def test_samma_vara_far_samma_nyckel(self):
+        import sortera
+        for nyckel, namn in {
+            "Destined Rivals|en|pack": ["Destined Rivals Booster Pack", "Scarlet & Violet 10: Destined Rivals Booster Pack", "Scarlet & Violet: Destined Rivals Booster Pack (SV10)", "Destined Rivals – Booster Pack (ENG)", "Destined Rivals Booster - Pokemon"],
+            "Pitch Black|en|pack": ["ME05 booster", "ME05: Pitch Black, 1 Booster", "Mega Evolution 5: Pitch Black Booster Pack"],
+            "Storm Emeralda|ja|box": ["M6: Storm Emeralda Booster Box (JP)", "MEGA Storm Emeralda Booster Box (M6) - Japansk", "Storm Emeralda – Booster Box (JP)"],
+            "Delta Reign|en|etb": ["Delta Reign – Elite Trainer Box ETB (ENG)", "MEGA EVOLUTION - DELTA REIGN ELITE TRAINER BOX", "Mega Evolution 6: Delta Reign, Elite Trainer Box"]}.items():
+            for n in namn:
+                self.assertEqual(sortera.tolka(n)[2], nyckel, n)
+
+    def test_olika_saker_blandas_inte(self):
+        import sortera
+        n = lambda s: sortera.tolka(s)[2]
+        olika = ["Black Bolt Booster Box (Japansk)", "Black Bolt Booster Box (KOR)", "Black Bolt Deluxe Booster Box (JPN)", "Black Bolt Booster Pack (Japansk)", "Mega Evolution Elite Trainer Box – Mega Gardevoir", "Mega Evolution Elite Trainer Box – Mega Lucario",
+                 "Delta Reign Booster Bundle", "Delta Reign Booster Pack", "Delta Reign Booster Box", "Delta Reign Booster Box Case", "Delta Reign Checklane Spritzee", "Pitch Black Checklane Luxray", "30th Celebration Elite Trainer Box", "30th Celebration – Pokémon Center Elite Trainer Box"]
+        self.assertEqual(len({n(x) for x in olika}), len(olika), [n(x) for x in olika])
+        # Säljs på flera språk och språket står inte ut: hellre ingen jämförelse.
+        self.assertEqual([n(x) for x in ("Storm Emeralda Booster Pack", "Black Bolt Booster Box", "White Flare and Black Bolt Booster Box (JP)", "World Championship Deck")], [""] * 4)
+
+    def test_bara_rimliga_priser_jamfors(self):
+        import sortera
+        v = lambda butik, kr: {"namn": "Delta Reign Booster Pack", "butik": butik, "kr": kr}
+        self.assertEqual([x.get("jfr") for x in sortera.marke([v("A", 79), v("B", 89), v("C", 999)])], [1, 1, None])
+        self.assertEqual([x.get("jfr") for x in sortera.marke([v("A", 79), v("A", 89)])], [None, None])
+
+
 class Server(unittest.TestCase):
     def test_vilka_som_vacks(self):
         import server

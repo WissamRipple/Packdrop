@@ -21,8 +21,13 @@ try{
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
   ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),30000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
   ok(/com\.egmt\.packtown\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
+  await js("scrollTo(0,0);document.querySelector('[data-f=lager]').click();document.querySelector('#ordning').value='butiker';document.querySelector('#ordning').onchange()");await sleep(2500);pic('2c-hitta');
+  ok(await js("document.querySelectorAll('#hylla .vara').length>20"),'varorna går att söka bland');
+  await js("document.querySelector('#hylla .vara').click()");await sleep(2500);pic('2d-vara');
+  ok(await js("!document.querySelector('#blad').hidden&&document.querySelectorAll('#blad .hos a').length>1"),'priser jämförs mellan butiker');
+  adb('shell','input','keyevent','BACK');await sleep(800);ok(await js("document.querySelector('#blad').hidden&&!document.querySelector('#hem').hidden"),'bakåt stänger varan');
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
-  ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt.length===1"),'en jakt sparas i telefonen');pic('2b-jakt');
+  ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt[0][0]==='@'"),'en jakt sparas i telefonen');pic('2b-jakt');
   await js("document.querySelector('#testa').click()");
   ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packtown'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');

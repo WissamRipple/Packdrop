@@ -133,6 +133,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String varor() { return Larm.varor(MainActivity.this); }
 
+        /** Hämtar om allt när man trycker på uppdatera. */
+        @JavascriptInterface
+        public void uppdatera() { synka(); }
+
         @JavascriptInterface
         public void valjJakt(String json) {
             Larm.minne(MainActivity.this).edit().putString("jakt", json).apply();

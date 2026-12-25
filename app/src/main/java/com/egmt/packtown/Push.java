@@ -26,7 +26,7 @@ public class Push extends FirebaseMessagingService {
     }
 
     /** Samma namn som amne() i vakt/server.py. */
-    static String amne(String stad) { return "stad-" + Larm.enkel(stad).replaceAll("[^a-z0-9]+", "-"); }
+    static String amne(String stad) { return "stad-" + Jakt.enkel(stad).replaceAll("[^a-z0-9]+", "-"); }
 
     /** Ställer in vilka larm som ska väcka telefonen: vald stad, och nätbutiker om man vill ha dem. */
     static synchronized void stallIn(Context c) {
