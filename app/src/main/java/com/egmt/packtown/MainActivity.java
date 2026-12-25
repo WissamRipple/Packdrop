@@ -20,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -27,6 +28,7 @@ import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Annons annons;
 
     @SuppressLint("SetJavaScriptEnabled")
     @SuppressWarnings("deprecation")
@@ -54,7 +56,11 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
         web.addJavascriptInterface(new Brygga(), "Telefon");
-        rot.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout spalt = new LinearLayout(this);
+        spalt.setOrientation(LinearLayout.VERTICAL);
+        spalt.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        annons = new Annons(this, spalt, this::rita);
+        rot.addView(spalt, new FrameLayout.LayoutParams(-1, -1));
         setContentView(rot);
         // Från Android 16 anropas inte onBackPressed längre, där gäller det här i stället.
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::bakat);
@@ -68,12 +74,20 @@ public class MainActivity extends Activity {
         if (!Larm.stad(this).isEmpty()) {
             Larm.planera(this);
             Push.stallIn(getApplicationContext());
+            annons.starta();
         }
         synka();
     }
 
     @Override
+    protected void onPause() {
+        annons.vila();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
+        annons.stang();
         web.destroy();
         super.onDestroy();
     }
@@ -117,7 +131,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String lage() {
             try {
-                return Larm.lage(MainActivity.this).toString();
+                return Larm.lage(MainActivity.this).put("annonsval", annons.harVal()).toString();
             } catch (JSONException e) {
                 return "{\"stad\":\"\",\"larm\":[]}";
             }
@@ -138,6 +152,9 @@ public class MainActivity extends Activity {
             Larm.minne(MainActivity.this).edit().putString("typer", typer).apply();
             rita();
         }
+
+        @JavascriptInterface
+        public void annonsval() { runOnUiThread(annons::visaVal); }
 
         @JavascriptInterface
         public String varor() { return Larm.varor(MainActivity.this); }

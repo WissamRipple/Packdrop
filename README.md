@@ -34,7 +34,8 @@ Sätt `"bilder": false` på en butik i `butiker.json` för att visa appens teckn
 
 ## Innan den släpps på Google Play
 
-- Servern igång, se ovan.
-- Egen signeringsnyckel, integritetspolicy och ett slutet test med minst 12 testare i 14 dagar för nya privata utvecklarkonton.
-- Fråga butikerna om lov att läsa deras lager.
+- Play-versionen byggs vid varje push som en provad, osignerad fil (`play/Packtown-osignerad.aab` i grenen `bygge`). Signera den med den hemliga nyckeln, som aldrig får ligga i repot.
+- Texter, svar till formulären och hur annonser slås på ligger i `play/`.
+- Slutet test med minst 12 testare i 14 dagar för nya privata utvecklarkonton.
+- Fråga butikerna om lov att läsa deras lager och visa deras bilder.
 - Pokémon får inte vara med i appens namn eller ikon. Skriv att appen inte hör ihop med The Pokémon Company.

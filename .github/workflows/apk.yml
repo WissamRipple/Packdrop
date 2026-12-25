@@ -1,6 +1,6 @@
 name: Bygg appen
 on:
-  push: { branches: [main], paths: ['app/**', 'tester/emulator.mjs', '*.gradle', '.github/workflows/apk.yml'] }
+  push: { branches: [main], paths: ['app/**', 'tester/*.mjs', '*.gradle', '.github/workflows/apk.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -14,30 +14,43 @@ jobs:
       - run: pip install -q beautifulsoup4==4.13.4 --break-system-packages && python3 tester/test_vakt.py && javac -encoding utf-8 -d /tmp/klass app/src/main/java/com/egmt/packtown/Jakt.java tester/JaktTest.java && java -cp /tmp/klass com.egmt.packtown.JaktTest
       - run: |
           set -o pipefail
-          chmod +x gradlew && ./gradlew --no-daemon assembleDebug 2>&1 | tee bygg.txt
+          chmod +x gradlew && ./gradlew --no-daemon assembleDebug -Pannonsprov=ja 2>&1 | tee bygg.txt
+          mkdir ut && cp app/build/outputs/apk/debug/app-debug.apk ut/prov.apk
+          ./gradlew --no-daemon assembleRelease bundleRelease 2>&1 | tee -a bygg.txt
+          # Play-versionen är osignerad. För provet i emulatorn får den testnyckeln, till Play signeras den med den hemliga.
+          cp app/build/outputs/bundle/release/app-release.aab ut/Packtown-osignerad.aab
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -p 4 app/build/outputs/apk/release/app-release-unsigned.apk ut/play.apk
+          $BT/apksigner sign --ks app/debug.keystore --ks-pass pass:android ut/play.apk
+          $BT/aapt2 dump badging ut/play.apk | grep -E "package:|uses-permission|targetSdk|debuggable" | tee ut/play.txt
+          ./gradlew --no-daemon assembleDebug 2>&1 | tee -a bygg.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: logg, path: bygg.txt }
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - uses: actions/upload-artifact@v4
+        with: { name: play, path: ut/ }
 
   emulator:
     needs: apk
     runs-on: ubuntu-latest
     permissions: { contents: read, id-token: write }  # för att prova en riktig direktnotis
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
         with: { name: apk }
+      - uses: actions/download-artifact@v4
+        with: { name: play }
       - name: Slå på KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, script: node tester/emulator.mjs }
+        with: { api-level: 36, target: google_apis, arch: x86_64, profile: pixel_7, script: 'node tester/emulator.mjs && node tester/play.mjs' }
       - run: ls -la bilder
         if: always()
       - uses: actions/upload-artifact@v4

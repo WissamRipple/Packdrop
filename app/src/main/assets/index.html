@@ -176,6 +176,8 @@ nav [aria-current=page]{color:var(--gul)}
  .kort{flex-basis:176px}.kort .yta,.kort .foto{height:176px}
  #blad{bottom:24px;border-radius:0}
  #stader{columns:2;column-gap:32px}.stad{break-inside:avoid}}
+
+.om{padding:14px 20px 10px;color:var(--dov);font-size:14px;line-height:1.45}.om .lank{margin-right:22px;font-size:15px}
 </style></head><body>
 <main id="val" hidden>
   <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild hog" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
@@ -213,6 +215,7 @@ nav [aria-current=page]{color:var(--gul)}
     <div>
       <h2 id="butikrubrik"></h2><div id="butiker"></div>
       <div class="fot"><span>Så här låter det när något droppar.</span><button id="testa" class="knapp ihalig" style="color:var(--gul);flex:none">Testa en notis</button></div>
+      <div class="om"><p>Packtown är en fristående app och hör inte ihop med Nintendo eller The Pokémon Company. Kolla alltid pris och lager hos butiken.</p><button id="policy" class="lank">Integritetspolicy</button><button id="annonsval" class="lank" hidden>Annonsval</button></div>
     </div>
   </div></div>
   <nav aria-label="Flikar"><div>
@@ -440,7 +443,7 @@ const ritaJakt=()=>{
   for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',[b.har&&b.nat?'Finns i '+L.orter.filter(s=>b.stader.includes(s)).join(' och '):'',b.plats==='Webblagret'?'':b.plats].filter(Boolean).join('. '),d);
     if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('div',String(b.lager),i,'siffra');i.append('i lager')}}
   if(!but.length)el('p','Butikerna visas så fort appen fått kontakt.',bu,'tomt');
-  $('testa').hidden=!L.notiser;
+  $('testa').hidden=!L.notiser;$('annonsval').hidden=!L.annonsval;
 };
 
 window.rita=()=>{
@@ -464,6 +467,7 @@ $('sokvara').oninput=()=>{visat=40;ritaLager()};$('ordning').onchange=()=>{visat
 $('nyjakt').onsubmit=e=>{e.preventDefault();laggTill($('jaktord').value);$('jaktord').value='';$('jaktord').blur()};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>till(b.dataset.f);
 $('nyversion').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk');
+$('policy').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md');$('annonsval').onclick=()=>T.annonsval();
 $('tips').onclick=()=>till('jakt');
 $('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};
 $('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
