@@ -124,8 +124,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void valj(String stad) {
-            Larm.valj(getApplicationContext(), stad);
+        public void valj(String stad) { valjOrt(stad, stad); }
+
+        @JavascriptInterface
+        public void valjOrt(String stad, String orter) {
+            Larm.valj(getApplicationContext(), stad, orter);
             if (!Larm.tillatet(MainActivity.this)) tillat();
             synka();
         }

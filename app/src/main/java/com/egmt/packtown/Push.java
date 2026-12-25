@@ -32,7 +32,7 @@ public class Push extends FirebaseMessagingService {
     static synchronized void stallIn(Context c) {
         if (!BuildConfig.PUSH || Larm.stad(c).isEmpty()) return;
         Set<String> vill = new HashSet<>();
-        vill.add(amne(Larm.stad(c)));
+        for (String ort : Larm.orter(c)) vill.add(amne(ort));
         if (Larm.nat(c)) vill.add("nat");
         for (String a : vill) if (!har(c).contains(a)) FirebaseMessaging.getInstance().subscribeToTopic(a).addOnSuccessListener(v -> minns(c, a, true)).addOnFailureListener(e -> Log.w("Packtown", "Direktnotiser kunde inte slås på", e));
         for (String a : har(c)) if (!vill.contains(a)) FirebaseMessaging.getInstance().unsubscribeFromTopic(a).addOnSuccessListener(v -> minns(c, a, false));

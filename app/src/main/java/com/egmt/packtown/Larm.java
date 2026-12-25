@@ -41,9 +41,12 @@ final class Larm {
 
     static String stad(Context c) { return minne(c).getString("stad", ""); }
 
-    static void valj(Context c, String stad) {
+    /** Den valda orten och städerna intill, med | emellan. */
+    static java.util.List<String> orter(Context c) { return java.util.Arrays.asList(minne(c).getString("orter", stad(c)).split("\\|")); }
+
+    static void valj(Context c, String stad, String orter) {
         // Bara det som händer från och med nu ska ge notiser.
-        minne(c).edit().putString("stad", stad).putLong("sist", System.currentTimeMillis()).apply();
+        minne(c).edit().putString("stad", stad).putString("orter", orter).putLong("sist", System.currentTimeMillis()).apply();
         planera(c);
         Push.stallIn(c);
     }
@@ -69,7 +72,7 @@ final class Larm {
             long tid = l.getLong("tid");
             if (tid <= sist || !moget(tid, nu)) continue;
             nytt = Math.max(nytt, tid);
-            if (!notis || nu - tid >= FARSKT || !galler(l, stad(c), nat(c))) continue;
+            if (!notis || nu - tid >= FARSKT || !galler(l, orter(c), nat(c))) continue;
             JSONObject mitt = bara(c, l);
             if (mitt != null) visa(c, mitt);
         }
@@ -88,10 +91,10 @@ final class Larm {
     /** Vill man ha larm från nätbutiker också? De skickar till hela landet. */
     static boolean nat(Context c) { return minne(c).getBoolean("nat", true); }
 
-    static boolean galler(JSONObject l, String stad, boolean nat) {
+    static boolean galler(JSONObject l, java.util.List<String> orter, boolean nat) {
         if (nat && l.optBoolean("nat")) return true;
         JSONArray s = l.optJSONArray("stader");
-        for (int i = 0; s != null && i < s.length(); i++) if (s.optString(i).equals(stad)) return true;
+        for (int i = 0; s != null && i < s.length(); i++) if (orter.contains(s.optString(i))) return true;
         return false;
     }
 
@@ -153,18 +156,18 @@ final class Larm {
 
     /** Det skärmen visar: vald stad och de senaste larmen där. */
     static JSONObject lage(Context c) throws JSONException {
-        String stad = stad(c);
+        java.util.List<String> orter = orter(c);
         JSONObject cache = new JSONObject(minne(c).getString("cache", "{}"));
         JSONArray alla = cache.optJSONArray("larm"), ut = new JSONArray();
         long nu = System.currentTimeMillis();
         for (int i = 0; alla != null && i < alla.length() && ut.length() < 20; i++) {
             JSONObject l = alla.getJSONObject(i);
-            if (galler(l, stad, nat(c)) && moget(l.getLong("tid"), nu)) ut.put(l);
+            if (galler(l, orter, nat(c)) && moget(l.getLong("tid"), nu)) ut.put(l);
         }
         JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
         for (int i = 0; butiker != null && i < butiker.length(); i++)
-            if (galler(butiker.getJSONObject(i), stad, nat(c))) mina.put(butiker.getJSONObject(i));
-        return new JSONObject().put("stad", stad).put("typer", typer(c)).put("nat", nat(c))
+            if (galler(butiker.getJSONObject(i), orter, nat(c))) mina.put(butiker.getJSONObject(i));
+        return new JSONObject().put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("nat", nat(c))
                 .put("nyVersion", minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 

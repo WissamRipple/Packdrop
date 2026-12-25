@@ -34,7 +34,7 @@ try{
   adb('shell','cmd','jobscheduler','run','-f',P,'1');await sleep(8000);
   // En riktig direktnotis hela vägen: GitHub -> Google -> appen. Mora får prova, så att inga andra väcks.
   const antal=()=>adb('logcat','-d','-s','Packtown').split('Väckt av servern').length,fore=antal();
-  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2000);await js("Telefon.valj('Mora')");
+  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2000);await js("Telefon.valjOrt('Orsa','Orsa|Mora')");
   const klar=await until(()=>adb('logcat','-d','-s','Packtown').includes('stad-mora'),60000);adb('shell','input','keyevent','HOME');
   const t0=Date.now();let svar='';const kom=klar&&await until(async()=>{try{svar=x('python3',['vakt/notis.py','--prov','Mora'],{encoding:'utf8',stdio:'pipe'}).trim()}catch(e){svar=String(e.stderr).slice(-600)}await sleep(12000);return antal()>fore},150000);
   logg.push(`${kom?'OK   ':'OBS  '}riktig direktnotis via Google (prenumererar: ${!!klar}, sändning: ${svar}, ${Math.round((Date.now()-t0)/1000)} s)`);console.log(logg.at(-1));writeFileSync('bilder/prov.txt',logg.join('\n'));
