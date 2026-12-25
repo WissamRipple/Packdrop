@@ -27,6 +27,11 @@ try{
   ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packtown'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');
   adb('shell','cmd','jobscheduler','run','-f',P,'1');await sleep(8000);
+  // Låtsas att servern väcker telefonen, med appen i bakgrunden. Bara systemet får göra det, därför root.
+  adb('root');await sleep(4000);adb('wait-for-device');adb('shell','input','keyevent','HOME');await sleep(1500);
+  adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov1','--es','nytt','1');
+  ok(await until(()=>adb('logcat','-d','-s','Packtown').includes('Väckt av servern'),20000),'servern kan väcka appen');await sleep(5000);
+  ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}
 const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,15);
 ok(!crash.length,'inga krascher'+(crash.length?'\n'+crash.join('\n'):''));

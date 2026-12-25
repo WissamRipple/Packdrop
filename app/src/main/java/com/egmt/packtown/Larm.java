@@ -47,6 +47,7 @@ final class Larm {
         // Bara det som händer från och med nu ska ge notiser.
         minne(c).edit().putString("stad", stad).putLong("sist", System.currentTimeMillis()).apply();
         planera(c);
+        Push.stallIn(c);
     }
 
     static void planera(Context c) {
@@ -77,7 +78,7 @@ final class Larm {
 
     /** Numret på senaste släppta bygget, så att appen kan säga till tills den finns på Google Play. */
     static void synkaVersion(Context c) throws IOException {
-        String s = hamta(BuildConfig.DATA_URL.replace("/data/", "/bygge/") + "status.txt");
+        String s = hamta(BuildConfig.BYGGE_URL + "status.txt");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("slapp=success nummer=(\\d+)").matcher(s);
         if (m.find()) minne(c).edit().putInt("version", Integer.parseInt(m.group(1))).apply();
     }
@@ -106,7 +107,7 @@ final class Larm {
         }
     }
 
-    private static String enkel(String s) {
+    static String enkel(String s) {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
 

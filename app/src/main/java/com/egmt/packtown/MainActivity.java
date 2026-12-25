@@ -62,7 +62,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!Larm.stad(this).isEmpty()) Larm.planera(this);
+        if (!Larm.stad(this).isEmpty()) {
+            Larm.planera(this);
+            Push.stallIn(getApplicationContext());
+        }
         synka();
     }
 
@@ -156,6 +159,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void valjNat(boolean nat) {
             Larm.minne(MainActivity.this).edit().putBoolean("nat", nat).apply();
+            Push.stallIn(getApplicationContext());
             rita();
         }
 

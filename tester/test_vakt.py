@@ -243,4 +243,37 @@ class Typ(unittest.TestCase):
         for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle", "30th Celebration Classic Collection Booster Pack", "2-Pack Blister 151"):
             self.assertFalse(vakt.UTAN.search(n), n)
 
+class Server(unittest.TestCase):
+    def test_vilka_som_vacks(self):
+        import server
+        self.assertEqual([server.amne(s) for s in ("Göteborg", "Ängelholm", "Växjö", "Annan stad")], ["stad-goteborg", "stad-angelholm", "stad-vaxjo", "stad-annan-stad"])
+        self.assertEqual(server.villkor([{"nat": True, "stader": ["Göteborg"]}, {"nat": False, "stader": ["Lund"]}]), ["'nat' in topics || 'stad-goteborg' in topics || 'stad-lund' in topics"])
+        self.assertEqual([v.count("topics") for v in server.villkor([{"nat": False, "stader": list("abcdefg")}])], [5, 2])
+
+    def test_misslyckad_vackning_provas_igen(self):
+        import server, tempfile, contextlib, io
+        with tempfile.TemporaryDirectory() as m:
+            m = Path(m); fil = m / "larm.json"; vackta, utlagt, nere = [], [], [True]
+            spara = {n: getattr(server, n) for n in ("nyckel", "lagg_ut", "vack")}; kor = server.subprocess.run
+            innehall = [[]]
+            def vakten(*a, **k):
+                fil.write_text(json.dumps({"larm": innehall[0]})); (m / "varor.json").write_text("[]")
+                return type("R", (), {"returncode": 0})
+            def vack(p, l, k):
+                if nere[0]: raise OSError
+                vackta.append([x["id"] for x in l])
+            try:
+                server.nyckel, server.lagg_ut, server.vack, server.subprocess.run = lambda: "k", lambda h, n, d, k: utlagt.append(n), vack, vakten
+                minne = {}
+                with contextlib.redirect_stdout(io.StringIO()):
+                    server.runda(m, "p", "h", minne); self.assertEqual((vackta, utlagt), ([], ["larm.json", "varor.json"]))
+                    innehall[0] = [{"id": "a-1", "nat": True, "stader": []}]
+                    with self.assertRaises(OSError): server.runda(m, "p", "h", minne)
+                    nere[0] = False
+                    server.runda(m, "p", "h", minne); server.runda(m, "p", "h", minne)
+                self.assertEqual((vackta, utlagt), ([["a-1"]], ["larm.json", "varor.json", "larm.json"]))
+            finally:
+                server.subprocess.run = kor
+                for n, f in spara.items(): setattr(server, n, f)
+
 if __name__ == "__main__": unittest.main()

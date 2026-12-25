@@ -3,17 +3,29 @@ plugins { id 'com.android.application' }
 // Appen läser larmen från samma repo som den byggs i.
 def repo = System.getenv('GITHUB_REPOSITORY') ?: 'WissamRipple/Packdrop'
 
+// Uppgifterna från server/satt-upp.sh, inget hemligt. Utan filen fungerar appen som förut, med en koll var femtonde minut.
+def push = file('push.json').exists() ? new groovy.json.JsonSlurper().parse(file('push.json')) : null
+def github = "https://raw.githubusercontent.com/${repo}/"
+
 android {
     namespace 'com.egmt.packtown'
     compileSdk 36
-    buildFeatures { buildConfig true }
+    buildFeatures { buildConfig true; resValues true }
     defaultConfig {
         applicationId 'com.egmt.packtown'
         minSdk 26
         targetSdk 36
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName "0.${System.getenv('GITHUB_RUN_NUMBER') ?: '1'}"
-        buildConfigField 'String', 'DATA_URL', "\"https://raw.githubusercontent.com/${repo}/data/\""
+        buildConfigField 'String', 'DATA_URL', "\"${push?.data ?: github + 'data/'}\""
+        buildConfigField 'String', 'BYGGE_URL', "\"${github}bygge/\""
+        buildConfigField 'boolean', 'PUSH', "${push != null}"
+        if (push) {
+            resValue 'string', 'project_id', push.projekt
+            resValue 'string', 'gcm_defaultSenderId', push.avsandare
+            resValue 'string', 'google_app_id', push.app
+            resValue 'string', 'google_api_key', push.nyckel
+        }
         // Så många minuter senare får gratisanvändare larmet när Plus finns. 0 i testversionen: alla får det direkt.
         buildConfigField 'int', 'GRATIS_VANTAN_MIN', '0'
     }
@@ -24,3 +36,5 @@ android {
     buildTypes { debug { signingConfig signingConfigs.debug } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+dependencies { implementation 'com.google.firebase:firebase-messaging:26.0.3' }
