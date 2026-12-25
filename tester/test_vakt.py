@@ -21,6 +21,17 @@ class Lasa(unittest.TestCase):
             "/product/b": ("SV8.5 - Prismatic Evolutions Surprise Box", "1 899 kr", False)})
         self.assertEqual(v["/product/a"]["url"], "https://www.coolcard.se/product/a")
 
+    def test_lekia(self):
+        # Köpknappen syns även när webben är slut eller varan bara kan förbokas. Bara "Online N st" räknas.
+        kort = lambda s, n, l: (f"<div><a href='/leksaker/samlarkort/{s}'><img src='/b.jpg'></a><a href='/leksaker/samlarkort/{s}'><p>{n}</p></a>"
+                                f"<p>499 kr</p><button>Lägg i varukorgen</button><button>Boka och hämta</button><div>{l}</div></div>")
+        html = kort("a", "Pokémon, A Booster Bundle", "Online 3 st</div><div>Finns i 0 butiker") + kort("b", "Pokémon, B Booster Bundle", "Online +10 st") + \
+            kort("c", "Pokémon, C Booster Bundle", "Finns ej i lager online</div><div>Finns i 6 butiker") + kort("d", "Pokémon, D Booster Bundle", "Finns i 6 butiker") + \
+            kort("e", "FIFA 365 Gift Box", "Online 3 st")
+        v = vakt.skanna(B["lekia"], lambda u: html, 0)
+        self.assertEqual({k[-1]: (x["pris"], x["lager"]) for k, x in v.items()},
+                         {"a": ("499 kr", True), "b": ("499 kr", True), "c": ("499 kr", False), "d": ("499 kr", None)})
+
     def test_quickbutik(self):
         kort = lambda s, n, l: f"<div><a href='/pokemon/{s}'></a><h2><a href='/pokemon/{s}'>{n}</a></h2><p>795 kr</p><p>{l}</p></div>"
         html = "<ul><li><a href='/pokemon'>Pokemon</a></li></ul>" + kort("x", "Pitch Black Elite Trainer Box", "I lager.") + \

@@ -119,6 +119,8 @@ def varor_html(html, b):
             continue  # en länk i menyn, ingen vara
         if b.get("tyst") and lager is None and pris:
             lager = True  # butiken skriver bara ut när något är slut
+        if b.get("finns"):  # butiker där köpknappen syns även när varan är slut eller bara kan förbokas
+            lager = False if SLUT.search(text) else True if re.search(b["finns"], text, re.I) else None
         if lager is None and not pris:
             continue
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
