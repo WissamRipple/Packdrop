@@ -1,26 +1,14 @@
 name: leta
 on: { push: { branches: [leta] } }
-permissions: { contents: write, actions: write }
+permissions: { contents: write }
 jobs:
-  dator:
-    runs-on: windows-latest
-    timeout-minutes: 25
+  leta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - shell: powershell
-        env: { PACKTOWN_KOD: leta, PACKTOWN_GREN: leta-data, TOKEN: '${{ github.token }}' }
-        run: |
-          $ErrorActionPreference='Continue'; $R='https://github.com/WissamRipple/Packdrop.git'
-          git config --global user.name x; git config --global user.email x@x
-          "https://x-access-token:$($env:TOKEN)@github.com" | Out-File -Encoding ascii "$HOME\.git-credentials"
-          git config --global credential.helper store
-          git clone -q --bare --branch data $R $env:TEMP\d
-          git -C $env:TEMP\d push -q -f $R data:leta-data
-          $full=$env:Path; $env:Path="$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
-          Remove-Item $env:SystemRoot\py.exe,$env:SystemRoot\pyw.exe -Force -ErrorAction SilentlyContinue
-          powershell -NoProfile -ExecutionPolicy Bypass -File dator\installera.ps1 *>&1 | Out-File -Encoding utf8 svar.txt
-          Start-Sleep 260
-          Get-Content $env:LOCALAPPDATA\Packtown\vakten.txt -Encoding UTF8 | Out-File -Append -Encoding utf8 svar.txt
-          Get-CimInstance Win32_Process -Filter "Name like 'python%'" | % { $_.CommandLine } | Out-File -Append -Encoding utf8 svar.txt
-          $env:Path=$full; mkdir ut | Out-Null; Copy-Item svar.txt ut\; cd ut; git init -qb s; git add .; git commit -qm svar; git push -qf $R s:leta-svar
+      - run: |
+          pip install -q beautifulsoup4==4.13.4; mkdir -p ut
+          python leta.py 2>ut/fel.txt || true
+          cd ut; git init -qb s; git add .; git -c user.name=x -c user.email=x@x commit -qm svar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/WissamRipple/Packdrop.git" s:leta-svar
