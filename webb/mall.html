@@ -254,7 +254,7 @@ for(const a of document.querySelectorAll('a[href="#integritet"]'))a.addEventList
 const hamta=f=>fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/'+f).then(r=>r.json());
 const SPEL=@SPELJS@;
 Promise.all([hamta('larm.json'),hamta('spellarm.json').catch(()=>({larm:[]}))]).then(([d,e])=>{
- d.larm=[...d.larm||[],...e.larm].sort((a,b)=>b.tid-a.tid);
+ d.larm=[...d.larm||[],...e.larm].filter(x=>x.butik!=='Packtown').sort((a,b)=>b.tid-a.tid);
  const nu=Date.now(),rader=[];
  if(nu-d.kollat>2*36e5)return;
  for(const x of d.larm||[]){if(nu-x.tid>864e5)continue;for(const v of(x.varor||[]).slice(0,2))rader.push([x,v]);if(rader.length>=5)break}
