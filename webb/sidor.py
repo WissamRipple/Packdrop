@@ -16,44 +16,63 @@ sett=sorted([s for s in c if s not in SERIER and len(c[s])>=8],key=lambda s:-len
 assert len({slug(s) for s in sett})==len(sett)
 def lankar(utom=None,n=None): return ''.join(f'<a href="/lager/{slug(s)}/">{esc(s)}</a>' for s in (sett[:n] if n else sett) if s!=utom)
 def spellankar(utom=None): return ''.join(f'<a href="/lager/{slug(n)}/">{esc(n)}</a>' for n in SPEL.values() if n!=utom)
-def sida(path,titel,besk,h1,under,sett_,mer,spel=''):
-    os.makedirs(f'{UT}/{path}',exist_ok=True)
-    open(f'{UT}/{path}/index.html','w',encoding='utf-8').write(f'''<!DOCTYPE html>
+HUVUD=open('huvud.html',encoding='utf-8').read()
+def sida(path,titel,besk,h1,sett_,mer,spel=''):
+    start=not path;os.makedirs(f'{UT}/{path}',exist_ok=True);adr='https://packtown.se/'+(path+'/' if path else '')
+    meta=HUVUD.replace('"inLanguage":"sv-SE"}','"inLanguage":"sv-SE","potentialAction":{"@type":"SearchAction","target":"https://packtown.se/?sok={ord}","query-input":"required name=ord"}}') if start else f'<meta property="og:type" content="website"><meta property="og:locale" content="sv_SE"><meta property="og:url" content="{adr}"><meta property="og:image" content="https://packtown.se/img/delning.jpg"><link rel="canonical" href="{adr}">'
+    meta=re.sub(r'<meta property="og:(title|description)"[^>]*>\n?','',meta)
+    open(f'{UT}/{path+"/" if path else ""}index.html','w',encoding='utf-8').write(f'''<!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8">
 <title>{esc(titel)}</title>
 <meta name="description" content="{esc(besk)}">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffd500">
-<link rel="canonical" href="https://packtown.se/{path}/">
-<meta property="og:title" content="{esc(titel)}"><meta property="og:description" content="{esc(besk)}"><meta property="og:type" content="website"><meta property="og:locale" content="sv_SE"><meta property="og:url" content="https://packtown.se/{path}/"><meta property="og:image" content="https://packtown.se/img/delning.jpg">
-<link rel="icon" type="image/png" href="/img/ikon.png"><link rel="apple-touch-icon" href="/img/ikon.png"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="stylesheet" href="/lager/lager.css">
-</head><body data-set="{esc(sett_)}" data-spel="{spel}">
-<header class="paket"><div class="mitt"><nav aria-label="Meny"><a href="/" aria-label="Packtown, startsidan">{LOGGA}</a><a href="/">Sök</a><a href="/appen/">Appen</a></nav>
-<h1>{esc(h1)}</h1><p>{esc(under)}</p>
-<input id="sok" type="search" placeholder="{'Sök i '+esc(sett_) if sett_ else 'Sök bland '+SPEL[spel] if spel else 'Sök set, produkt eller butik'}" aria-label="Sök bland kort i lager" autocomplete="off" spellcheck="false"></div></header>
-<main class="mitt"><p id="lage" aria-live="polite">Hämtar lagret från butikerna.</p>
-<div id="verktyg" hidden><div class="rad" id="spel"></div><div class="rad" id="typer"></div><div class="rad" id="sprak"></div>
-<div class="topp"><span id="antal" aria-live="polite"></span><select id="ordning" aria-label="Ordning"><option value="butiker">Flest butiker</option><option value="kr">Lägst pris</option><option value="dyr">Högst pris</option></select></div></div>
-<div id="lista"></div><button id="fler" type="button" hidden></button>
-<noscript><p class="tom">Sidan behöver JavaScript för att hämta lagret.</p></noscript></main>
+<meta property="og:title" content="{esc(titel)}"><meta property="og:description" content="{esc(besk)}">
+{meta}
+<link rel="icon" type="image/png" href="/img/ikon.png"><link rel="apple-touch-icon" href="/img/ikon.png"><link rel="manifest" href="/manifest.json"><link rel="search" type="application/opensearchdescription+xml" title="Packtown" href="/sok.xml"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preload" href="/anton.woff" as="font" type="font/woff" crossorigin>
+{GAMLA if start else ''}<link rel="stylesheet" href="/lager/lager.css">
+</head><body data-set="{esc(sett_)}" data-spel="{spel}"{' data-start' if start else ''}>
+<header class="paket" id="paket"><div class="mitt"><nav aria-label="Meny"><a href="/" aria-label="Packtown, startsidan">{LOGGA}</a>{'' if start else '<a href="/">Allt i lager</a>'}<a href="/appen/">Appen</a></nav>
+<h1>{h1}</h1>
+<form id="sokform" role="search" action="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5.500 5.500"/></svg><input id="sok" name="sok" type="search" enterkeyhint="search" placeholder="{'Sök i '+esc(sett_) if sett_ else 'Sök bland '+SPEL[spel] if spel else 'Sök kort, set eller butik'}" aria-label="Sök bland kort i lager" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></form></div></header>
+<main class="mitt"><p id="lage">Hämtar lagret från butikerna.</p>
+{'<section id="mina" class="hylla" hidden></section><section id="senast" class="hylla" hidden></section><section id="fynd" class="hylla" hidden></section>' if start else ''}
+<section id="allt">{'<h2 id="alltrubrik">Allt i lager</h2>' if start else ''}<p id="menade" aria-live="polite" hidden></p>
+<div id="verktyg" hidden><div class="rad" id="spel"></div><div class="rad" id="valen"><select id="typ" aria-label="Typ av vara"></select><select id="sprak" aria-label="Språk"></select><select id="ordning" aria-label="Ordning"><option value="butiker">Populärast</option><option value="kr">Lägst pris</option><option value="dyr">Högst pris</option><option value="rabatt">Mest rabatt</option></select></div><p id="antal" aria-live="polite"></p></div>
+<div id="lista" class="rutnat"></div><button id="fler" type="button" hidden></button>
+<noscript><p class="tom">Sidan behöver JavaScript för att hämta lagret.</p></noscript></section></main>
 <section class="larm"><div class="mitt"><div><h2>Få en notis när det fylls på</h2><p>Appen Packtown säger till så fort {'<b>'+esc(sett_)+'</b> ' if sett_ else esc(SPEL[spel])+' ' if spel else 'kortet du jagar '}kommer in hos en svensk butik. Gratis, för Android.</p></div><a class="knapp" href="/appen/#testa">Bli testare</a></div></section>
 <section class="mitt fakta" style="padding-bottom:56px">{mer}</section>
 {RARE}<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till butikerna eller till någon som gör samlarkort, som The Pokémon Company, Bandai, Bushiroad eller Wizards of the Coast. <a href="/appen/#integritet">Integritetspolicy</a></p></div></footer>
-<script src="/lager/lager.js"></script><script src="/maskot.js" defer></script><script src="/rakna.js" defer></script></body></html>
+<dialog id="blad" aria-labelledby="bladnamn"></dialog><div id="sagt" role="status" hidden></div>
+{BOSSE}<script src="/lager/lager.js"></script><script src="/maskot.js" defer></script><script src="/rakna.js" defer></script></body></html>
 ''')
+GAMLA='''<script>/* Allt om appen bor på /appen/. Gamla länkar som packtown.se/#testa ska fortsätta fungera. */
+{const gammal=()=>{if(/^#(testa|nara|fragor|integritet|spana|butiker|film|sa-funkar-den|rarefinds)$/.test(location.hash))location.replace('/appen/'+location.hash)};gammal();addEventListener('hashchange',gammal)}</script>
+'''
+BOSSE='''<script>{let i=0;const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' tim'};
+window.BOSSE={ytor:'#sokform,h1,h2,.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
+ ()=>{const l=(window.LARM?.larm||[]).filter(x=>x.butik!=='Packtown'&&x.varor?.length&&Date.now()-x.tid<864e5),x=l[i++%l.length];return x?`${x.varor[0].namn} fylldes på för ${sedan(x.tid)} sedan. ${x.butik}.`:null},
+ 'Tryck på hjärtat på det du vill ha, så ligger det överst nästa gång.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}</script>
+'''
 shutil.rmtree(f'{UT}/lager',ignore_errors=True)
-sida('lager','Samlarkort i lager just nu i svenska butiker | Packtown','Se vilka samlarkort som finns i lager just nu och jämför pris mellan över 60 svenska butiker. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana och fler.','Samlarkort i lager just nu','Sök bland allt som går att köpa hos över 60 svenska butiker. Tryck på en vara för att se vem som är billigast.','',f'<h2>Välj kortspel</h2><div class="rad">{spellankar()}</div><h2>Välj ett Pokémonset</h2><div class="rad">{lankar()}</div>')
+ANTAL=len(json.load(open('/home/claude/packdrop/vakt/butiker.json',encoding='utf-8')))
+sida('','Packtown: samlarkort i lager just nu i svenska butiker',f'Se bilder och priser på allt som finns i lager hos {ANTAL} svenska butiker. Pokémon, One Piece, Magic, Lorcana och fler. Se vad som precis fyllts på och vem som är billigast.','<span>Kolla Packtown</span> först','',
+ f'<h2>Välj kortspel</h2><div class="rad">{spellankar()}</div><h2>Välj ett Pokémonset</h2><div class="rad">{lankar()}</div><h2>Så funkar Packtown</h2><p>Packtown läser {ANTAL} svenska butiker flera gånger i timmen, dygnet runt. Du ser bara det som går att köpa just nu, med butikernas egna bilder och priser. Tryck på en vara för att se vilka som har den och vem som är billigast.</p><p id="hemskarm" hidden><button type="button" class="knapp gul">Lägg Packtown på hemskärmen</button></p>')
+os.makedirs(f'{UT}/lager',exist_ok=True)
+open(f'{UT}/lager/index.html','w',encoding='utf-8').write('<!DOCTYPE html><html lang="sv"><head><meta charset="utf-8"><title>Packtown</title><link rel="canonical" href="https://packtown.se/"><script>location.replace("/"+location.search)</script><meta http-equiv="refresh" content="0;url=/"></head><body><p><a href="/">Till Packtown</a></p></body></html>\n')
+json.dump({'name':'Packtown','short_name':'Packtown','description':'Samlarkort i lager i svenska butiker','start_url':'/?fran=hemskarm','scope':'/','display':'standalone','background_color':'#ffd500','theme_color':'#ffd500','lang':'sv','icons':[{'src':'/img/ikon-192.png','sizes':'192x192','type':'image/png'},{'src':'/img/ikon-512.png','sizes':'512x512','type':'image/png'},{'src':'/img/ikon-mask.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(f'{UT}/manifest.json','w',encoding='utf-8'),ensure_ascii=False)
 for g,n in SPEL.items():
     jamfor='Samma vara hos flera butiker visas på en rad, billigast först.' if g=='pokemon' else 'Japanska och engelska lådor kostar olika mycket. Därför jämförs priset bara när butiken skrivit ut språket.' if g=='onepiece' else 'Butikerna skriver namnen på olika sätt, så varje butiks vara står på en egen rad.'
-    sida('lager/'+slug(n),f'{n} i lager just nu i svenska butiker | Packtown',f'Se vilka svenska butiker som har {n} i lager just nu. Booster, booster box och lekar, med butikernas egna priser.',f'{n} i lager',f'Allt oöppnat från {n} som svenska butiker har i lager just nu.','',
-     f'<h2>Om {esc(n)} i svenska butiker</h2><p>Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den. {jamfor}</p><p>Priserna är butikernas egna och utan frakt.</p><h2>Fler kortspel</h2><div class="rad">{spellankar(n)}<a href="/lager/">Allt i lager</a></div>',g)
+    sida('lager/'+slug(n),f'{n} i lager just nu i svenska butiker | Packtown',f'Se vilka svenska butiker som har {n} i lager just nu. Booster, booster box och lekar, med butikernas egna priser.',f'{n} i lager','',
+     f'<h2>Om {esc(n)} i svenska butiker</h2><p>Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den. {jamfor}</p><p>Priserna är butikernas egna och utan frakt.</p><h2>Fler kortspel</h2><div class="rad">{spellankar(n)}<a href="/">Allt i lager</a></div>',g)
 for s in sett:
     t=[TYP[k] for k,_ in collections.Counter(x['typ'] for x in c[s]).most_common() if k in TYP];sp=[SPR[k] for k,_ in collections.Counter(x['sprak'] for x in c[s]).most_common() if k in SPR]
-    sida('lager/'+slug(s),f'{s} i lager: jämför pris i svenska butiker | Packtown',f'Se vilka svenska butiker som har Pokémon {s} i lager just nu och vem som är billigast. Uppdateras flera gånger i timmen.',f'{s} i lager',f'Vilka svenska butiker har Pokémon {s} just nu, och vem är billigast?',s,
-     f'<h2>Om {esc(s)} i svenska butiker</h2><p>Packtown följer {esc(s)} som {esc(och(t))}{", på "+och(sp) if sp else ""}. Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den.</p><p>Priserna är butikernas egna och utan frakt, så räkna med frakten innan du väljer den billigaste.</p><h2>Fler set</h2><div class="rad">{lankar(s,18)}<a href="/lager/">Allt i lager</a></div>')
+    sida('lager/'+slug(s),f'{s} i lager: jämför pris i svenska butiker | Packtown',f'Se vilka svenska butiker som har Pokémon {s} i lager just nu och vem som är billigast. Uppdateras flera gånger i timmen.',esc(f'{s} i lager'),s,
+     f'<h2>Om {esc(s)} i svenska butiker</h2><p>Packtown följer {esc(s)} som {esc(och(t))}{", på "+och(sp) if sp else ""}. Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den.</p><p>Priserna är butikernas egna och utan frakt, så räkna med frakten innan du väljer den billigaste.</p><h2>Fler set</h2><div class="rad">{lankar(s,18)}<a href="/">Allt i lager</a></div>')
 for f in('lager.js','lager.css'): shutil.copy('lager/'+f,f'{UT}/lager/'+f)
 for f in('maskot.js','rakna.js'): shutil.copy(f,f'{UT}/{f}')
 open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
 idag=datetime.date.today().isoformat()
-open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','lager/','appen/']+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
+open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','appen/']+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
 open(f'{UT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://packtown.se/sitemap.xml\n')
 json.dump([[s,slug(s)] for s in sett],open('sett.json','w'),ensure_ascii=False)
