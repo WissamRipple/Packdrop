@@ -1,7 +1,7 @@
 import json, sys, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import besked, sortera, spel, tips, vakt
+import besked, historik, sortera, spel, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -352,6 +352,22 @@ class Typ(unittest.TestCase):
             self.assertTrue(vakt.UTAN.search(n), n)
         for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle", "30th Celebration Classic Collection Booster Pack", "2-Pack Blister 151"):
             self.assertFalse(vakt.UTAN.search(n), n)
+
+class Historik(unittest.TestCase):
+    def test_bara_andringar_sparas(self):
+        v = lambda kr, b="A": {"url": "u" + b, "namn": "n", "butik": b, "kr": kr, "nyckel": "k"}
+        m = historik.lagg_priser({}, [v(100), v(50, "B")], "d1", {"A", "B"})
+        historik.lagg_priser(m, [v(100), v(50, "B")], "d2", {"A", "B"})
+        historik.lagg_priser(m, [v(90)], "d3", {"A"})            # B svarade inte, alltså vet vi inget om B
+        self.assertEqual((m["uA"][4], m["uB"][4]), ([["d1", 100], ["d3", 90]], [["d1", 50]]))
+        historik.lagg_priser(m, [v(100), v(1, "C")], "d3", {"A", "B", "C"})  # tillbaka samma dag, B har sålt slut
+        self.assertEqual((m["uA"][4], m["uB"][4]), ([["d1", 100]], [["d1", 50], ["d3", 0]]))
+
+    def test_pafyllningar_en_gang(self):
+        l = {"id": "a-1", "tid": 5, "butik": "A", "varor": [{"url": "u", "spel": "magic"}]}
+        m = historik.lagg_pafyllt(historik.lagg_pafyllt({}, [l]), [l, {"id": "besked", "tid": 1, "butik": "Packtown", "varor": []}])
+        self.assertEqual(m, {"a-1": [5, "A", "magic", "", ["u"]]})
+
 
 class Sortera(unittest.TestCase):
     def test_samma_vara_far_samma_nyckel(self):

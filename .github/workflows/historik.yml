@@ -1,0 +1,21 @@
+name: Spara historiken
+# Priser och påfyllningar över tid. Larmen ligger kvar i två dygn, så fyra gånger om dygnet räcker med god marginal.
+on:
+  schedule: [{ cron: '23 1,7,13,19 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['vakt/historik.py', '.github/workflows/historik.yml'] }
+permissions: { contents: write }
+concurrency: { group: historik }
+jobs:
+  spara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q --depth 1 origin data; git worktree add -q data FETCH_HEAD
+          if git fetch -q --depth 1 origin historik; then git worktree add -q -B historik historik origin/historik
+          else git worktree add -q --orphan -b historik historik; fi
+          python vakt/historik.py data historik
+          cd historik; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add priser.json pafyllt.json
+          git diff --cached --quiet || { git commit -qm "Historik $(date +%F)"; git push -q origin historik; }
