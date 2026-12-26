@@ -11,6 +11,8 @@ Använd samma Google-konto i båda stegen och ha kvar appen i minst 14 dagar. Du
 
 <img src="play/bilder/Testare%20sokes.png" width="360" alt="Testare sökes. QR-koden går till testgruppen på Google Grupper.">
 
+Hemsida: https://packtown.se
+
 Fristående app. Inte kopplad till Nintendo, The Pokémon Company eller butikerna.
 
 ## Om projektet
