@@ -1,0 +1,14 @@
+{
+  "rules": {
+    "besok": {
+      ".read": true,
+      "$dag": {
+        "besok": { ".write": "$dag === (((now + 3600000) - (now + 3600000) % 86400000) / 86400000) + '' && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "mobil": { ".write": "$dag === (((now + 3600000) - (now + 3600000) % 86400000) / 86400000) + '' && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "sidor": { "$n": { ".write": "$dag === (((now + 3600000) - (now + 3600000) % 86400000) / 86400000) + '' && $n.matches(/^(start|lager|uppdatera)$/) && newData.val() === (data.exists() ? data.val() : 0) + 1" } },
+        "kalla": { "$n": { ".write": "$dag === (((now + 3600000) - (now + 3600000) % 86400000) / 86400000) + '' && $n.matches(/^(direkt|tiktok|instagram|facebook|youtube|google|sok|rarefinds|annan)$/) && newData.val() === (data.exists() ? data.val() : 0) + 1" } },
+        "klick": { "$n": { ".write": "$dag === (((now + 3600000) - (now + 3600000) % 86400000) / 86400000) + '' && $n.matches(/^(testare|installera|butik|rarefinds)$/) && newData.val() === (data.exists() ? data.val() : 0) + 1" } }
+      }
+    }
+  }
+}
