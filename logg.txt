@@ -1,0 +1,2 @@
+255 länkar på 91 sidor: 255 fungerar, 0 trasiga, 0 oklara
+::warning::FEL spelvaror.json: gick inte att läsa
