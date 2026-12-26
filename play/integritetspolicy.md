@@ -6,17 +6,26 @@ Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt
 
 ## Det som stannar i telefonen
 
-Vad du jagar, vilka varutyper du valt och dina inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
+Vad du jagar, vilka varutyper du valt och dina andra inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
 
-**Din plats** används bara om du själv trycker på Använd min plats i fliken Nära och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med butikens adress, och där gäller Googles egen policy.
+**Din plats** används bara om du själv trycker på Använd min plats i fliken Nära eller vill tipsa i fliken Spana, och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna, och om du står i den butik du vill tipsa om. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med butikens adress, och där gäller Googles egen policy.
 
 ## Det som skickas från telefonen
 
-- **Direktnotiser.** Appen använder Firebase Cloud Messaging från Google. Google får ett slumpat id för appen i din telefon, uppgifter om telefonens modell och Android-version, vilken ort du valt och om du vill ha larm från nätbutiker. Det behövs för att rätt telefoner ska få rätt larm. Vi ser inte vilka som får dem. Byter du ort avregistreras den gamla.
+- **Direktnotiser.** Appen använder Firebase Cloud Messaging från Google. Google får ett slumpat id för appen i din telefon, uppgifter om telefonens modell och Android-version, vilken ort och vilka kortspel du valt och om du vill ha larm från nätbutiker och tips från andra jägare. Det behövs för att rätt telefoner ska få rätt larm. Vi ser inte vilka som får dem. Byter du ort eller kortspel avregistreras det gamla.
 - **Larm och lager** hämtas från GitHub. **Produktbilder** hämtas direkt från butikerna. De ser då din IP-adress, som vid vilket webbesök som helst.
 - **Länkar till butiker** öppnas i din webbläsare. Där gäller butikens egen policy. Länkar som ger oss ersättning är märkta "Annonslänk".
 
 Allt skickas krypterat.
+
+## När du tipsar i Spana
+
+Du väljer själv om du vill tipsa. Gör du det sparas tipset i en databas hos Google (Firebase) i Stockholm. Där står butiken, kortspelet, om det finns kort, vilka sorters produkter du sett och klockslaget. Din plats skickas inte, men ett tips visar att någon var i butiken just då.
+
+- **Andra jägare ser** butiken, kortspelet, produkterna, hur gammalt tipset är och hur många som sett samma sak. De ser aldrig vem som tipsat, och det går inte att följa samma person från butik till butik.
+- **Ett slumpat id** skapas första gången du tipsar, utan namn, e-post eller telefonnummer. Det behövs för att ingen ska kunna skicka hundratals falska tips. Till id:t sparas senaste butiken, tiden och hur många tips du skickat det senaste dygnet. Bara du och vi kan läsa det. Google får också din IP-adress.
+- **Så länge sparas det:** tipset syns i 6 timmar och raderas efter ett dygn. Det slumpade id:t raderas efter 30 dagar och raden om senaste tipset efter 40 dagar.
+- **Ångrar du dig** trycker du på tipset och väljer Ta bort mitt tips.
 
 ## Hemsidan packtown.se
 
@@ -32,11 +41,11 @@ Vissa versioner av appen visar annonser från Google AdMob. Finns det annonser g
 
 ## Rättslig grund
 
-Notiserna skickas för att ge dig tjänsten du valt. Annonser bygger på ditt samtycke där lagen kräver det.
+Notiserna och tipsen hanteras för att ge dig tjänsten du valt. Skyddet mot falska tips bygger på vårt intresse av att tipsen går att lita på. Annonser bygger på ditt samtycke där lagen kräver det.
 
 ## Dina rättigheter
 
-Du har rätt att fråga vilka uppgifter som finns om dig, få dem rättade eller raderade och klaga hos Integritetsskyddsmyndigheten (imy.se). Vi har inget register över användare. Stäng av notiserna eller ta bort appen, så skickas inget mer.
+Du har rätt att fråga vilka uppgifter som finns om dig, få dem rättade eller raderade och klaga hos Integritetsskyddsmyndigheten (imy.se). Vi har inget register med namn. Stäng av notiserna eller ta bort appen, så skickas inget mer.
 
 ## Barn
 

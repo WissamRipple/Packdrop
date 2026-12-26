@@ -28,7 +28,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int PLATS = 2;
+    private static final int PLATS = 2, EXAKT = 3;
     private WebView web;
     private Annons annons;
 
@@ -96,7 +96,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] r) {
-        if (req != PLATS) rita();
+        if (req == EXAKT) {
+            if (Plats.exakt(this)) Plats.hamtaExakt(this, this::visaExakt);
+            else sida("nyExakt", 0, 0, 0, Plats.far(this) ? "oexakt" : "nej");
+        } else if (req != PLATS) rita();
         else if (Plats.far(this)) Plats.hamta(this, this::visaPlats);
         else visaPlats(null);
     }
@@ -106,6 +109,29 @@ public class MainActivity extends Activity {
         if (isDestroyed()) return;
         web.evaluateJavascript(l == null ? "window.nyPlats&&nyPlats(0,0," + !Plats.far(this) + ")"
                 : "window.nyPlats&&nyPlats(" + l.getLatitude() + "," + l.getLongitude() + ",false," + Math.round(l.getAccuracy()) + ")", null);
+    }
+
+    /** Platsen när man tipsar. Den jämförs med butikerna i telefonen och skickas ingenstans. En låtsad plats godtas inte. */
+    @SuppressWarnings("deprecation")
+    private void visaExakt(Location l) {
+        if (l == null) sida("nyExakt", 0, 0, 0, "miss");
+        else if (l.isFromMockProvider()) sida("nyExakt", 0, 0, 0, "lats");
+        else sida("nyExakt", l.getLatitude(), l.getLongitude(), Math.round(l.getAccuracy()), "");
+    }
+
+    /** Anropar en funktion på sidan med de här värdena. */
+    private void sida(String funktion, Object... v) {
+        StringBuilder s = new StringBuilder();
+        for (Object o : v) s.append(s.length() == 0 ? "" : ",").append(o instanceof String ? JSONObject.quote((String) o) : o);
+        runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window." + funktion + "&&" + funktion + "(" + s + ")", null); });
+    }
+
+    /** Man tryckte på en notis om ett tips. */
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (i.hasExtra("flik")) sida("oppnaFlik", i.getStringExtra("flik"));
     }
 
     @SuppressWarnings("deprecation")
@@ -125,6 +151,7 @@ public class MainActivity extends Activity {
                 Log.w("Packtown", "Kunde inte hämta larm", e);
             }
             rita();
+            synkaTips();
             try {
                 Larm.synkaVaror(getApplicationContext());
                 Larm.synkaVersion(getApplicationContext());
@@ -133,6 +160,15 @@ public class MainActivity extends Activity {
                 Log.w("Packtown", "Kunde inte hämta varorna", e);
             }
         }).start();
+    }
+
+    private void synkaTips() {
+        try {
+            Spana.hamta(getApplicationContext());
+            sida("nyaTips");
+        } catch (Exception e) {
+            Log.w("Packtown", "Kunde inte hämta tipsen", e);
+        }
     }
 
     private void rita() {
@@ -164,6 +200,70 @@ public class MainActivity extends Activity {
         public void valjTyper(String typer) {
             Larm.minne(MainActivity.this).edit().putString("typer", typer).apply();
             rita();
+        }
+
+        @JavascriptInterface
+        public void valjSpel(String spel) {
+            Larm.valjSpel(getApplicationContext(), spel);
+            rita();
+            synka();
+        }
+
+        @JavascriptInterface
+        public void valjTips(boolean pa) {
+            Larm.minne(MainActivity.this).edit().putBoolean("tips", pa).putLong("tipsFran", System.currentTimeMillis()).apply();
+            Push.stallIn(getApplicationContext());
+            rita();
+        }
+
+        /** Fliken som notisen man tryckte på hör till, en gång. */
+        @JavascriptInterface
+        public String startflik() {
+            String f = getIntent().getStringExtra("flik");
+            getIntent().removeExtra("flik");
+            return f == null ? "" : f;
+        }
+
+        @JavascriptInterface
+        public String tips() { return Spana.senast(MainActivity.this); }
+
+        @JavascriptInterface
+        public void hamtaTips() { new Thread(MainActivity.this::synkaTips).start(); }
+
+        @JavascriptInterface
+        public void tipsa(String butik, String spel, String lage, String varor) {
+            new Thread(() -> {
+                String svar;
+                try {
+                    svar = Spana.tipsa(getApplicationContext(), butik, spel, lage, new JSONArray(varor));
+                } catch (JSONException e) {
+                    svar = "Tipset gick inte iväg. Prova igen.";
+                }
+                if (svar.isEmpty()) synkaTips();
+                sida("tipsSvar", svar);
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void angraTips(String butik, String spel) {
+            new Thread(() -> {
+                String svar = Spana.angra(getApplicationContext(), butik, spel);
+                if (svar.isEmpty()) synkaTips();
+                sida("angratSvar", svar);
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void platsExakt() {
+            runOnUiThread(() -> {
+                if (Plats.exakt(MainActivity.this)) Plats.hamtaExakt(MainActivity.this, MainActivity.this::visaExakt);
+                else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, EXAKT);
+            });
+        }
+
+        @JavascriptInterface
+        public void appInstallning() {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
         }
 
         @JavascriptInterface
@@ -262,7 +362,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void testa() {
             try {
-                JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=pokemonkort");
+                JSONObject vara = new JSONObject().put("namn", "Så här ser ett larm ut").put("pris", "").put("url", "https://www.google.com/search?q=samlarkort");
                 Larm.visa(getApplicationContext(), new JSONObject().put("id", "test").put("test", true).put("rubrik", "Testlarm från Packtown").put("varor", new JSONArray().put(vara)));
             } catch (JSONException ignored) { }
         }

@@ -24,6 +24,10 @@ android {
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName "0.${System.getenv('GITHUB_RUN_NUMBER') ?: '1'}"
         buildConfigField 'String', 'DATA_URL', "\"${push?.data ?: github + 'data/'}\""
+        buildConfigField 'String', 'TIPS_URL', "\"${github}tips/\""
+        // Databasen för tipsen i Spana. Nyckeln är öppen, det är reglerna i spana/firestore.rules som skyddar.
+        buildConfigField 'String', 'PROJEKT', "\"${push?.projekt ?: ''}\""
+        buildConfigField 'String', 'NYCKEL', "\"${push?.nyckel ?: ''}\""
         buildConfigField 'String', 'BYGGE_URL', "\"${github}bygge/\""
         buildConfigField 'boolean', 'PUSH', "${push != null}"
         buildConfigField 'boolean', 'PLAY', 'false'

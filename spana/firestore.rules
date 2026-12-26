@@ -1,0 +1,43 @@
+rules_version = '2';
+// Tips om kort i hyllan. Ingen fritext, bara val ur fasta listor, och en rad per jägare, butik och kortspel.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Sista delen av namnet är olika för varje butik. Den visar hur många som sett samma sak, men inte vem det är eller var den varit annars.
+    function ratt(d, id) {
+      let h = hashing.sha256(request.auth.uid + d.butik).toHexString().lower();
+      return id == d.butik + '_' + d.spel + '_' + h[0:20];
+    }
+    function giltigt(d) {
+      return d.keys().hasOnly(['butik', 'spel', 'lage', 'varor', 'tid']) && d.keys().hasAll(['butik', 'spel', 'lage', 'varor', 'tid'])
+        && d.tid == request.time
+        && d.butik is string && d.butik.matches('^[a-z][a-z0-9]{1,13}$')
+        && d.spel in ['pokemon', 'onepiece', 'weiss', 'lorcana', 'yugioh', 'magic', 'digimon', 'dragonball', 'riftbound', 'starwars', 'gundam', 'unionarena', 'finalfantasy', 'fab', 'annat']
+        && d.lage in ['finns', 'lite', 'slut']
+        && d.varor is list && d.varor.size() <= 5 && d.varor.hasOnly(['booster', 'etb', 'display', 'lek', 'ovrigt']);
+    }
+    // Jägarens egen rad skrivs i samma omgång som tipset och för samma butik. Den håller takten nere.
+    function lagomOfta(d) {
+      let rad = getAfter(/databases/$(db)/documents/jagare/$(request.auth.uid)).data;
+      return rad.tid == request.time && rad.butik == d.butik && !exists(/databases/$(db)/documents/sparrade/$(request.auth.uid));
+    }
+    match /tips/{id} {
+      allow list: if request.query.limit <= 300;
+      allow create, update: if request.auth != null && giltigt(request.resource.data) && ratt(request.resource.data, id) && lagomOfta(request.resource.data);
+      // Man får ta bort sitt eget. Gamla tips får vem som helst städa bort.
+      allow delete: if resource.data.tid < request.time - duration.value(24, 'h') || (request.auth != null && ratt(resource.data, id));
+    }
+    // Högst ett tips var tionde sekund och 40 per dygn.
+    match /jagare/{uid} {
+      function form(d) { return d.keys().hasOnly(['tid', 'start', 'antal', 'butik']) && d.tid == request.time && d.butik is string && d.butik.matches('^[a-z][a-z0-9]{1,13}$'); }
+      function ny(d) { return d.start == request.time && d.antal == 1; }
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && form(request.resource.data) && ny(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == uid && form(request.resource.data) && resource.data.tid < request.time - duration.value(10, 's')
+        && (resource.data.start < request.time - duration.value(24, 'h') ? ny(request.resource.data)
+          : request.resource.data.start == resource.data.start && request.resource.data.antal == resource.data.antal + 1 && request.resource.data.antal <= 40);
+      // Rader som inte använts på 40 dagar städas bort. Då är id:t redan raderat, det lever i 30 dagar.
+      allow list: if request.query.limit <= 100 && resource.data.tid < request.time - duration.value(40, 'd');
+      allow delete: if resource.data.tid < request.time - duration.value(40, 'd');
+    }
+  }
+}

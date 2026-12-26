@@ -39,6 +39,25 @@ try{
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
   ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt[0][0]==='@'"),'en jakt sparas i telefonen');pic('2b-jakt');
   ok(await js("!!document.querySelector('#tyck')&&!!document.querySelector('#bjud')&&typeof Telefon.tyck==='function'"),'tyck till och bjud in finns');await js("document.querySelector('#rarefinds').scrollIntoView({block:'center'})");await sleep(700);pic('2h-tyck');
+  // Ett kortspel till: varorna ska komma och gå att visa för sig.
+  await js("[...document.querySelectorAll('#spelval button')].find(b=>b.textContent==='One Piece').click()");
+  ok(await until(()=>js("JSON.parse(Telefon.lage()).spel==='pokemon,onepiece'&&JSON.parse(Telefon.varor()).filter(v=>v.spel==='onepiece').length>50"),40000),'One Piece är valt och varorna är hämtade');
+  await js("document.querySelector('[data-f=lager]').click();[...document.querySelectorAll('#lagerspel button')].find(b=>b.textContent==='One Piece').click()");await sleep(2500);pic('2i-onepiece');
+  ok(await js("document.querySelectorAll('#hylla .vara').length>20&&parseInt(document.querySelector('#antal').textContent)>50"),'One Piece visas för sig: '+await js("document.querySelector('#antal').textContent"));
+  // Spana på riktigt, mot databasen. Telefonen ställs vid landets nordligaste butik, så att ingen annan störs, och tipset tas bort direkt efteråt.
+  await js("document.querySelector('[data-f=spana]').click()");await sleep(3000);pic('2j-spana');
+  ok(await js("!document.querySelector('#f-spana').hidden&&!/läses in/.test(document.querySelector('#spanakort').textContent)"),'Spana visas: '+await js("document.querySelector('#spanakort h1').textContent"));
+  await js("document.querySelector('#tipsa').click()");ok(await until(()=>{fix();return js("/inte i en butik|Vad ser du/.test(document.querySelector('#blad').textContent)")},40000),'platsen kollas mot butikerna: '+await js("document.querySelector('#bladnamn')?.textContent"));pic('2k-plats');
+  const nord=JSON.parse(await js("JSON.stringify(HYLLBUTIKER.split('\\n').map(r=>r.split('|')).sort((a,b)=>b[3]-a[3])[0])")),dit=()=>adb('emu','geo','fix',nord[4],nord[3]);
+  for(let i=0;i<4;i++){dit();await sleep(700)}await js("document.querySelector('#blad .stang')?.click();document.querySelector('#tipsa').click()");
+  ok(await until(()=>{dit();return js("!!document.querySelector('.hyllval')")},45000),'telefonen vet att den står i '+nord[1]);
+  await js("document.querySelector('[data-k=finns]').click();[...document.querySelectorAll('#blad .chips button')].find(b=>b.textContent==='Booster').click()");await sleep(600);pic('2l-tipsa');
+  await js("document.querySelector('#skickatips').click()");
+  ok(await until(()=>js("JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"'&&t.l==='finns')"),30000),'tipset sparades och kom tillbaka från databasen: '+await js("document.querySelector('#notis')?.textContent"));await sleep(1500);pic('2m-tack');
+  await js("Telefon.angraTips('"+nord[0]+"','pokemon')");
+  ok(await until(()=>js("!JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"')"),30000),'tipset togs bort igen');
+  adb('shell','am','start','-n',P+'/.MainActivity','--es','flik','lager');ok(await until(()=>js("!document.querySelector('#f-lager').hidden"),8000),'en notis kan öppna rätt flik');
+  await js("document.querySelector('[data-f=jakt]').click()");await sleep(500);
   await js("document.querySelector('#testa').click()");
   ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packtown'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');
@@ -55,6 +74,7 @@ try{
   adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov1','--es','nytt','1');
   ok(await until(()=>antal()>innan,20000),'servern kan väcka appen');await sleep(5000);
   ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
+  ok(!/Kunde inte hämta tips/.test(adb('logcat','-d','-s','Packtown')),'tipsen hämtas');
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}
 const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,15);
 ok(!crash.length,'inga krascher'+(crash.length?'\n'+crash.join('\n'):''));

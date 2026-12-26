@@ -1,7 +1,7 @@
 import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import sortera, spel, vakt
+import sortera, spel, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -9,6 +9,24 @@ def cool(*rader):
     return "<nav><a href='/category/pokmon'>Pokémon</a></nav><div class='grid'>" + "".join(
         f"<div class='p'><a href='/product/{s}'><img src='x.jpg'></a><div><a href='https://www.coolcard.se/product/{s}?ref=1'>{n}</a>"
         f"<span>{pr}</span><em>{l}</em><button>{k}</button></div></div>" for s, n, pr, l, k in rader) + "</div>"
+
+class Tips(unittest.TestCase):
+    def test_vackning(self):
+        nu, hus = 1e9, {"n1": ("ICA Maxi Torslanda", "Gatan 1", 57.71, 11.77), "n2": ("Coop Kiruna", "", 67.86, 20.22)}
+        orter = {"Göteborg": [57.707, 11.967], "Kungälv": [57.871, 11.98], "Malmö": [55.6, 13.0]}
+        r = lambda b, h, l="finns", s="pokemon", min=5: {"b": b, "s": s, "l": l, "v": [], "t": int((nu - min * 60) * 1000), "h": h}
+        ut = tips.ihop([r("n1", "a"), r("okand", "a"), r("n2", "b", min=400)], hus, orter, nu)
+        self.assertEqual((list(ut["hus"]), ut["hus"]["n1"]["o"], len(ut["tips"])), (["n1"], ["Göteborg", "Kungälv"], 1))
+        self.assertEqual(tips.amnen({}, ut), ["tips-goteborg", "tips-kungalv"])
+        self.assertEqual(tips.amnen(ut, tips.ihop([r("n1", "a"), r("n1", "b", min=1)], hus, orter, nu)), [])        # en bekräftelse väcker ingen
+        self.assertEqual(tips.amnen({}, tips.ihop([r("n1", "a"), r("n1", "b", "slut", min=1)], hus, orter, nu)), [])  # sist sedd tom
+        self.assertEqual(len(tips.amnen(ut, tips.ihop([r("n1", "a"), r("n1", "a", s="onepiece")], hus, orter, nu))), 2)
+
+    def test_rad(self):
+        d = {"name": "x/tips/n1_pokemon_abc", "fields": {"butik": {"stringValue": "n1"}, "spel": {"stringValue": "pokemon"}, "lage": {"stringValue": "slut"}, "varor": {"arrayValue": {}}, "tid": {"timestampValue": "2026-12-26T17:09:06.384Z"}}}
+        self.assertEqual(tips.rad(d), {"b": "n1", "s": "pokemon", "l": "slut", "v": [], "t": 1798304946384, "h": "abc"})
+        self.assertGreater(len(tips.butiker()), 8000)
+
 
 class AndraSpel(unittest.TestCase):
     def test_ratt_spel(self):

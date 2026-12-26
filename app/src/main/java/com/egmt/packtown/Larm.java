@@ -46,9 +46,43 @@ final class Larm {
 
     static void valj(Context c, String stad, String orter) {
         // Bara det som händer från och med nu ska ge notiser.
-        minne(c).edit().putString("stad", stad).putString("orter", orter).putLong("sist", System.currentTimeMillis()).apply();
+        long nu = System.currentTimeMillis();
+        minne(c).edit().putString("stad", stad).putString("orter", orter).putLong("sist", nu).putLong("tipsFran", nu).apply();
         planera(c);
         Push.stallIn(c);
+    }
+
+    /** Kortspelen man valt, med komma emellan. De som hade appen före de andra spelen fortsätter med Pokémon. */
+    static String spel(Context c) { return minne(c).getString("spel", "pokemon"); }
+
+    static boolean harSpel(Context c, String spel) { return ("," + spel(c) + ",").contains("," + (spel.isEmpty() ? "pokemon" : spel) + ","); }
+
+    private static boolean baraPokemon(Context c) { return spel(c).equals("pokemon"); }
+
+    static void valjSpel(Context c, String spel) {
+        long nu = System.currentTimeMillis();
+        minne(c).edit().putString("spel", spel.isEmpty() ? "pokemon" : spel).putLong("sist", nu).putLong("tipsFran", nu).apply();
+        Push.stallIn(c);
+    }
+
+    static String spelnamn(String id) {
+        switch (id) {
+            case "onepiece": return "One Piece";
+            case "weiss": return "Weiss Schwarz";
+            case "magic": return "Magic";
+            case "lorcana": return "Lorcana";
+            case "yugioh": return "Yu-Gi-Oh!";
+            case "riftbound": return "Riftbound";
+            case "starwars": return "Star Wars Unlimited";
+            case "digimon": return "Digimon";
+            case "dragonball": return "Dragon Ball";
+            case "gundam": return "Gundam";
+            case "fab": return "Flesh and Blood";
+            case "finalfantasy": return "Final Fantasy";
+            case "unionarena": return "Union Arena";
+            case "pokemon": return "Pokémon";
+            default: return "Samlarkort";
+        }
     }
 
     static void planera(Context c) {
@@ -65,18 +99,27 @@ final class Larm {
     static synchronized void synka(Context c, boolean notis, String kalla) throws IOException, JSONException {
         if (stad(c).isEmpty()) return;
         JSONObject svar = new JSONObject(hamta(kalla + "larm.json"));
+        if (!baraPokemon(c)) svar.put("larm", ihop(svar.getJSONArray("larm"), new JSONObject(hamta(kalla + "spellarm.json")).getJSONArray("larm")));
         JSONArray alla = svar.getJSONArray("larm");
         long nu = System.currentTimeMillis(), sist = minne(c).getLong("sist", nu), nytt = sist;
         for (int i = 0; i < alla.length(); i++) {
             JSONObject l = alla.getJSONObject(i);
             long tid = l.getLong("tid");
-            if (tid <= sist || !moget(tid, nu)) continue;
+            if (tid <= sist || !moget(tid, nu) || !harSpel(c, l.optString("spel"))) continue;
             nytt = Math.max(nytt, tid);
             if (!notis || nu - tid >= FARSKT || !galler(l, orter(c), nat(c))) continue;
             JSONObject mitt = bara(c, l);
             if (mitt != null) visa(c, mitt);
         }
         minne(c).edit().putString("cache", svar.toString()).putLong("sist", nytt).apply();
+    }
+
+    /** Två listor blir en, senaste först. */
+    private static JSONArray ihop(JSONArray a, JSONArray b) throws JSONException {
+        java.util.List<JSONObject> l = new java.util.ArrayList<>();
+        for (JSONArray x : new JSONArray[]{a, b}) for (int i = 0; i < x.length(); i++) l.add(x.getJSONObject(i));
+        l.sort((x, y) -> Long.compare(y.optLong("tid"), x.optLong("tid")));
+        return new JSONArray(l);
     }
 
     /** Numret på senaste släppta bygget, så att appen kan säga till tills den finns på Google Play. */
@@ -139,18 +182,29 @@ final class Larm {
     private static File hylla(Context c) { return new File(c.getFilesDir(), "varor.json"); }
 
     /** Allt som går att köpa just nu. Hämtas bara när appen är öppen. */
-    static void synkaVaror(Context c) throws IOException { Files.write(hylla(c).toPath(), las(BuildConfig.DATA_URL + "varor.json")); }
+    static void synkaVaror(Context c) throws IOException {
+        if (harSpel(c, "")) Files.write(hylla(c).toPath(), las(BuildConfig.DATA_URL + "varor.json"));
+        if (!baraPokemon(c)) Files.write(spelhylla(c).toPath(), las(BuildConfig.DATA_URL + "spelvaror.json"));
+    }
 
+    private static File spelhylla(Context c) { return new File(c.getFilesDir(), "spelvaror.json"); }
+
+    /** Varorna för de spel man valt. Sidan sorterar bort resten av de andra spelen. */
     static String varor(Context c) {
+        String p = harSpel(c, "") ? text(hylla(c)) : "[]", a = baraPokemon(c) ? "[]" : text(spelhylla(c));
+        return p.length() < 3 ? a : a.length() < 3 ? p : p.substring(0, p.lastIndexOf(']')) + "," + a.substring(a.indexOf('[') + 1);
+    }
+
+    private static String text(File f) {
         try {
-            return new String(Files.readAllBytes(hylla(c).toPath()), StandardCharsets.UTF_8);
+            return new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return "[]";
         }
     }
 
     /** Mellan 22 och 7 kommer notiserna utan ljud, om man valt det. */
-    private static boolean tystNu(Context c) {
+    static boolean tystNu(Context c) {
         int h = LocalTime.now().getHour();
         return minne(c).getBoolean("tyst", true) && (h >= 22 || h < 7);
     }
@@ -161,9 +215,9 @@ final class Larm {
         JSONObject cache = new JSONObject(minne(c).getString("cache", "{}"));
         JSONArray alla = cache.optJSONArray("larm"), ut = new JSONArray();
         long nu = System.currentTimeMillis();
-        for (int i = 0; alla != null && i < alla.length() && ut.length() < 20; i++) {
+        for (int i = 0; alla != null && i < alla.length() && ut.length() < 30; i++) {
             JSONObject l = alla.getJSONObject(i);
-            if (galler(l, orter, nat(c)) && moget(l.getLong("tid"), nu)) ut.put(l);
+            if (galler(l, orter, nat(c)) && moget(l.getLong("tid"), nu) && harSpel(c, l.optString("spel"))) ut.put(l);
         }
         JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
         for (int i = 0; butiker != null && i < butiker.length(); i++)
@@ -171,7 +225,7 @@ final class Larm {
         // Varuhusens öppettider gäller hela landet, för fliken Nära.
         JSONObject oppet = null;
         for (int i = 0; butiker != null && i < butiker.length() && oppet == null; i++) oppet = butiker.getJSONObject(i).optJSONObject("oppet");
-        return new JSONObject().put("oppet", oppet).put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("nat", nat(c))
+        return new JSONObject().put("oppet", oppet).put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("spel", spel(c)).put("spana", Spana.finns()).put("tips", Spana.pa(c)).put("nat", nat(c))
                 .put("nyVersion", !BuildConfig.PLAY && minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
@@ -180,6 +234,7 @@ final class Larm {
     static void kanal(Context c) {
         NotificationManager m = c.getSystemService(NotificationManager.class);
         m.createNotificationChannel(new NotificationChannel(KANAL, "Larm från butikerna", NotificationManager.IMPORTANCE_HIGH));
+        if (Spana.finns()) Spana.kanal(m);
         m.createNotificationChannel(new NotificationChannel(TYST, "Larm på natten, utan ljud", NotificationManager.IMPORTANCE_LOW));
     }
 

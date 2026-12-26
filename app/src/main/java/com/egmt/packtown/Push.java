@@ -19,7 +19,8 @@ public class Push extends FirebaseMessagingService {
             // GitHub mellanlagrar i fem minuter. Med läsningens eget id i adressen kommer det nya direkt.
             String sha = m.getData().get("sha");
             boolean finns = sha != null && sha.matches("[0-9a-f]{40}") && BuildConfig.DATA_URL.endsWith("/data/");
-            Larm.synka(getApplicationContext(), true, finns ? BuildConfig.DATA_URL.replaceFirst("data/$", sha + "/") : BuildConfig.DATA_URL);
+            if (m.getData().containsKey("tips")) Spana.notiser(getApplicationContext(), finns ? BuildConfig.TIPS_URL.replaceFirst("tips/$", sha + "/") : BuildConfig.TIPS_URL);
+            else Larm.synka(getApplicationContext(), true, finns ? BuildConfig.DATA_URL.replaceFirst("data/$", sha + "/") : BuildConfig.DATA_URL);
         } catch (Exception e) {
             Log.w("Packtown", "Kunde inte hämta larm, kollen var femtonde minut tar det", e);
         }
@@ -28,12 +29,16 @@ public class Push extends FirebaseMessagingService {
     /** Samma namn som amne() i vakt/server.py. */
     static String amne(String stad) { return "stad-" + Jakt.enkel(stad).replaceAll("[^a-z0-9]+", "-"); }
 
-    /** Ställer in vilka larm som ska väcka telefonen: vald stad, och nätbutiker om man vill ha dem. */
+    /** Ställer in vilka larm som ska väcka telefonen: vald stad, nätbutiker om man vill ha dem, de andra kortspelen man valt och tips nära orten. */
     static synchronized void stallIn(Context c) {
         if (!BuildConfig.PUSH || Larm.stad(c).isEmpty()) return;
         Set<String> vill = new HashSet<>();
-        for (String ort : Larm.orter(c)) vill.add(amne(ort));
-        if (Larm.nat(c)) vill.add("nat");
+        if (Larm.harSpel(c, "")) {
+            for (String ort : Larm.orter(c)) vill.add(amne(ort));
+            if (Larm.nat(c)) vill.add("nat");
+        }
+        for (String s : Larm.spel(c).split(",")) if (!s.equals("pokemon")) vill.add("spel-" + s);
+        if (Spana.pa(c)) vill.add(amne(Larm.stad(c)).replaceFirst("^stad-", "tips-"));
         for (String a : vill) if (!har(c).contains(a)) FirebaseMessaging.getInstance().subscribeToTopic(a).addOnSuccessListener(v -> minns(c, a, true)).addOnFailureListener(e -> Log.w("Packtown", "Direktnotiser kunde inte slås på", e));
         for (String a : har(c)) if (!vill.contains(a)) FirebaseMessaging.getInstance().unsubscribeFromTopic(a).addOnSuccessListener(v -> minns(c, a, false));
     }

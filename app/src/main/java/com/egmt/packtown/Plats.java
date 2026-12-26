@@ -13,7 +13,7 @@ import android.os.Looper;
 
 import java.util.function.Consumer;
 
-/** Tar reda på var telefonen är när man ber om det, en gång i taget. Används bara i fliken Nära. */
+/** Tar reda på var telefonen är när man ber om det, en gång i taget. Används i fliken Nära och när man tipsar i Spana. */
 final class Plats {
     private static final long FARSK = 5 * 60_000L, VANTA = 20_000L;
 
@@ -21,6 +21,52 @@ final class Plats {
 
     static boolean far(Context c) {
         return c.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean exakt(Context c) {
+        return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Den bästa platsen som går att få på en kvart minut. Är den på 60 meter när räcker det direkt. */
+    @SuppressLint("MissingPermission")
+    @SuppressWarnings("deprecation")
+    static void hamtaExakt(Context c, Consumer<Location> svar) {
+        LocationManager lm = c.getSystemService(LocationManager.class);
+        Location[] bast = {null};
+        boolean[] klar = {false};
+        LocationListener[] ly = {null};
+        Runnable slut = () -> {
+            if (klar[0]) return;
+            klar[0] = true;
+            lm.removeUpdates(ly[0]);
+            svar.accept(bast[0]);
+        };
+        ly[0] = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location l) {
+                if (System.currentTimeMillis() - l.getTime() > 60_000) return;
+                if (bast[0] == null || l.getAccuracy() < bast[0].getAccuracy()) bast[0] = l;
+                if (bast[0].getAccuracy() <= 60) slut.run();
+            }
+
+            @Override
+            public void onStatusChanged(String p, int s, Bundle b) { }
+
+            @Override
+            public void onProviderEnabled(String p) { }
+
+            @Override
+            public void onProviderDisabled(String p) { }
+        };
+        boolean nagon = false;
+        for (String p : new String[]{"fused", LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            try {
+                if (!lm.getAllProviders().contains(p) || !lm.isProviderEnabled(p)) continue;
+                lm.requestLocationUpdates(p, 0, 0, ly[0], Looper.getMainLooper());
+                nagon = true;
+            } catch (SecurityException | IllegalArgumentException ignored) { }
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(slut, nagon ? 15_000 : 0);
     }
 
     /** Ger platsen, eller null om den inte går att få fram. */

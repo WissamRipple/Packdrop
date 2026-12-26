@@ -18,6 +18,17 @@ jobs:
         run: |
           if git fetch -q --depth 1 origin data; then git worktree add -q -B data data origin/data
           else git worktree add -q --orphan -b data data; fi
+      # Tipsen från jägarna går först, de är mest brådskande. De ligger i en egen gren så att inget väntar på butikerna.
+      - name: Tips från jägarna
+        continue-on-error: true
+        run: |
+          if git fetch -q --depth 1 origin tips; then git worktree add -q -B tips tips origin/tips
+          else git worktree add -q --orphan -b tips tips; fi
+          python vakt/tips.py tips
+          cd tips; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add tips.json
+          if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Tipsen nu"; else git commit -q -m "Tipsen nu"; fi
+          git push -q --force origin tips; SHA=$(git rev-parse HEAD); cd ..
+          python vakt/tips.py tips "$SHA"
       - run: |
           set -o pipefail
           cp data/larm.json /tmp/fore.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore.json

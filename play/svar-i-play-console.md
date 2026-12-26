@@ -11,7 +11,7 @@ Gäller appen som den är byggd nu. Rutan "med annonser" gäller först när `ap
 | Kan locka barn | Nej, appen är för vuxna samlare. Texten och bilderna visar inga figurer |
 | Nyhetsapp, hälsoapp, finansiella tjänster, myndighetsapp | Nej |
 | Annons-id | Nej. **Med annonser: Ja, för annonsering, statistik och skydd mot fusk** |
-| Innehållsklassning | Kategori: övriga appar. Onlineinnehåll: ja, eftersom appen visar produktlistor. Inget våld, sex, språk, droger eller spel om pengar. Användare kan inte prata med varandra. Platsen delas inte. Inga köp i appen |
+| Innehållsklassning | Kategori: övriga appar. Onlineinnehåll: ja, eftersom appen visar produktlistor. Inget våld, sex, språk, droger eller spel om pengar. Användare kan inte skriva till varandra, bara välja ur fasta listor när de tipsar om kort i en butik. Ett tips visar att någon, utan namn, var i butiken, så på frågan om plats delas med andra är svaret ja. Inga köp i appen |
 
 ## Datasäkerhet
 
@@ -21,6 +21,9 @@ Samlar appen in data? **Ja.** Krypteras den på vägen? **Ja.** Kan man skapa ko
 | --- | --- | --- | --- |
 | Enhets-id eller andra id:n (Firebase-id) | Ja | Nej | Appens funktion, för notiserna |
 | Ungefärlig plats (orten man väljer själv) | Ja | Nej | Appens funktion, för rätt larm |
+| Exakt plats (butiken man tipsar om, frivilligt) | Ja | Nej | Appens funktion |
+| Användar-id (slumpat id för den som tipsar, frivilligt) | Ja | Nej | Appens funktion, skydd mot fusk |
+| Annat användargenererat innehåll (tipset, frivilligt) | Ja | Nej | Appens funktion |
 
 **Med annonser läggs det här till**, enligt Googles egen lista för annonskoden:
 
