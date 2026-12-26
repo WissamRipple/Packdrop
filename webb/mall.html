@@ -2,9 +2,9 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Packtown</title>
-<meta name="claude:search" content="Hemsida för Androidappen Packtown, som skickar en notis när Pokémonkort fylls på i svenska butiker. Svart och gul sida med skärmbilder ur appen, karta där man skriver sin ort och ser närmaste butiker, lista över butikerna, tre steg för att bli testare, vanliga frågor och integritetspolicy.">
-<meta name="description" content="Packtown kollar @ANTAL@ svenska butiker och skickar en notis när Pokémonkort fylls på. Gratis för Android.">
+<title>Packtown: samlarkort i lager i svenska butiker</title>
+<meta name="claude:search" content="Hemsida för Androidappen Packtown, som skickar en notis när samlarkort som Pokémon, One Piece och Magic fylls på i svenska butiker. Svart och gul sida med skärmbilder ur appen, karta där man skriver sin ort och ser närmaste butiker, lista över butikerna, tre steg för att bli testare, vanliga frågor och integritetspolicy.">
+<meta name="description" content="Packtown kollar @ANTAL@ svenska butiker och skickar en notis när samlarkort fylls på. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana och fler. Gratis för Android.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd500">
 @HUVUD@
@@ -58,8 +58,8 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 <header id="topp" class="paket"><div class="mitt">
 <nav aria-label="Meny"><a class="namn" href="#topp" aria-label="Packtown">@ORDSVART@</a><a href="lager/">I lager</a><a class="stor" href="#sa-funkar-den">Så funkar den</a><a class="stor" href="#nara">Nära dig</a><a class="stor" href="#fragor">Frågor</a><a href="#testa">Testa appen</a></nav>
 <div class="hjalte">
-<div class="ord"><h1>Det plingar när Pokémonkorten fylls på</h1>
-<p>Packtown kollar @ANTAL@ svenska butiker åt dig och skickar en notis när något kommer in. Gratis, för Android.</p>
+<div class="ord"><h1>Det plingar när samlarkorten fylls på</h1>
+<p>Packtown kollar @ANTAL@ svenska butiker åt dig och skickar en notis när något kommer in. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana och fler. Gratis, för Android.</p>
 <a class="knapp" href="#testa">Bli testare</a><a class="andra" href="lager/">Se vad som finns i lager</a></div>
 <figure class="scen"><div class="notis"><img src="img/ikon.webp" width="96" height="96" alt=""><div><b>RGB Kingz har fyllt på</b>Scarlet &amp; Violet: Violet ex Booster Pack (Japansk), 49 kr</div></div>
 <img class="lur" src="img/hem.webp" width="600" height="1333" alt="Startskärmen i Packtown med den senaste påfyllningen överst"></figure>
@@ -80,10 +80,10 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 #sett{padding-top:64px}#sett form{display:flex;gap:12px;margin:22px 0 18px;max-width:640px}
 #sett input{flex:1;min-height:56px;padding:0 18px;font:700 18px Rob,sans-serif;color:#fff;background:#000;border:2px solid var(--linje);border-radius:12px}#sett input:focus{border-color:var(--gul);outline:0}
 #sett button{border:0;font:700 17px Rob,sans-serif;cursor:pointer}
-.chips{display:flex;flex-wrap:wrap;gap:10px}.chips a{min-height:44px;padding:0 16px;border:2px solid var(--linje);border-radius:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}.chips a:hover{border-color:var(--gul)}
+#sett h3{font-size:24px;margin:30px 0 14px}.spel a{background:var(--gul);border-color:var(--gul);color:#000}.chips{display:flex;flex-wrap:wrap;gap:10px}.chips a{min-height:44px;padding:0 16px;border:2px solid var(--linje);border-radius:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}.chips a:hover{border-color:var(--gul)}
 </style>
-<section id="sett" class="mitt"><h2>Vad letar du efter?</h2><form action="lager/" method="get"><input name="sok" type="search" placeholder="Till exempel Prismatic" aria-label="Sök kort i lager" autocomplete="off"><button class="knapp">Sök</button></form>
-<div class="chips">@SETT@<a href="lager/">Allt i lager</a></div></section>
+<section id="sett" class="mitt"><h2>Vad letar du efter?</h2><form action="lager/" method="get"><input name="sok" type="search" placeholder="Prismatic eller OP-16" aria-label="Sök kort i lager" autocomplete="off"><button class="knapp">Sök</button></form>
+<div class="chips spel">@SPEL@</div><h3>Populära Pokémonset</h3><div class="chips">@SETT@<a href="lager/">Allt i lager</a></div></section>
 
 <style>
 #film{background:var(--rod);margin-top:72px;padding-block:64px}
@@ -109,7 +109,7 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 <p>Bilderna kommer direkt ur appen den 26 december 2026. Priser och lager ändras hela tiden.</p>
 <div class="tre">
 <article><div class="bildruta"><img class="lur" src="img/ort.webp" width="600" height="1333" loading="lazy" alt="Välj stad: Göteborg, Stockholm, Malmö och fler"></div><h3>Välj din ort</h3><p>Det finns @ORTER@ orter att välja på. Du får larm från butiker i närheten, och från nätbutiker om du vill.</p></article>
-<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: du jagar Prismatic Evolutions"></div><h3>Jaga det du saknar</h3><p>Lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: du jagar Prismatic Evolutions"></div><h3>Jaga det du saknar</h3><p>Välj kortspel och lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
 <article><div class="bildruta"><img class="lur" src="img/pris.webp" width="600" height="1333" loading="lazy" alt="Destined Rivals Booster, prisjämförelse mellan butiker"></div><h3>Jämför priset</h3><p>Se samma vara hos alla butiker som har den, billigast först. Frakten är inte inräknad.</p></article>
 </div></section>
 
@@ -186,6 +186,7 @@ details>p,.policy{max-width:44em;padding-bottom:20px;color:#e6e2d6}
 <details><summary>Hur snabbt kommer larmet?</summary><p>Butikerna kollas flera gånger i timmen, dygnet runt. När något har fyllts på skickas notisen direkt efter kollen. Populära varor kan ändå hinna ta slut.</p></details>
 <details><summary>Stämmer priset och lagret?</summary><p>Uppgifterna läses från butikernas egna sidor, men de kan ha ändrats sedan senaste kollen. Kolla alltid hos butiken innan du åker dit eller beställer.</p></details>
 <details><summary>Kan jag se vad som finns i hyllan i alla butiker?</summary><p>Nej. Bara Åhléns visar vad varje varuhus har. För de andra ser du vad de säljer på nätet.</p></details>
+<details><summary>Vilka kortspel finns med?</summary><p>@SPELNAMN@. Du väljer själv vilka du vill ha larm om. Pokémon finns hos flest butiker. Saknar du ett spel? Skriv till <a href="mailto:@MEJL@">@MEJL@</a>.</p></details>
 <details><summary>Jag driver en av butikerna. Vem pratar jag med?</summary><p>Skriv till <a href="mailto:@MEJL@">@MEJL@</a>, både om något är fel och om du vill att butiken läggs till eller tas bort.</p></details>
 <details id="integritet"><summary>Integritetspolicy</summary><div class="policy">@POLICY@</div></details>
 </section>
@@ -210,7 +211,7 @@ footer .namn{color:#fff;display:flex;align-items:center;text-decoration:none}foo
 </style>
 <footer><div class="mitt"><a class="namn" href="#topp" aria-label="Packtown">@ORDGUL@</a><div>
 <p>Packtown ges ut av EGMT. Kontakt: <a href="mailto:@MEJL@">@MEJL@</a></p>
-<p>Packtown är en fristående app. Den är inte gjord av, godkänd av eller kopplad till Nintendo, Creatures, GAME FREAK eller The Pokémon Company. Pokémon är deras varumärke. Butikernas namn tillhör butikerna.</p>
+<p>Packtown är en fristående app. Den är inte gjord av, godkänd av eller kopplad till Nintendo, Creatures, GAME FREAK, The Pokémon Company, Bandai, Bushiroad, Wizards of the Coast, Ravensburger, Konami, Riot Games eller någon annan som gör samlarkort. Kortspelens namn är deras varumärken. Butikernas namn tillhör butikerna.</p>
 <p><a href="#integritet">Integritetspolicy</a></p></div></div></footer>
 
 <script>
@@ -250,13 +251,16 @@ const oppna=()=>{if(location.hash==='#integritet')$('integritet').open=true};add
 for(const a of document.querySelectorAll('a[href="#integritet"]'))a.addEventListener('click',()=>$('integritet').open=true);
 
 /* Riktiga påfyllningar. Går de inte att hämta, eller är de gamla, visas ingenting. */
-fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/larm.json').then(r=>r.json()).then(d=>{
+const hamta=f=>fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/'+f).then(r=>r.json());
+const SPEL=@SPELJS@;
+Promise.all([hamta('larm.json'),hamta('spellarm.json').catch(()=>({larm:[]}))]).then(([d,e])=>{
+ d.larm=[...d.larm||[],...e.larm].sort((a,b)=>b.tid-a.tid);
  const nu=Date.now(),rader=[];
  if(nu-d.kollat>2*36e5)return;
  for(const x of d.larm||[]){if(nu-x.tid>864e5)continue;for(const v of(x.varor||[]).slice(0,2))rader.push([x,v]);if(rader.length>=5)break}
  if(!rader.length)return;
  const sedan=t=>{const m=Math.max(1,Math.round((nu-t)/6e4));return m<60?m+' min sedan':Math.round(m/60)+' tim sedan'};
- for(const[x,v]of rader.slice(0,5)){const li=el('li',null,$('livelista'));el('time',sedan(x.tid),li);const m=el('div',null,li),u=saker(v.url),a=el(u?'a':'span',v.namn,m);if(u)a.href=u;el('small',x.butik,m);el('b',v.pris||'',li)}
+ for(const[x,v]of rader.slice(0,5)){const li=el('li',null,$('livelista'));el('time',sedan(x.tid),li);const m=el('div',null,li),u=saker(v.url),a=el(u?'a':'span',v.namn,m);if(u)a.href=u;el('small',(SPEL[x.spel]||'Pokémon')+', '+x.butik,m);el('b',v.pris||'',li)}
  $('livetid').textContent='Butikerna kollades '+sedan(d.kollat)+'.';$('live').hidden=false}).catch(()=>{});
 }
 </script>
