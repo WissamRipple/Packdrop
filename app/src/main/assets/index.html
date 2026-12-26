@@ -199,6 +199,7 @@ nav [aria-current=page]{color:var(--gul)}
 #blad .topp.enkel{grid-template-columns:1fr;padding-right:56px}#blad .varor{padding:6px 20px 0}
 #blad .varor .yta{width:62px;height:62px;border:0;border-radius:10px;background:#fff}#blad .varor .yta .foto{width:62px;height:62px;padding:4px}
 .hjalpa{display:flex;gap:12px;padding:14px 20px 10px}.hjalpa .knapp{flex:1;text-align:center;justify-content:center}
+.lankrad{border-bottom:1px solid var(--linje)}.lankrad::after{content:none!important}.lankrad svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--gul);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <main id="val" hidden>
   <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild hog" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
@@ -244,6 +245,7 @@ nav [aria-current=page]{color:var(--gul)}
       <h2 id="butikrubrik"></h2><div id="butiker"></div>
       <div class="fot"><span>Så här låter det när något droppar.</span><button id="testa" class="knapp ihalig" style="color:var(--gul);flex:none">Testa en notis</button></div>
       <h2>Gör Packtown bättre</h2><p class="hjalp" style="margin-top:0">Är något fel, eller saknas en butik? Skriv en rad, så läser vi den.</p><div class="hjalpa"><button id="tyck" class="knapp">Tyck till</button><button id="bjud" class="knapp ihalig">Bjud in en vän</button></div>
+      <h2>Mer för samlare</h2><button id="rarefinds" class="reglage lankrad"><div><b>RareFinds</b><span>Skanna dina köpta kort till en digital portfölj. Görs av vänner till oss.</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
       <div class="om"><p>Packtown är en fristående app och hör inte ihop med Nintendo eller The Pokémon Company. Kolla alltid pris och lager hos butiken. Kartdata © OpenStreetMap-bidragsgivare.</p><button id="policy" class="lank">Integritetspolicy</button><button id="annonsval" class="lank" hidden>Annonsval</button></div>
     </div>
   </div></div>
@@ -552,6 +554,6 @@ $('tips').onclick=()=>till('jakt');
 $('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};
 $('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
-$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();$('tyck').onclick=()=>T.tyck?.();$('bjud').onclick=()=>T.dela('Jag testar Packtown, appen som säger till när Pokémonkort fylls på i svenska butiker. Vill du testa med? https://packtown.se');
+$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();$('tyck').onclick=()=>T.tyck?.();$('rarefinds').onclick=()=>T.exempel?window.open('https://rarefinds.se/'):T.oppna('https://play.google.com/store/apps/details?id=se.rarefinds.app');$('bjud').onclick=()=>T.dela('Jag testar Packtown, appen som säger till när Pokémonkort fylls på i svenska butiker. Vill du testa med? https://packtown.se');
 nyaVaror();
 }</script></body></html>

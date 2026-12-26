@@ -3,6 +3,7 @@ import json,re,html,collections,os,shutil,sys,unicodedata,datetime
 sys.path.insert(0,'/home/claude/logga');from logga import ordbild
 esc=html.escape;UT=sys.argv[1];v=json.load(open(sys.argv[2],encoding='utf-8'));o,oh=ordbild(860,200)
 LOGGA=f'<svg viewBox="0 0 860 200" aria-hidden="true"><path d="{oh}" fill="#e3170a"/><path d="{o}"/></svg>'
+RARE=open('rarefinds.html',encoding='utf-8').read()
 SERIER={'Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon',''}
 TYP={'booster':'booster','etb':'Elite Trainer Box','display':'booster box','ovrigt':'samlarboxar'};SPR={'en':'engelska','ja':'japanska','zh':'kinesiska','ko':'koreanska'}
 och=lambda l:l[0] if len(l)==1 else ', '.join(l[:-1])+' och '+l[-1]
@@ -32,8 +33,8 @@ def sida(path,titel,besk,h1,under,sett_,mer):
 <div id="lista"></div><button id="fler" type="button" hidden></button>
 <noscript><p class="tom">Sidan behöver JavaScript för att hämta lagret.</p></noscript></main>
 <section class="larm"><div class="mitt"><div><h2>Få en notis när det fylls på</h2><p>Appen Packtown säger till så fort {'<b>'+esc(sett_)+'</b> ' if sett_ else 'kortet du jagar '}kommer in hos en svensk butik. Gratis, för Android.</p></div><a class="knapp" href="/#testa">Bli testare</a></div></section>
-<section class="mitt fakta">{mer}</section>
-<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till Nintendo, Creatures, GAME FREAK, The Pokémon Company eller butikerna. <a href="/#integritet">Integritetspolicy</a></p></div></footer>
+<section class="mitt fakta" style="padding-bottom:56px">{mer}</section>
+{RARE}<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till Nintendo, Creatures, GAME FREAK, The Pokémon Company eller butikerna. <a href="/#integritet">Integritetspolicy</a></p></div></footer>
 <script src="/lager/lager.js"></script></body></html>
 ''')
 shutil.rmtree(f'{UT}/lager',ignore_errors=True)
@@ -43,6 +44,7 @@ for s in sett:
     sida('lager/'+slug(s),f'{s} i lager: jämför pris i svenska butiker | Packtown',f'Se vilka svenska butiker som har Pokémon {s} i lager just nu och vem som är billigast. Uppdateras flera gånger i timmen.',f'{s} i lager',f'Vilka svenska butiker har Pokémon {s} just nu, och vem är billigast?',s,
      f'<h2>Om {esc(s)} i svenska butiker</h2><p>Packtown följer {esc(s)} som {esc(och(t))}{", på "+och(sp) if sp else ""}. Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den.</p><p>Priserna är butikernas egna och utan frakt, så räkna med frakten innan du väljer den billigaste.</p><h2>Fler set</h2><div class="rad">{lankar(s,18)}<a href="/lager/">Allt i lager</a></div>')
 for f in('lager.js','lager.css'): shutil.copy('lager/'+f,f'{UT}/lager/'+f)
+open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
 idag=datetime.date.today().isoformat()
 open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','lager/']+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
 open(f'{UT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://packtown.se/sitemap.xml\n')
