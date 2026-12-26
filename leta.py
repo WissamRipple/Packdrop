@@ -29,7 +29,7 @@ def wh():
             except Exception as e: ut.append([q,p,str(e)[:80]]);break
             if p==1: ut.append([q,{k:(v if not isinstance(v,(list,dict)) else len(v)) for k,v in j.items()}])
             if not j.get('products'): ut.append([q,'slut',p]);break
-            for x in j['products']: ut.append([q,x['id'],x['name'],x['categoryTree'],x['price'] and x['price']['price'],x['regularPrice'] and x['regularPrice']['price'],{k:v for k,v in x['stock'].items() if k!='webStock'},x.get('release'),x.get('image') or x.get('thumbnail')])
+            for x in j['products']: ut.append([q,x['id'],x['name'],x['categoryTree'],x['price'] and x['price']['price'],x['regularPrice'] and x['regularPrice']['price'],{k:v for k,v in (x['stock'] or {}).items() if k!='webStock'} if isinstance(x.get('stock'),dict) else {},x.get('release'),x.get('image') or x.get('thumbnail')])
             time.sleep(1)
             if q!='pokemon booster' and p>2: break
     try: ut.append(['butiker',H('https://www.webhallen.com/api/store')[:20000]])
