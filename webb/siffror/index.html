@@ -27,6 +27,10 @@ const NAMN={direkt:'Direkt eller okänt',tiktok:'TikTok',instagram:'Instagram',f
 const dagtext=d=>new Date(d*864e5).toLocaleDateString('sv-SE',{day:'numeric',month:'long',timeZone:'UTC'}),besok=n=>n+' besök';
 // Den som öppnar den här sidan är du. Dina egna besök ska inte räknas.
 try{if(localStorage.getItem('raknainte')===null)localStorage.setItem('raknainte','1');$('egen').checked=localStorage.getItem('raknainte')==='1';$('egen').onchange=e=>localStorage.setItem('raknainte',e.target.checked?'1':'0')}catch{$('egen').parentNode.hidden=true}
+// Den första kvällen räknades egna prov och Googles robot. De dras av här.
+const PROV={20813:{besok:6,mobil:3,kalla:{direkt:5,tiktok:1},klick:{testare:1},sidor:{lager:3,start:3}}};
+const dra=(a,b)=>typeof b==='number'?(a||0)-b:Object.fromEntries(Object.entries(a||{}).map(([k,v])=>[k,k in b?dra(v,b[k]):v]).filter(([,v])=>v!==0));
+const utanProv=d=>{for(const k in PROV)if(d[k])d[k]=dra(d[k],PROV[k]);return d};
 const visa=d=>{const i=Math.floor((Date.now()+36e5)/864e5),forsta=Math.min(i,...Object.keys(d).map(Number)),sum=n=>Array.from({length:n},(_,k)=>d[i-k]?.besok||0).reduce((a,b)=>a+b,0);
   $('info').textContent='Räknat sedan '+dagtext(forsta)+'. Uppdaterat klockan '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+'.';
   $('tal').textContent='';for(const[t,n]of[['i dag',1],['senaste 7 dagarna',7],['senaste 30 dagarna',30]]){const r=el('div',null,$('tal'));el('b',sum(n).toLocaleString('sv-SE'),r);el('span','besök '+t,r)}
@@ -35,5 +39,5 @@ const visa=d=>{const i=Math.floor((Date.now()+36e5)/864e5),forsta=Math.min(i,...
   $('dagar').textContent='';el('span',dagtext(dagar[0]),$('dagar'));el('span','i dag',$('dagar'));
   for(const f of['kalla','klick','sidor']){const s={};for(const k of dagar)for(const[n,v]of Object.entries(d[k]?.[f]||{}))s[n]=(s[n]||0)+v;const l=Object.entries(s).sort((a,b)=>b[1]-a[1]),m=l[0]?.[1]||1,h=$(f);h.textContent='';if(!l.length)el('p','Inget än.',h);for(const[n,v]of l){const r=el('div',null,h,'rad');el('span',NAMN[n]||n,r);el('i',null,r).style.width=Math.max(1,v/m*100)+'%';el('b',v,r)}}
   const t=$('tabell');t.textContent='';for(const k of Object.keys(d).map(Number).sort((a,b)=>b-a)){const r=el('tr',null,t);for(const x of[dagtext(k),d[k].besok||0,d[k].mobil||0,d[k].klick?.testare||0])el('td',x,r)}};
-const hamta=()=>fetch(DB).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>visa(d||{})).catch(()=>$('info').textContent='Siffrorna gick inte att hämta just nu. Ladda om sidan om en stund.');hamta();setInterval(()=>document.hidden||hamta(),6e4);
+const hamta=()=>fetch(DB).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>visa(utanProv(d||{}))).catch(()=>$('info').textContent='Siffrorna gick inte att hämta just nu. Ladda om sidan om en stund.');hamta();setInterval(()=>document.hidden||hamta(),6e4);
 </script></body></html>
