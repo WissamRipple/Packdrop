@@ -654,7 +654,7 @@ $('sok').oninput=visaStader;visaStader();
 $('sokvara').oninput=()=>{visat=40;ritaLager()};$('ordning').onchange=()=>{visat=40;ritaLager()};$('merhylla').onclick=()=>{visat+=40;ritaLager()};$('mernara').onclick=()=>{narvisas+=20;ritaNara()};$('merdrops').onclick=()=>{allaDrops=true;ritaDrops()};
 $('nyjakt').onsubmit=e=>{e.preventDefault();laggTill($('jaktord').value);$('jaktord').value='';$('jaktord').blur()};
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>till(b.dataset.f);
-$('nyversion').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk');
+$('nyversion').onclick=()=>T.oppna(L.play?'https://play.google.com/store/apps/details?id=com.egmt.packtown':'https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk');
 $('policy').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md');$('annonsval').onclick=()=>T.annonsval();
 $('tips').onclick=()=>till('jakt');
 $('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};

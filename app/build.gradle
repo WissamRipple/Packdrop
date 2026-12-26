@@ -28,6 +28,7 @@ android {
         // Databasen för tipsen i Spana. Nyckeln är öppen, det är reglerna i spana/firestore.rules som skyddar.
         buildConfigField 'String', 'PROJEKT', "\"${push?.projekt ?: ''}\""
         buildConfigField 'String', 'NYCKEL', "\"${push?.nyckel ?: ''}\""
+        buildConfigField 'String', 'PLAYVERSION_URL', "\"${github}main/play/version.txt\""
         buildConfigField 'String', 'BYGGE_URL', "\"${github}bygge/\""
         buildConfigField 'boolean', 'PUSH', "${push != null}"
         buildConfigField 'boolean', 'PLAY', 'false'

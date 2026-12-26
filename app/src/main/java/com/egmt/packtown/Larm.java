@@ -124,8 +124,8 @@ final class Larm {
 
     /** Numret på senaste släppta bygget, så att appen kan säga till tills den finns på Google Play. */
     static void synkaVersion(Context c) throws IOException {
-        if (BuildConfig.PLAY) return;
-        String s = hamta(BuildConfig.BYGGE_URL + "status.txt");
+        // Play-versionen läser play/version.txt, som ändras först när Google godkänt en ny version.
+        String s = hamta(BuildConfig.PLAY ? BuildConfig.PLAYVERSION_URL : BuildConfig.BYGGE_URL + "status.txt");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("slapp=success nummer=(\\d+)").matcher(s);
         if (m.find()) minne(c).edit().putInt("version", Integer.parseInt(m.group(1))).apply();
     }
@@ -226,7 +226,7 @@ final class Larm {
         JSONObject oppet = null;
         for (int i = 0; butiker != null && i < butiker.length() && oppet == null; i++) oppet = butiker.getJSONObject(i).optJSONObject("oppet");
         return new JSONObject().put("oppet", oppet).put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("spel", spel(c)).put("spana", Spana.finns()).put("tips", Spana.pa(c)).put("nat", nat(c))
-                .put("nyVersion", !BuildConfig.PLAY && minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
+                .put("play", BuildConfig.PLAY).put("nyVersion", minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 
     static boolean tillatet(Context c) { return c.getSystemService(NotificationManager.class).areNotificationsEnabled(); }
