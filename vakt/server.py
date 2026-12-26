@@ -39,8 +39,16 @@ def villkor(larm):
 
 
 def vack(projekt, larm, nyckel, mer={}):
+    vack_villkor(projekt, villkor(larm), nyckel, mer)
+
+
+def vack_amnen(projekt, a, nyckel, mer={}):
+    vack_villkor(projekt, [" || ".join(f"'{x}' in topics" for x in a[i:i + 5]) for i in range(0, len(a), 5)], nyckel, mer)
+
+
+def vack_villkor(projekt, alla, nyckel, mer):
     # Bara en väckning. Appen hämtar larmen själv och väljer dem som gäller, så inget om användaren skickas hit.
-    for v in villkor(larm):
+    for v in alla:
         m = {"message": {"condition": v, "data": {"nytt": "1", **mer}, "android": {"priority": "HIGH", "ttl": "3600s"}}}
         skicka(f"https://fcm.googleapis.com/v1/projects/{projekt}/messages:send", json.dumps(m).encode(), "application/json", nyckel)
 

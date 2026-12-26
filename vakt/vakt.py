@@ -443,13 +443,10 @@ def i_lager(b, varor):
     return list(ut.values())
 
 
-def andra_spel(mapp, las, lager, priser, vila, butiker, hela, hamta=hamta):
-    """One Piece, Weiss Schwarz och de andra. Eget läge och egna filer, spellarm.json och spelvaror.json, så att
-    äldre appar och hemsidan inte ser dem. Returnerar det nya läget."""
-    ut, hylla = las("spellarm.json", {"larm": []}), las("spelvaror.json", [])
+def las_spelhyllor(butiker, priser, vila, hamta=hamta):
+    """Butikerna i spelbutiker.json, de som har andra kortspel på egna hyllor. Körs samtidigt som Pokémonrundan."""
     fil = Path(__file__).with_name("spelbutiker.json")
     egna = [{**butiker[x["id"]], **x, "spel": True} for x in (json.loads(fil.read_text("utf-8")) if fil.exists() else []) if x["id"] in butiker]
-    KODEN = KOD + Path(spel.__file__).read_bytes().replace(b"\r\n", b"\n")
 
     def prova(b):
         id = b["id"] + "~spel"
@@ -465,7 +462,14 @@ def andra_spel(mapp, las, lager, priser, vila, butiker, hela, hamta=hamta):
                 vila[id] = int(time.time()) + 3600
             return e
     with ThreadPoolExecutor(max(1, len(egna))) as p:
-        svar = [(b, v) for b, v in zip(egna, p.map(prova, egna))] + [(butiker[id], v) for id, v in hela.items()]
+        return [*zip(egna, p.map(prova, egna))]
+
+
+def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta):
+    """One Piece, Weiss Schwarz och de andra. Eget läge och egna filer, spellarm.json och spelvaror.json, så att
+    äldre appar inte ser dem. svar är [(butik, varor eller fel)]. Returnerar det nya läget."""
+    ut, hylla = las("spellarm.json", {"larm": []}), las("spelvaror.json", [])
+    KODEN = KOD + Path(spel.__file__).read_bytes().replace(b"\r\n", b"\n")
     ok, svarade = 0, ut.get("svarade", {})
     for b, varor in svar:
         nu, id = time.time(), b["id"] + "~spel"
@@ -525,7 +529,8 @@ def main(mapp):
     ut["butiker"] = []
     priser = las("priser.json", {})
     vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
-    andra = {}
+    andra, alla = {}, {b["id"]: b for b in butiker}
+    hyllor = ThreadPoolExecutor(1).submit(las_spelhyllor, alla, priser, vila)
 
     def prova(b):
         try:
@@ -593,7 +598,7 @@ def main(mapp):
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
-    lager = andra_spel(mapp, las, lager, priser, vila, {b["id"]: b for b in butiker}, andra)
+    lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()])
     sortera.marke(hylla)
     for l in ut["larm"]:
         for v in l["varor"]:

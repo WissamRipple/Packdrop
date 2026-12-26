@@ -45,7 +45,7 @@ def duger(namn):
 
 def typ(namn):
     """Samma fyra sorter som för Pokémon. Lekar, bundles och presentboxar är ovrigt."""
-    if re.search(r"booster.*\b(display|box)\b|\bdisplay\b|\b(japansk|engelsk) box\b|\bbox\b.*booster|\(\d\d boosters\)", namn, re.I) and not re.search(r"\b(gift|starter|prerelease|illustration|carbonite tin)\b", namn, re.I):
+    if re.search(r"booster.*\b(display|dispaly|box)\b|\bdisplay\b|\b(japansk|engelsk) box\b|\bbox\b.*booster|\(\d\d boosters\)", namn, re.I) and not re.search(r"\b(gift|starter|prerelease|illustration|carbonite tin)\b", namn, re.I):
         return "display"
     return "booster" if re.search(r"booster", namn, re.I) and not re.search(r"\bdeck|\bbundle|\btin\b|\bbox\b", namn, re.I) else "ovrigt"
 

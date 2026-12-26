@@ -31,9 +31,14 @@ def main(fore, nu, sha, ids=None):
     larm = [l for l in json.loads(Path(nu).read_text("utf-8"))["larm"] if (l["id"] in ids if ids else l["id"] not in fore)]
     if not larm:
         return print("Inga nya larm")
+    # De andra kortspelen har ett ämne var. Bara de telefoner som valt spelet väcks.
+    amnen = sorted({"spel-" + l["spel"] for l in larm if l.get("spel")})
     for forsok in range(3):
         try:
-            server.vack(PUSH["projekt"], larm, nyckel(), {"sha": sha})
+            if amnen:
+                server.vack_amnen(PUSH["projekt"], amnen, nyckel(), {"sha": sha})
+            else:
+                server.vack(PUSH["projekt"], larm, nyckel(), {"sha": sha})
             return print(f"Väckte telefonerna för {len(larm)} larm")
         except Exception as e:
             fel = f"{e} {e.read()[:500] if hasattr(e, 'read') else ''}"
