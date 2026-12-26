@@ -301,7 +301,7 @@ const ORTLAGE={"Ullared":[57.134,12.714],"Nyköping":[58.755,17.012],"Helsingbor
 const TYPER=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['ovrigt','Boxar och lekar']];
 const SPEL={pokemon:'Pokémon',onepiece:'One Piece',weiss:'Weiss Schwarz',magic:'Magic',lorcana:'Lorcana',yugioh:'Yu-Gi-Oh!',riftbound:'Riftbound',starwars:'Star Wars Unlimited',digimon:'Digimon',dragonball:'Dragon Ball',gundam:'Gundam',fab:'Flesh and Blood',finalfantasy:'Final Fantasy',unionarena:'Union Arena'};
 const SPRAK={en:'Engelska',ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'};
-const FORM={pack:'Booster',etb:'Elite Trainer Box',pcetb:'Pokémon Center Elite Trainer Box',bundle:'Booster Bundle',box:'Booster Box',case:'Booster Box Case',halva:'Half Booster Box',trepack:'3-pack',check:'Checklane',slim:'Slim Booster',sleeved:'Sleeved Booster'};
+const FORM={upc:'Ultra-Premium Collection',pack:'Booster',etb:'Elite Trainer Box',pcetb:'Pokémon Center Elite Trainer Box',bundle:'Booster Bundle',box:'Booster Box',case:'Booster Box Case',halva:'Half Booster Box',trepack:'3-pack',check:'Checklane',slim:'Slim Booster',sleeved:'Sleeved Booster'};
 const SERIER=['Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon'];
 const FORSLAG={pokemon:['Prismatic Evolutions','151','30th Celebration','Delta Reign','Pitch Black','Destined Rivals'],onepiece:["OP-17 The World's Strongest Warriors",'OP-18 The Dominance of God','OP-16 The Time of Battle']};
 const $=i=>document.getElementById(i);
@@ -310,7 +310,11 @@ const kronor=k=>String(Math.round(k)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00
 const st=(n,en,fl)=>`${n} ${n===1?en:fl}`;
 // Samma jämförelse som telefonen gör (Larm.java): alla ord ska finnas i namnet, stora bokstäver och accenter spelar ingen roll.
 const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-const passar=(namn,ord)=>{const n=enkel(namn);return enkel(ord).trim().split(/\s+/).every(o=>n.includes(o))};
+// Butikerna skriver ut hela namnet, vi andra säger UPC och ETB. Samma lista finns i Jakt.java och på hemsidan.
+const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
+  [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
+const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
+const passar=(namn,ord)=>{const n=medAlias(enkel(namn));return enkel(ord).trim().split(/\s+/).every(o=>n.includes(o))};
 const krFor=v=>v.kr||+String(v.pris||'').replace(/\D/g,'')||0;
 // En jakt är ord, "@set" eller "=exakt vara", med eller utan högsta pris: "prismatic <1500"
 const delaJakt=j=>{const m=/^(.*?)\s*<\s*(\d+)$/.exec(j);return m?{vad:m[1],tak:+m[2]}:{vad:j,tak:0}};
@@ -379,7 +383,7 @@ const rakna=()=>{
   for(const v of mina){let p=v.jfr&&g.get(v.nyckel);if(!p){p={alla:[],spel:v.spel||'pokemon',typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||''};P.push(p);if(v.jfr){g.set(v.nyckel,p);viaNyckel.set(v.nyckel,p)}}p.alla.push(v);viaUrl.set(v.url,p)}
   for(const p of P){p.alla.sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));p.v=p.alla[0];p.kr=p.v.kr||0;p.butiker=new Set(p.alla.map(v=>v.butik)).size;
     const rest=p.nyckel.split('|').slice(3);p.namn=p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.namn;p.bild=bilder(p)[0]||'';
-    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.sok=enkel(SPEL[p.spel]+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>v.namn+' '+v.butik).join(' '))}
+    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.sok=enkel(SPEL[p.spel]+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))+' '+v.butik).join(' '))}
   // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
   fynd=P.filter(p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88).sort((a,b)=>a.kr/a.mitt-b.kr/b.mitt);
 };

@@ -353,6 +353,16 @@ class Typ(unittest.TestCase):
         for n in ("Destined Rivals Elite Trainer Box Med Akryl", "Mega Zygarde ex Premium Collection", "151 Booster Bundle", "30th Celebration Classic Collection Booster Pack", "2-Pack Blister 151"):
             self.assertFalse(vakt.UTAN.search(n), n)
 
+class Upc(unittest.TestCase):
+    def test_samma_lada_far_samma_nyckel(self):
+        k = lambda n: sortera.tolka(n)[2]
+        dag = {k(n) for n in ("30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "30th Celebration Ultra-Premium Collection – Day (Engelsk)", "30th Celebration UPC Day")}
+        natt = {k(n) for n in ("30th Celebration: Umbreon Ultra-Premium Collection - Pokemon", "Mega: 30th Celebration Night Ultra Premium Collection Box (30 Pack) (ENG)")}
+        self.assertEqual((dag, natt), ({"30th Celebration|en|upc|day"}, {"30th Celebration|en|upc|night"}))
+        self.assertNotIn(k("30th Celebration Ultra-Premium Collection - Day & Night"), dag | natt)
+        self.assertEqual(k("Team Rocket's Moltres ex Ultra-Premium Collection"), "")
+
+
 class Historik(unittest.TestCase):
     def test_bara_andringar_sparas(self):
         v = lambda kr, b="A": {"url": "u" + b, "namn": "n", "butik": b, "kr": kr, "nyckel": "k"}

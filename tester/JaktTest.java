@@ -25,6 +25,18 @@ public class JaktTest {
         ska(false, "=" + k, "Prismatic Evolutions Booster Bundle", s, "Prismatic Evolutions|en|bundle", "1 199 kr");
         ska(true, "pokemon", "Pokémon 151", "151", "", "");
         ska(false, " <100", n, s, k, "50 kr");
+        ska(true, "30th upc", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");
+        ska(true, "30th upc day", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");
+        ska(false, "30th upc night", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");
+        ska(true, "30th anniversary upc umbreon", "30th Celebration Ultra-Premium Collection – Night", "", "", "999 kr");
+        ska(true, "30 år upc", "Mega: 30th Celebration Night Ultra Premium Collection Box (30 Pack) (ENG)", "", "", "999 kr");
+        ska(true, "ultra premium charizard", "Charizard UPC (Ultra-Premium Collection) - Sword & Shield", "", "", "999 kr");
+        ska(true, "prismatic etb", "Scarlet & Violet 8.5: Prismatic Evolutions Elite Trainer Box", "", "", "999 kr");
+        ska(true, "elite trainer box pitch", "Pitch Black ETB", "", "", "999 kr");
+        ska(false, "30th upc", "30th Celebration - Ditto Premium Collection", "", "", "999 kr");
+        ska(false, "30th upc", "Team Rocket’s Moltres ex. Ultra-Premium Collection", "", "", "999 kr");
+        ska(false, "30th etb", "30th Celebration Booster Bundle", "", "", "999 kr");
+        ska(true, "30th celebration <4000", "30th Celebration Booster Bundle", "", "", "999 kr");
         System.out.println(fel == 0 ? "OK" : fel + " fel");
         System.exit(fel == 0 ? 0 : 1);
     }
