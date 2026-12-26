@@ -327,7 +327,7 @@ public class MainActivity extends Activity {
             try {
                 startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:egmtindustries@gmail.com?subject=" + Uri.encode("Tyck till om Packtown") + "&body=" + Uri.encode("\n\n\n" + om))));
             } catch (ActivityNotFoundException e) {
-                oppna("https://packtown.se/#fragor");
+                oppna("https://packtown.se/appen/#fragor");
             }
         }
 

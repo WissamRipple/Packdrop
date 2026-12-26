@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Packtown: sök samlarkort i svenska butiker</title>
+<meta name="description" content="Sök bland allt som finns i lager hos @ANTAL@ svenska butiker. Pokémon, One Piece, Magic och fler kortspel. Se vem som har kortet och vem som är billigast.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd500">
+@STARTHUVUD@
+<link rel="icon" type="image/png" href="/img/ikon.png"><link rel="apple-touch-icon" href="/img/ikon.png">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preload" href="/roboto.woff" as="font" type="font/woff" crossorigin>
+<link rel="search" type="application/opensearchdescription+xml" title="Packtown" href="/sok.xml">
+<script>/* Allt om appen bor på /appen/. Gamla länkar som packtown.se/#testa ska fortsätta fungera. */
+{const gammal=()=>{if(/^#(testa|nara|fragor|integritet|spana|butiker|film|sa-funkar-den|rarefinds)$/.test(location.hash))location.replace('/appen/'+location.hash)};gammal();addEventListener('hashchange',gammal)}</script>
+<link rel="stylesheet" href="/lager/lager.css">
+<style>
+/* Tom ruta: hela skärmen är boosterpaketet. När man skriver krymper det till en rand och träffarna tar över. */
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#paket{flex:1;display:flex;flex-direction:column;padding:12px 0 0;background:repeating-conic-gradient(from 6deg at 50% 44%,#ffc000 0 8deg,var(--gul) 8deg 16deg)}
+.uppe{display:flex;justify-content:flex-end;gap:22px;padding:14px 20px 0;font-weight:700}.uppe a{min-height:44px;display:flex;align-items:center;text-decoration:none}.uppe a:hover{text-decoration:underline;text-underline-offset:4px}
+#mitten{width:min(100%,660px);margin:auto;padding:0 20px 9vh;text-align:center}
+.logga{display:block;width:min(78vw,460px);margin:0 auto}.logga svg{display:block;width:100%;height:auto}
+h1{font:500 18px/1.4 Rob,Roboto,Arial,sans-serif;margin:18px 0 0;text-wrap:balance}
+#sokform{position:relative;margin-top:22px}
+#sok{margin:0;min-height:66px;padding:0 18px 0 58px;font-size:20px;border-radius:18px;-webkit-appearance:none;appearance:none}#sok::placeholder{color:#6d6857;font-weight:500}
+#sok::-webkit-search-cancel-button{-webkit-appearance:none;width:28px;height:28px;cursor:pointer;background:conic-gradient(#000 0 0) 50%/18px 3px no-repeat,conic-gradient(#000 0 0) 50%/3px 18px no-repeat;transform:rotate(45deg)}
+#sokform svg{position:absolute;left:20px;top:50%;width:26px;height:26px;margin-top:-13px;pointer-events:none}
+#sok:focus-visible{outline:4px solid #000;outline-offset:0}
+#popular{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:16px}#popular a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;text-underline-offset:4px}
+#lage{color:#000;font-weight:500;padding:10px 0 0;min-height:36px;font-size:15px}
+#nere{background:#000;color:#fff;position:relative;padding:26px 20px 22px;text-align:center}
+#nere p{font-weight:500}#nere p a{color:var(--gul);font-weight:700;text-underline-offset:4px;white-space:nowrap}
+#nere nav{justify-content:center;flex-wrap:wrap;gap:0 22px;font-size:15px;font-weight:400;color:var(--dov);margin-top:8px}#nere nav a:first-child{margin-right:0}#nere nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+#nere small{display:block;color:var(--dov);font-size:13px;line-height:1.45;max-width:62em;margin:10px auto 0}
+#traffar{display:none}
+.soker #paket{flex:none;padding:0;position:sticky;top:0;z-index:3;background-position:0 0}
+.soker .uppe,.soker h1,.soker #popular,.soker #lage{display:none}
+.soker #mitten{display:flex;align-items:center;gap:22px;width:100%;max-width:1000px;padding:24px 20px 26px}.soker .logga{width:128px;flex:none;margin:0}.soker #sokform{flex:1;margin:0}.soker #sok{min-height:56px;font-size:18px;border-radius:14px}
+.soker #traffar{display:block;flex:1;width:100%;padding-bottom:56px}.soker #typer{margin-top:20px}
+#menade{color:var(--dov);padding-top:18px}#menade b{color:#fff}
+.tom b{display:block;color:#fff;font:400 28px/1.15 Anton,"Arial Narrow",sans-serif;margin-bottom:8px}.tom .knapp{background:var(--gul);color:#000;margin-top:20px}
+@media(max-width:600px){#nere{padding:20px 16px 14px}#nere nav{gap:0 18px;margin-top:4px}#nere nav a{min-height:40px}#popular{gap:0 16px;margin-top:10px}h1{margin-top:14px}#lage{padding-top:4px;text-wrap:balance}.soker #mitten{flex-direction:column;align-items:stretch;gap:12px;padding:20px 16px 22px}.soker .logga{width:104px}#mitten{padding-bottom:6vh}.uppe{padding-top:10px}}
+@media(max-height:560px){#mitten{padding-bottom:24px}.logga{width:min(60vw,300px)}}
+</style>
+</head>
+<body data-start>
+<header class="paket" id="paket">
+<div class="uppe"><a href="/lager/">Bläddra</a><a href="/appen/">Appen</a></div>
+<div id="mitten"><a class="logga" href="/" aria-label="Packtown, till startsidan">@ORDSVART@</a>
+<h1>Sök kort och packs i svenska butiker</h1>
+<form id="sokform" role="search" action="/" method="get"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5.500 5.500"/></svg><input id="sok" name="sok" type="search" enterkeyhint="search" placeholder="Set, kort eller butik" aria-label="Sök kort och packs" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></form>
+<div id="popular" aria-label="Vanliga sökningar"><a href="/?sok=30th+UPC">30th UPC</a><a href="/?sok=Prismatic+ETB">Prismatic ETB</a><a href="/?sok=Delta+Reign">Delta Reign</a><a href="/?sok=OP-16">OP-16</a></div>
+<p id="lage" aria-live="polite"></p></div></header>
+<main id="traffar" class="mitt"><p id="menade" aria-live="polite" hidden></p>
+<div id="verktyg" hidden><div class="rad" id="typer"></div><div class="topp"><span id="antal" aria-live="polite"></span><select id="ordning" aria-label="Ordning"><option value="butiker">Bästa träff</option><option value="kr">Lägst pris</option><option value="dyr">Högst pris</option></select></div></div>
+<div id="lista"></div><button id="fler" type="button" hidden></button></main>
+<noscript><p class="mitt tom">Sökningen behöver JavaScript. Du kan också <a href="/lager/">bläddra i lagret</a>.</p></noscript>
+<footer id="nere"><p>Slut i lager? Appen plingar när det fylls på. <a href="/appen/#testa">Bli testare</a></p>
+<nav aria-label="Mer"><a href="/appen/">Så funkar appen</a><a href="/lager/">Allt i lager</a><a href="/appen/#butiker">Butikerna</a><a href="/appen/#rarefinds">RareFinds</a><a href="/appen/#integritet">Integritet</a></nav>
+<small>Priserna är butikernas egna, utan frakt, och kan ha ändrats. Packtown är fristående från butikerna och från alla som gör samlarkort.</small></footer>
+<script src="/lager/lager.js"></script>
+<script>
+{const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' tim'};let i=0;
+window.BOSSE={ytor:'#sokform,.logga,#nere',repliker:['Tjena! Bosse heter jag. Vad letar du efter?',
+ ()=>{const l=(window.LARM?.larm||[]).filter(x=>x.butik!=='Packtown'&&x.varor?.length&&Date.now()-x.tid<864e5),x=l[i++%l.length];return x?`${x.varor[0].namn} fylldes på för ${sedan(x.tid)} sedan. ${x.butik}.`:null},
+ 'Stava hur du vill. Jag brukar förstå ändå.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}
+</script>
+<script src="/maskot.js" defer></script><script src="/rakna.js" defer></script>
+</body>
+</html>

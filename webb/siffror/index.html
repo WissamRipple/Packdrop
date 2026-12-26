@@ -23,7 +23,7 @@ summary{cursor:pointer;margin-top:36px;color:var(--dov);min-height:44px;display:
 <label><input type="checkbox" id="egen"> Räkna inte mina egna besök från den här enheten</label>
 </main><script>
 const DB='https://packtown-26b4e-default-rtdb.europe-west1.firebasedatabase.app/besok.json',$=i=>document.getElementById(i),el=(t,x,f,k)=>{const e=document.createElement(t);if(x!==null)e.textContent=x;if(k)e.className=k;f?.append(e);return e};
-const NAMN={direkt:'Direkt eller okänt',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',google:'Google',sok:'Andra sökmotorer',rarefinds:'RareFinds',annan:'Andra sidor',testare:'Bli testare',installera:'Installera appen',butik:'Till en butik',start:'Startsidan',lager:'I lager',uppdatera:'Uppdatera'};
+const NAMN={direkt:'Direkt eller okänt',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',google:'Google',sok:'Andra sökmotorer',rarefinds:'RareFinds',annan:'Andra sidor',testare:'Bli testare',installera:'Installera appen',butik:'Till en butik',sokning:'Sökte efter kort',start:'Startsidan med sökningen',appen:'Sidan om appen',lager:'I lager',uppdatera:'Uppdatera'};
 const dagtext=d=>new Date(d*864e5).toLocaleDateString('sv-SE',{day:'numeric',month:'long',timeZone:'UTC'}),besok=n=>n+' besök';
 // Den som öppnar den här sidan är du. Dina egna besök ska inte räknas.
 try{if(localStorage.getItem('raknainte')===null)localStorage.setItem('raknainte','1');$('egen').checked=localStorage.getItem('raknainte')==='1';$('egen').onchange=e=>localStorage.setItem('raknainte',e.target.checked?'1':'0')}catch{$('egen').parentNode.hidden=true}
