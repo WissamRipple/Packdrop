@@ -1,17 +1,11 @@
-import urllib.request,urllib.error,json,re,html,concurrent.futures as cf
+import urllib.request,re,html
 ut=open("ut/adt.txt","w")
-UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143 Safari/537.36','Accept-Language':'sv-SE,sv;q=0.9'}
-def h(u,n=6000000):
+UA={'User-Agent':'Mozilla/5.0 Chrome/143 Safari/537.36','Accept-Language':'sv-SE,sv;q=0.9'}
+h=lambda u:html.unescape(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read().decode('utf-8','replace'))
+ren=lambda t:re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',re.sub(r'<(script|style)[\s\S]*?</\1>','',t)))
+t=h('https://affiliates.se/natverk/adtraction');L=sorted(set(re.findall(r'/partner/([a-z0-9-]+)',t)));print('affiliates.se adtraction',len(L),' '.join(L),file=ut)
+t=h('https://adtraction.com/se/brand-directory/');b=ren(t);i=b.find('Kontorsgiganten');print('katalogen',len(b),b[:300],file=ut);print('NAMN',sorted(set(re.findall(r'(?:alt|title|aria-label)="([^"]{2,40})"',t)))[:900],file=ut)
+for n in('webhallen','cdon','lekmer','proshop','akademibokhandeln','adlibris','bokus','leksakscity','gameshop','coolstuff','teknikmagasinet','jollyroom','fyndiq'):
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30);return r.status,r.geturl(),html.unescape(r.read(n).decode('utf-8','replace'))
-    except urllib.error.HTTPError as e:return e.code,u,''
-    except Exception as e:return 0,str(e)[:60],''
-for u in('https://adtraction.com/se/varumaerken/','https://adtraction.com/se/annonsorer/','https://adtraction.com/se/annonsor/','https://adtraction.com/se/partners/','https://adtraction.com/sitemap.xml','https://affiliates.se/','https://affiliates.se/natverk/adtraction'):
-    k,s,t=h(u);L=sorted(set(re.findall(r'href="([^"]+)"',t)));print('==',u,k,s,len(t),[x for x in L if re.search('annonsor|brand|varum|partner/|signup|regist',x)][:12],file=ut)
-W='webhallen|elgiganten|åhléns|ahlens|cdon|coolshop|lekia|spelexperten|alphaspel|sf-bokhandeln|sf bokhandeln|bokus|adlibris|proshop|inet|netonnet|kjell|power|gamezone|jollyroom|lekmer|babyland|stor&liten|storochliten|br leksaker|maxgaming|nordic|pokemon|fyndiq|ellos|amazon|akademibokhandeln|hobby|teknikdelar|partykungen|coolstuff|smartphoto|kidsbrandstore|toys|leksaker'
-k,s,t=h('https://affiliates.se/')
-def ett(n):
-    k,s,t=h(f'https://affiliates.se/partner/{n}');m=re.search(r'"description":"([^"]{0,200})',t);p=re.search(r'Provision\s*([\d.,]+ ?%?[^<]{0,12})',re.sub('<[^>]+>',' ',t));nat=re.findall(r'Adtraction|Awin|Tradedoubler|Addrevenue|Partner-ads|Adrecord',t);return n,k,p and p[1].strip(),sorted(set(nat))
-N='webhallen elgiganten ahlens cdon coolshop lekia spelexperten alphaspel sf-bokhandeln bokus adlibris proshop inet netonnet kjell-company power jollyroom lekmer storochliten maxgaming fyndiq coolstuff akademibokhandeln teknikmagasinet partykungen leksakscity eurotoys amazon hobbex kidsbrandstore gameshop'.split()
-with cf.ThreadPoolExecutor(6) as e:
-    for r in e.map(ett,N):print(r,file=ut)
+        x=ren(h('https://affiliates.se/partner/'+n));m=re.search(r'🌐 ?(\w+).{0,8}Prov: ?([^ ]+ ?[^ ]{0,4})',x);p=re.findall(r'Provision ([\d.,]+ ?(?:%|kr)?)',x);print('PROV',n,m and m.groups(),p[:3],file=ut)
+    except Exception as e:print('PROV',n,e,file=ut)
