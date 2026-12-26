@@ -4,7 +4,7 @@ Kör: python vakt/vakt.py data
 Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
 eller när en ny vara dyker upp.
 """
-import hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, html as tecken, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -22,9 +22,9 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
                   r"league|biljett|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*celebrations: classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
-SLUT = re.compile(r"slutsåld|slut i lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
+SLUT = re.compile(r"slutsåld|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
-PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*kr\b", re.I)
+PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*(?:kr|sek)\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
 BORTA = 3            # så många kontroller i rad en vara ska saknas innan den räknas som slut
 PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
@@ -223,7 +223,7 @@ def bekrafta(b, varor, hamta, vila=1):
             continue
         time.sleep(vila)
         # Varor som bara säljs i butik står ofta som slut på nätet, där går det inte att läsa ut lagret så här.
-        if finns is False and b["typ"] in ("html", "shopify"):
+        if finns is False and b["typ"] in ("html", "shopify", "woo"):
             continue
         ut.append({**v, "pris": kronor(kr) if kr else "" if v.get("flera") else v["pris"]})
     return ut
@@ -286,6 +286,29 @@ def varor_shopify(text, b):
     return ut
 
 
+def varor_woo(text, b, andra=False, tvinga=""):
+    """WooCommerce lämnar ut hela sortimentet som data, med valuta, pris och om varan går att köpa. Med andra=True tas bara de andra kortspelen."""
+    ut = {}
+    for p in json.loads(text):
+        namn, pr = tecken.unescape(re.sub(r"<[^>]+>", "", p["name"])).strip(), p.get("prices") or {}
+        grupp = "|".join(tecken.unescape(x["name"]) for n in ("categories", "tags", "brands") for x in p.get(n) or [])
+        if pr.get("currency_code") != "SEK":
+            raise Fel(f"priset är i {pr.get('currency_code')}, inte kronor")
+        g = ""
+        if andra:
+            g = spel.vilket(namn, grupp) or (tvinga if not spel._ANNAT.search(namn) else "")
+            if not g or not spel.duger(namn):
+                continue
+        elif b.get("bara") and not re.search(b["bara"], f"{namn} {grupp}", re.I):
+            continue
+        kr = int(pr.get("price") or 0) / 10 ** int(pr.get("currency_minor_unit") or 0)
+        ut[urllib.parse.urlsplit(p["permalink"]).path] = {
+            "namn": namn, "bild": next((i["src"] for i in p.get("images") or [] if str(i.get("src", "")).startswith("https://")), ""), "pris": kronor(kr) if kr else "",
+            "lager": bool(p.get("is_in_stock") and p.get("is_purchasable", True) and not p.get("is_on_backorder")) and not SLUT.search(f"{namn} {(p.get('stock_availability') or {}).get('text', '')}"),
+            "url": p["permalink"], **({"spel": g} if g else {})}
+    return ut
+
+
 def rad_shopify(p, rot):
     finns = [v for v in p["variants"] if v.get("available")]
     pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
@@ -342,7 +365,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         try:
             text = hamta(adress.replace("{sida}", str(sida)))
         except urllib.error.HTTPError as e:
-            if e.code == 404 and (sida > 1 or b.get("spel")):  # förbi sista sidan, eller en hylla som butiken tagit bort
+            if e.code in (400, 404) and (sida > 1 or b.get("spel")):  # förbi sista sidan, eller en hylla som butiken tagit bort
                 klar = adress
                 continue
             raise
@@ -354,6 +377,11 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
                 nya = varor_shopify(text, b)
             if andra is not None:
                 andra.update(andra_shopify(text, b))
+        elif b["typ"] == "woo":
+            tomt = not json.loads(text)
+            nya = varor_woo(text, b, True, b["kollektioner"][kol]) if b.get("spel") else varor_woo(text, b)
+            if andra is not None:
+                andra.update(varor_woo(text, b, True))
         elif b.get("spel"):
             nya = {k: {**v, "spel": spel.vilket(v["namn"]) or b["kollektioner"][kol]} for k, v in varor_html(text, b).items() if spel.duger(v["namn"]) and not spel._ANNAT.search(v["namn"])}
             tomt = not set(nya) - set(alla)
@@ -365,7 +393,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             continue
         alla.update(nya)
         time.sleep(vila)
-    if b["typ"] == "shopify":
+    if b["typ"] in ("shopify", "woo"):
         krav_kronor(b, alla, hamta)
     if not alla:
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
@@ -536,7 +564,7 @@ def main(mapp):
         try:
             if b["id"] in vila:
                 raise Fel("får vara i fred en stund, den bad oss vänta")
-            hela = b["typ"] == "shopify" and bool(b.get("bara")) and "/collections/" not in b["url"]
+            hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
             varor = skanna(b, andra=sida)
             if sida:
