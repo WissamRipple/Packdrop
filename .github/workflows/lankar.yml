@@ -1,0 +1,31 @@
+name: Prova länkarna
+# Alla länkar på packtown.se och i appen, fyra gånger om dygnet och varje gång hemsidan ändras. Blir körningen röd mejlar GitHub ägaren.
+on:
+  schedule: [{ cron: '41 3,9,15,21 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['docs/**', 'tester/lankar.py', '.github/workflows/lankar.yml'] }
+permissions: { contents: write }
+concurrency: { group: lankar, cancel-in-progress: true }
+jobs:
+  lankar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Förra resultatet
+        run: mkdir -p ut && (git fetch -q --depth 1 origin lankar && git show FETCH_HEAD:lankar.json > ut/lankar.json) || rm -f ut/lankar.json
+      - name: Vänta in hemsidan
+        if: github.event_name == 'push'
+        run: sleep 100
+      - name: Prova
+        id: prov
+        run: |
+          set -o pipefail
+          python -u tester/lankar.py ut 2>&1 | tee ut/logg.txt
+      - if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: |
+          cd ut && git init -qb lankar && git config user.name lankar && git config user.email lankar@users.noreply.github.com
+          git add -A && git commit -qm "Senaste provet" && git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" lankar
