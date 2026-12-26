@@ -644,7 +644,8 @@ window.rita=()=>{
 };
 window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
 // Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.
-let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));const l1=f.previousElementSibling;l1.hidden=l.length<3;if(l1.hidden){f.innerHTML=PASE;return}valklar=true;hog(f,l[0],l.slice(1))};
+let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));const l1=f.previousElementSibling;l1.hidden=l.length<3;if(l1.hidden){f.innerHTML=PASE;return}l1.hidden=true;f.innerHTML=PASE;valklar=true;
+  Promise.all(l.slice(0,3).map(v=>new Promise(k=>{const i=new Image();i.onload=()=>k(i.naturalWidth>40);i.onerror=()=>k(false);i.src=v.bild}))).then(ok=>{if(ok.every(Boolean)){l1.hidden=false;hog(f,l[0],l.slice(1))}})};
 window.bakat=()=>{if(oppen)return stang(),true;if(byter)byter=false;else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
 const visaStader=()=>{const q=enkel($('sok').value).trim(),u=$('stader');u.textContent='';
   const alla=[...STADER,...Object.keys(NARA),...OVRIGA],traff=q?alla.filter(s=>enkel(s).includes(q)).sort((a,b)=>enkel(b).startsWith(q)-enkel(a).startsWith(q)||a.localeCompare(b,'sv')).slice(0,30):STORA;

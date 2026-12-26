@@ -1,0 +1,17 @@
+name: Väck vakten b
+# GitHub hoppar över många körningar i ett tätt schema. Två extra klockor gör att butikerna kollas ungefär var tionde minut även när ingen dator hjälper till.
+on:
+  schedule: [{ cron: '18,38,58 * * * *' }]
+  workflow_dispatch:
+permissions: { actions: write }
+jobs:
+  vack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          SIST=$(gh api "repos/$GH_REPO/actions/workflows/vakt.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at')
+          MIN=$(( ($(date +%s) - $(date -d "$SIST" +%s)) / 60 ))
+          echo "Senaste kollen startade för $MIN minuter sedan"
+          if [ "$MIN" -ge 8 ]; then gh workflow run vakt.yml && echo "Väckte vakten"; fi

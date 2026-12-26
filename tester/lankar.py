@@ -11,9 +11,11 @@ from pathlib import Path
 HAR = Path(__file__).parents[1]
 SAJT = "https://packtown.se"
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Mobile Safari/537.36 PacktownLankkoll/1.0 (+https://packtown.se)", "Accept-Language": "sv-SE,sv", "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"}
+# Appen är inte släppt för alla än. Då visar Play sidan bara för testarna, och alla andra får 404.
+BARA_TESTARE = {"https://play.google.com/store/apps/details?id=com.egmt.packtown"}
 NEKAR = {401, 403, 405, 406, 429, 451, 999}
 # Egna sidor som måste gå att öppna och vad som ska stå där. Ändras texten på dem märks det här.
-MASTE = {"https://play.google.com/store/apps/details?id=se.rarefinds.app": "RareFinds", "https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md": "Integritetspolicy för Packtown"}
+MASTE = {"https://play.google.com/store/apps/details?id=se.rarefinds.app": "Rare Finds", "https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md": "Integritetspolicy för Packtown"}
 
 
 def hamta(url, forsok=3, storlek=600_000):
@@ -71,6 +73,8 @@ def prova(url):
     kod, slut, text = hamta(url)
     if kod == 0:
         return url, "trasig", f"går inte att nå: {slut}"
+    if url in BARA_TESTARE and kod == 404:
+        return url, "ok", "syns bara för testarna"
     if kod in NEKAR:
         return url, "oklar", f"nekar robotar ({kod})"
     if kod >= 400:

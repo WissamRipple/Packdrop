@@ -39,7 +39,7 @@ const rita=()=>{const ord=enkel($('sok').value).trim().split(/\s+/).filter(Boole
 
 const knappar=(far,lista,vald)=>{for(const[v,n]of lista){const b=el('button',n,far);b.type='button';b.value=v;b.onclick=()=>{vald(v);visat=40;rita()}}};
 const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok'))$('sok').value=q.get('sok').slice(0,80);
- try{const hamta=f=>fetch(DATA+f).then(r=>{if(!r.ok)throw r.status;return r.json()});
+ try{const hamta=async f=>{for(let n=0;;n++)try{const r=await fetch(DATA+f);if(!r.ok)throw r.status;return await r.json()}catch(e){if(n>2)throw e;await new Promise(k=>setTimeout(k,1500*(n+1)))}};
   const[varor,larm,andra]=await Promise.all([ETT&&ETT!=='pokemon'?[]:hamta('varor.json'),hamta('larm.json'),ETT==='pokemon'?[]:hamta('spelvaror.json')]);
   P=rakna([...varor,...andra.filter(v=>!ETT||v.spel===ETT)]);const min=Math.max(1,Math.round((Date.now()-larm.kollat)/6e4)),lage=$('lage');lage.textContent='';el('b',larm.butiker.length+' butiker',lage);lage.append(' kollades '+(min<60?min+' min':Math.round(min/60)+' tim')+' sedan. Priserna är utan frakt.');
   if(min>180)el('div','Uppgifterna är gamla just nu. Kolla hos butiken.',lage);

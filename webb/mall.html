@@ -92,8 +92,8 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 #film video{display:block;object-fit:cover;width:100%;aspect-ratio:9/16;border:9px solid #000;border-radius:36px;background:#000}
 @media(max-width:820px){#film .mitt{grid-template-columns:minmax(0,1fr);gap:32px}#film video{max-width:300px;margin:auto}}
 </style>
-<section id="film"><div class="mitt"><div><h2>Packtown på 16 sekunder</h2><p>Se vad som fyllts på, hitta närmaste butik och få en notis när kortet du jagar är tillbaka.</p><a class="knapp" href="#testa">Bli testare</a></div>
-<video controls playsinline preload="none" poster="img/film.jpg" src="img/film.mp4" aria-label="Kort film om Packtown"></video></div></section>
+<section id="film"><div class="mitt"><div><h2>Inte bara Pokémon</h2><p>Pokémon, One Piece, Weiss Schwarz, Magic och tio kortspel till i samma app. Välj dina, så plingar det när de fylls på.</p><a class="knapp" href="#testa">Bli testare</a></div>
+<video controls playsinline preload="none" poster="img/film.jpg" src="img/film.mp4" aria-label="Film på 17 sekunder som visar alla kortspel i Packtown"></video></div></section>
 
 <style>
 #sa-funkar-den{padding-block:88px 96px}
@@ -108,10 +108,23 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 <section id="sa-funkar-den" class="mitt pa-svart"><h2>Sluta springa runt och leta</h2>
 <p>Bilderna kommer direkt ur appen den 26 december 2026. Priser och lager ändras hela tiden.</p>
 <div class="tre">
-<article><div class="bildruta"><img class="lur" src="img/ort.webp" width="600" height="1333" loading="lazy" alt="Välj stad: Göteborg, Stockholm, Malmö och fler"></div><h3>Välj din ort</h3><p>Det finns @ORTER@ orter att välja på. Du får larm från butiker i närheten, och från nätbutiker om du vill.</p></article>
-<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: du jagar Prismatic Evolutions"></div><h3>Jaga det du saknar</h3><p>Välj kortspel och lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/ort.webp" width="600" height="1333" loading="lazy" alt="Välj kortspel och stad: Göteborg, Stockholm och fler"></div><h3>Välj din ort</h3><p>Det finns @ORTER@ orter att välja på. Du får larm från butiker i närheten, och från nätbutiker om du vill.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: välj bland 14 kortspel och skriv vad du jagar"></div><h3>Jaga det du saknar</h3><p>Välj kortspel och lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
 <article><div class="bildruta"><img class="lur" src="img/pris.webp" width="600" height="1333" loading="lazy" alt="Destined Rivals Booster, prisjämförelse mellan butiker"></div><h3>Jämför priset</h3><p>Se samma vara hos alla butiker som har den, billigast först. Frakten är inte inräknad.</p></article>
 </div></section>
+
+<style>
+#spana{--x:78%;--y:60%;padding-block:88px 0;overflow:hidden}
+#spana .mitt{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:72px;align-items:end}
+#spana .ord{padding-bottom:88px}#spana p{font-weight:500;max-width:34em;margin-top:16px}
+#spana .bild{height:560px;overflow:hidden}
+@media(max-width:820px){#spana .mitt{grid-template-columns:minmax(0,1fr);gap:36px}#spana .ord{padding-bottom:0}#spana .bild{height:440px;width:min(100%,300px);margin:auto}}
+</style>
+<section id="spana" class="paket"><div class="mitt"><div class="ord"><h2>Spana tillsammans</h2>
+<p>Ser du kort i matbutiken, kiosken eller leksaksaffären? Tipsa i appen, så hinner fler jägare dit.</p>
+<p>Bara den som står i butiken kan tipsa. Du ser hur gammalt tipset är och hur många som sett samma sak, och efter 6 timmar försvinner det. Ingen ser vem du är.</p>
+<p>Spana är helt nytt. I början är det tomt på många orter, så varje tips räknas.</p></div>
+<div class="bild"><img class="lur" src="img/spana.webp" width="600" height="1333" loading="lazy" alt="Spana: Vad ser du i hyllan? Det finns kort, nästan slut eller tomt"></div></div></section>
 
 <style>
 #nara{background:var(--yta);padding-block:88px}
@@ -130,7 +143,7 @@ a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff
 </style>
 <section id="nara"><div class="mitt karta"><div>
 <h2>Vilken butik ligger närmast dig?</h2>
-<p style="margin-top:14px;max-width:36em">@HUS@ Åhléns-varuhus och @KORT@ kortbutiker finns på kartan. I appen ser du också öppettider, väg dit och vad varje Åhléns har i hyllan.</p>
+<p style="margin-top:14px;max-width:36em">@HUS@ Åhléns-varuhus och @KORT@ kortbutiker finns på kartan. I appen ser du också öppettider, väg dit och vilka Pokémonkort varje Åhléns har i hyllan.</p>
 <label for="ort">Skriv din ort</label><input id="ort" list="orter" value="Göteborg" autocomplete="off" spellcheck="false"><datalist id="orter"></datalist>
 <p id="ortsvar" aria-live="polite"></p><ol id="narlista"></ol>
 <p class="not">Avståndet är fågelvägen från ortens centrum. Kortbutikerna visar bara sitt lager på nätet, inte vad som står i hyllan. Kartdata © OpenStreetMaps bidragsgivare.</p>
@@ -185,8 +198,9 @@ details>p,.policy{max-width:44em;padding-bottom:20px;color:#e6e2d6}
 <details><summary>Finns den till iPhone?</summary><p>Inte än. Just nu finns appen bara för Android. Men <a href="lager/">vad som finns i lager</a> kan du se här på sidan från vilken telefon som helst.</p></details>
 <details><summary>Hur snabbt kommer larmet?</summary><p>Butikerna kollas flera gånger i timmen, dygnet runt. När något har fyllts på skickas notisen direkt efter kollen. Populära varor kan ändå hinna ta slut.</p></details>
 <details><summary>Stämmer priset och lagret?</summary><p>Uppgifterna läses från butikernas egna sidor, men de kan ha ändrats sedan senaste kollen. Kolla alltid hos butiken innan du åker dit eller beställer.</p></details>
-<details><summary>Kan jag se vad som finns i hyllan i alla butiker?</summary><p>Nej. Bara Åhléns visar vad varje varuhus har. För de andra ser du vad de säljer på nätet.</p></details>
+<details><summary>Kan jag se vad som finns i hyllan i alla butiker?</summary><p>Inte i alla. Åhléns visar själva vilka Pokémonkort varje varuhus har. För andra butiker finns fliken Spana i appen, där den som står i butiken tipsar om vad som finns. Annars ser du vad butikerna säljer på nätet.</p></details>
 <details><summary>Vilka kortspel finns med?</summary><p>@SPELNAMN@. Du väljer själv vilka du vill ha larm om. Pokémon finns hos flest butiker. Saknar du ett spel? Skriv till <a href="mailto:@MEJL@">@MEJL@</a>.</p></details>
+<details><summary>Appen uppdateras inte. Vad gör jag?</summary><p>Google Play uppdaterar av sig självt, men det kan dröja ett dygn. På <a href="uppdatera/">sidan Uppdatera Packtown</a> får du den nya versionen direkt.</p></details>
 <details><summary>Jag driver en av butikerna. Vem pratar jag med?</summary><p>Skriv till <a href="mailto:@MEJL@">@MEJL@</a>, både om något är fel och om du vill att butiken läggs till eller tas bort.</p></details>
 <details id="integritet"><summary>Integritetspolicy</summary><div class="policy">@POLICY@</div></details>
 </section>
