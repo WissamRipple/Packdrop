@@ -1,6 +1,6 @@
-const{chromium}=require('playwright'),fs=require('fs');const SP=['pokemon','onepiece','weiss','magic','lorcana','yugioh','riftbound','starwars','digimon','dragonball','gundam','fab','finalfantasy','unionarena'];
+const{chromium}=require('playwright-core'),fs=require('fs');const SP=['pokemon','onepiece','weiss','magic','lorcana','yugioh','riftbound','starwars','digimon','dragonball','gundam','fab','finalfantasy','unionarena'];
 (async()=>{const d=f=>fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/'+f).then(r=>r.json());const[v,s,l]=await Promise.all([d('varor.json'),d('spelvaror.json'),d('larm.json')]);
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:384,height:1000},deviceScaleFactor:2});p.on('pageerror',e=>console.log('FEL',e.message));
+const b=await chromium.launch({channel:'chrome'}),p=await b.newPage({viewport:{width:384,height:1000},deviceScaleFactor:2});p.on('pageerror',e=>console.log('FEL',e.message));
 const lage=spel=>JSON.stringify({stad:'Göteborg',orter:['Göteborg'],typer:'',spel,spana:true,tips:true,nat:true,jakt:[],notiser:true,kollat:Date.now()-12e4,larm:[],butiker:l.butiker});
 await p.addInitScript(([lage,varor])=>{window._l=lage;const o={lage:()=>window._l,varor:()=>varor,tips:()=>'{"tips":[],"kollat":0}'};window.Telefon=new Proxy(o,{get:(o,k)=>o[k]||(()=>undefined)})},[lage(SP.join(',')),JSON.stringify([...v,...s])]);
 await p.goto('file://'+process.cwd()+'/appen/index.html');await p.waitForTimeout(1500);await p.click('nav button[data-f=lager]');await p.selectOption('#ordning','butiker');
