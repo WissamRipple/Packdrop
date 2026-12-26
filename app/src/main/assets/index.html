@@ -554,6 +554,8 @@ const visaTips=t=>{oppen=[t];const b=oppnaBlad(t.b.namn,[t.km==null?'':bort(t.km
 window.angratSvar=fel=>{if(fel)return sagTill('Tipset finns kvar',fel);stang();sagTill('Tipset är borttaget','Andra jägare ser det inte längre.')};
 
 let tp=null;
+// Tipset når dem som valt en ort inom 25 km från butiken.
+const trakt=b=>{const o=ORTLAGE[L.stad];return o&&avstand(o,[b.la,b.lo])<=25?'i '+L.stad:'i närheten'};
 const oppnaTips=(forval={})=>{tp={steg:'letar',butiker:[],butik:'',hylla:'',spel:L.spelen[0],varor:new Set(),onskad:forval.butik||'',...forval.spel?{spel:forval.spel}:{}};oppen=[tp];ritaTips();laddaButiker().then(()=>T.platsExakt())};
 // Står man inom 200 meter från butiken, med hänsyn till hur säker platsen är, räknas man som på plats.
 window.nyExakt=(la,lo,meter,fel)=>{if(!tp||oppen?.[0]!==tp)return;if(fel||!HB){tp.steg=fel||'miss';return ritaTips()}
@@ -572,9 +574,9 @@ const ritaTips=()=>{const t=tp,s=t.steg;
   const h=el('div','',b,'hyllval');for(const[k,text,under]of[['finns','Det finns kort',''],['lite','Nästan slut',''],['slut','Tomt','']]){const x=el('button',text,h);x.setAttribute('aria-pressed',t.hylla===k);x.dataset.k=k;x.onclick=()=>{t.hylla=k;ritaTips()}}
   const g=rad('Vilket kortspel?','svep');for(const k of[...L.spelen,...Object.keys(SPEL).filter(k=>!L.spelen.includes(k))])chip(g,SPEL[k],t.spel===k,()=>{t.spel=k;if(k!=='pokemon')t.varor.delete('etb');const x=g.scrollLeft;ritaTips();$('blad').querySelector('.svep').scrollLeft=x});
   if(t.hylla!=='slut'){const r=rad('Vad finns? Välj det du ser.');for(const[k,text]of VAD)if(k!=='etb'||t.spel==='pokemon')chip(r,text,t.varor.has(k),()=>{t.varor.has(k)?t.varor.delete(k):t.varor.add(k);ritaTips()})}
-  const v=el('div','',b,'val ett'),k=el('button',t.skickar?'Skickar':t.hylla?'Tipsa jägarna i '+L.stad:'Välj vad du ser först',v,'knapp');k.id='skickatips';k.disabled=!t.hylla||t.skickar;k.onclick=()=>{t.skickar=true;ritaTips();T.tipsa(t.butik,t.spel,t.hylla,JSON.stringify(t.hylla==='slut'?[]:[...t.varor]))};
+  const v=el('div','',b,'val ett'),k=el('button',t.skickar?'Skickar':t.hylla?'Tipsa jägarna '+trakt(butik):'Välj vad du ser först',v,'knapp');k.id='skickatips';k.disabled=!t.hylla||t.skickar;k.onclick=()=>{t.skickar=true;ritaTips();T.tipsa(t.butik,t.spel,t.hylla,JSON.stringify(t.hylla==='slut'?[]:[...t.varor]))};
   el('p','Andra ser butiken, kortspelet och tiden, aldrig vem du är. Tipset försvinner efter 6 timmar.',b,'fin');b.scrollTop=upp};
-window.tipsSvar=fel=>{if(!tp)return;tp.skickar=false;if(fel){sagTill('Tipset gick inte iväg',fel);if(oppen?.[0]===tp)ritaTips();return}stang();tp=null;if(flik!=='spana')till('spana');sagTill('Tack för tipset','Nu ser jägarna nära '+L.stad+' det.')};
+window.tipsSvar=fel=>{if(!tp)return;tp.skickar=false;if(fel){sagTill('Tipset gick inte iväg',fel);if(oppen?.[0]===tp)ritaTips();return}const b=HB.get(tp.butik);stang();tp=null;if(flik!=='spana')till('spana');sagTill('Tack för tipset','Nu ser jägarna '+trakt(b)+' det.')};
 
 // ---- Varan i detalj: alla butiker som har den, billigast först ----
 let oppen=null;
