@@ -70,7 +70,7 @@ def egna_lankar(rot):
 
 
 def prova(url):
-    kod, slut, text = hamta(url)
+    kod, slut, text = hamta(url, storlek=4_000_000 if url in MASTE else 600_000)  # på Play står namnet först långt ner i koden
     if kod == 0:
         return url, "trasig", f"går inte att nå: {slut}"
     if url in BARA_TESTARE and kod == 404:
