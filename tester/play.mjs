@@ -10,7 +10,8 @@ const until=async(f,ms)=>{for(const e=Date.now()+ms;Date.now()<e;await sleep(150
 const skarm=()=>{adb('shell','uiautomator','dump','/sdcard/u.xml');return adb('shell','cat','/sdcard/u.xml')};
 const tryck=async(re,ms=40000)=>{const m=await until(()=>[...skarm().matchAll(/<node [^>]*>/g)].map(n=>n[0]).filter(n=>re.test((n.match(/ text="([^"]*)"/)||[])[1]||'')||re.test((n.match(/content-desc="([^"]*)"/)||[])[1]||'')).at(-1)?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/),ms);
   if(!m)return false;adb('shell','input','tap',String((+m[1]+ +m[3])>>1),String((+m[2]+ +m[4])>>1));return true};
-const krasch=()=>adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,12);
+// Bara krascher i vår app. Emulatorns eget verktyg för att läsa skärmen (uiautomator) kan också krascha.
+const krasch=()=>{const l=adb('logcat','-d').split('\n').filter(l=>/AndroidRuntime/.test(l)),vara=new Set(l.filter(x=>/Process: com\.egmt\.packtown/.test(x)).map(x=>x.trim().split(/\s+/)[2]));return l.filter(x=>vara.has(x.trim().split(/\s+/)[2])||/at com\.egmt/.test(x)).slice(0,12)};
 const ny=async apk=>{try{adb('uninstall',P)}catch{}adb('install','-r',apk);adb('shell','pm','grant',P,'android.permission.POST_NOTIFICATIONS');adb('logcat','-c');adb('shell','am','start','-W','-n',P+'/.MainActivity');await sleep(4000)};
 try{
   if(existsSync('play.apk')){

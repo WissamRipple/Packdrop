@@ -76,6 +76,7 @@ try{
   ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
   ok(!/Kunde inte hämta tips/.test(adb('logcat','-d','-s','Packtown')),'tipsen hämtas');
 }catch(e){ok(false,String(e?.stack||e));try{pic('fel')}catch{}}
-const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime.*(Exception|Error|at com\.egmt)/.test(l)).slice(0,15);
+const rader=adb('logcat','-d').split('\n').filter(l=>/AndroidRuntime/.test(l)),vara=new Set(rader.filter(l=>/Process: com\.egmt\.packtown/.test(l)).map(l=>l.trim().split(/\s+/)[2]));
+const crash=rader.filter(l=>vara.has(l.trim().split(/\s+/)[2])||/at com\.egmt/.test(l)).slice(0,15);
 ok(!crash.length,'inga krascher'+(crash.length?'\n'+crash.join('\n'):''));
 process.exit(bad?1:0);
