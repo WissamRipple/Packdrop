@@ -7,7 +7,6 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,7 +15,7 @@ import java.util.function.Consumer;
 
 /** Tar reda på var telefonen är när man ber om det, en gång i taget. Används bara i fliken Nära. */
 final class Plats {
-    private static final long FARSK = 5 * 60_000L, VANTA = 12_000L;
+    private static final long FARSK = 5 * 60_000L, VANTA = 20_000L;
 
     private Plats() { }
 
@@ -41,12 +40,13 @@ final class Plats {
             return;
         }
         boolean exakt = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        String[] val = {Build.VERSION.SDK_INT >= 31 ? LocationManager.FUSED_PROVIDER : LocationManager.NETWORK_PROVIDER, LocationManager.NETWORK_PROVIDER, exakt ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER};
-        String kalla = null;
-        for (String p : val) if (kalla == null && lm.getAllProviders().contains(p) && lm.isProviderEnabled(p)) kalla = p;
+        // Alla källor som är på frågas samtidigt och den som svarar först gäller. Inomhus är det nätet, utomhus ofta GPS.
+        java.util.List<String> kallor = new java.util.ArrayList<>();
+        for (String p : new String[]{"fused", LocationManager.NETWORK_PROVIDER, exakt ? LocationManager.GPS_PROVIDER : LocationManager.NETWORK_PROVIDER})
+            if (!kallor.contains(p) && lm.getAllProviders().contains(p) && lm.isProviderEnabled(p)) kallor.add(p);
         // En gammal plats duger om ingen ny går att få, men inte från i går.
         Location reserv = sist != null && System.currentTimeMillis() - sist.getTime() < 12 * 3600_000L ? sist : null;
-        if (kalla == null) {
+        if (kallor.isEmpty()) {
             svar.accept(reserv);
             return;
         }
@@ -56,6 +56,7 @@ final class Plats {
             public void onLocationChanged(Location l) {
                 if (klar[0]) return;
                 klar[0] = true;
+                c.getSystemService(LocationManager.class).removeUpdates(this);
                 svar.accept(l);
             }
 
@@ -69,12 +70,10 @@ final class Plats {
             @Override
             public void onProviderDisabled(String p) { }
         };
-        try {
-            lm.requestSingleUpdate(kalla, ly, Looper.getMainLooper());
-        } catch (SecurityException e) {
-            klar[0] = true;
-            svar.accept(reserv);
-            return;
+        for (String p : kallor) {
+            try {
+                lm.requestLocationUpdates(p, 0, 0, ly, Looper.getMainLooper());
+            } catch (SecurityException | IllegalArgumentException ignored) { }  // då får någon av de andra svara
         }
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             if (klar[0]) return;

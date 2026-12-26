@@ -30,9 +30,9 @@ try{
   await js("document.querySelector('[data-f=nara]').click()");await sleep(1200);pic('2e-nara');
   ok(await js("document.querySelectorAll('#narlista .butik').length>=10&&document.querySelector('#franvar').textContent.includes('centrala Göteborg')"),'butiker nära visas utan att platsen delas');
   adb('shell','pm','grant',P,'android.permission.ACCESS_COARSE_LOCATION');adb('shell','pm','grant',P,'android.permission.ACCESS_FINE_LOCATION');
-  try{adb('shell','settings','put','secure','location_mode','3')}catch{}
+  try{adb('shell','cmd','location','set-location-enabled','true')}catch{}
   const fix=()=>adb('emu','geo','fix','12.077','57.487');fix();await js("document.querySelector('#platsknapp').click()");
-  const plats=await until(()=>{fix();return js("/Från din/.test(document.querySelector('#franvar').textContent)")},40000);await sleep(800);pic('2f-nara');
+  const plats=await until(()=>{fix();return js("/Från din/.test(document.querySelector('#franvar').textContent)")},50000);await sleep(800);pic('2f-nara');logg.push(adb('shell','dumpsys','location').split('\n').filter(l=>/provider:|enabled|last location|packtown/i.test(l)).slice(0,24).join('\n'));
   ok(plats,'telefonens plats används: '+await js("document.querySelector('#franvar').textContent+' | '+[...document.querySelectorAll('#narlista .butik')].slice(0,3).map(b=>b.textContent).join(' / ')"));
   await js("document.querySelector('#narlista .butik').click()");await sleep(900);pic('2g-butik');ok(await js("!document.querySelector('#blad').hidden&&!!document.querySelector('#blad a').href"),'butiken öppnas med väg dit');
   adb('shell','input','keyevent','BACK');await sleep(700);
