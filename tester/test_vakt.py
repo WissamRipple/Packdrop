@@ -1,7 +1,7 @@
 import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import vakt
+import sortera, spel, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -9,6 +9,58 @@ def cool(*rader):
     return "<nav><a href='/category/pokmon'>Pokémon</a></nav><div class='grid'>" + "".join(
         f"<div class='p'><a href='/product/{s}'><img src='x.jpg'></a><div><a href='https://www.coolcard.se/product/{s}?ref=1'>{n}</a>"
         f"<span>{pr}</span><em>{l}</em><button>{k}</button></div></div>" for s, n, pr, l, k in rader) + "</div>"
+
+class AndraSpel(unittest.TestCase):
+    def test_ratt_spel(self):
+        for namn, kat, v in (("One Piece Card Game: OP16 - The Time of Battle Booster Box", "", "onepiece"), ("Weiß Schwarz – Frieren Booster Box - Japansk", "", "weiss"), ("Magic: The Gathering - Final Fantasy Play Booster", "Final Fantasy", "magic"),
+                             ("Pixar Characters Booster Pack", "Disney|Weiss Schwarz", "weiss"), ("Final Fantasy TCG - Starter Deck 2025", "", "finalfantasy"), ("Altered TCG: Trial by Frost Booster", "Magic", ""), ("Pitch Black Booster", "Pokemon", ""),
+                             ("Star Wars: Unlimited - Homeworlds Booster Box", "", "starwars"), ("Topps Star Wars Booster", "", "")):
+            self.assertEqual(spel.vilket(namn, kat), v, namn)
+
+    def test_bara_oppnade_paket(self):
+        for namn in ("One Piece Card Game: OP05 Booster Pack", "Yu-Gi-Oh! Dark World Structure Deck", "Lorcana Hyperia City Illumineer's Trove", "Disney Lorcana – Single-Player Starter Deck", "Magic Commander Deck", "Riftbound Proving Grounds"):
+            self.assertTrue(spel.duger(namn), namn)
+        for namn in ("Banpresto One Piece Nami figur box", "One Piece Official Sleeves (70 pack) box", "PSA 10 Luffy OP17 booster", "LEGO One Piece box", "Gatherers Tavern - Magic: DOMARU Box", "Ultra PRO Magic Deck Box", "One Piece booster box case (12)", "Pokémon booster box",
+                     "The Acrylic Box - Case for One Piece Booster Box", "Zoro OP01-025 booster promo", "One Piece Playmat box"):
+            self.assertFalse(spel.duger(namn), namn)
+
+    def test_samma_lada(self):
+        lika = ["One Piece Card Game: Romance Dawn [OP-01] Booster Box (Japansk version)", "One Piece Card Game: OP01 - Romance Dawn Booster Box (JPN)", "One Piece OP-01 – japansk box", "One Piece TCG: Romance Dawn Booster Display (24 packs) (OP-01) - Japansk"]
+        self.assertEqual({spel.tolka("onepiece", n)[2] for n in lika}, {"OP-01 Romance Dawn|ja|box"})
+        self.assertEqual(spel.tolka("onepiece", "One Piece OP01 Romance Dawn Booster Pack (ENG)")[2], "OP-01 Romance Dawn|en|pack")
+        for n in ("One Piece Card Game: OP01 - Romance Dawn Booster Box", "One Piece OP01 Romance Dawn Booster Box Case (JP)", "One Piece OP15/EB04 Booster Box (JP)", "One Piece OPC01 Slim Booster Box (Kinesisk)", "One Piece OP01 Romance Dawn Double Pack box (JP)"):
+            self.assertEqual(spel.tolka("onepiece", n)[2], "", n)  # utan språk, eller något annat än en vanlig låda
+        self.assertEqual(spel.tolka("magic", "Magic Foundations Play Booster"), ("", "", ""))
+
+    def test_sort_och_namn(self):
+        for n, t in (("One Piece OP16 Booster Box", "display"), ("Magic Star Trek Play Booster Display", "display"), ("One Piece OP16 Booster Pack", "booster"), ("Lorcana Starter Deck", "ovrigt"), ("Magic Foundations Bundle", "ovrigt"), ("Star Wars: Unlimited – Twilight (24 boosters)", "display")):
+            self.assertEqual(spel.typ(n), t, n)
+        self.assertEqual(spel.kortnamn("onepiece", "One Piece Card Game: OP16 - The Time of Battle Booster Box"), "OP16 - The Time of Battle Booster Box")
+        self.assertEqual(spel.kortnamn("magic", "MAGIC: THE GATHERING - REALITY FRACTURE PLAY BOOSTER"), "Reality Fracture Play Booster")
+
+    def test_egna_filer(self):
+        import contextlib, io, tempfile
+        p = lambda t, a, ven: {"title": t, "handle": t.lower().replace(" ", "-"), "vendor": ven, "variants": [{"available": a, "price": "89.00"}]}
+        text = json.dumps({"products": [p("Lost Thunder Booster Pack", True, "Pokémon"), p("One Piece OP16 Booster Pack (JP)", True, "Bandai"), p("One Piece Zoro figur box", True, "Bandai")]})
+        v = vakt.andra_shopify(text, B["tcgstore"])
+        self.assertEqual([(x["namn"], x["spel"]) for x in v.values()], [("One Piece OP16 Booster Pack (JP)", "onepiece")])
+        self.assertEqual([x["namn"] for x in vakt.varor_shopify(text, B["tcgstore"]).values()], ["Lost Thunder Booster Pack"])
+        slut = {k: {**x, "lager": False} for k, x in v.items()}
+        with tempfile.TemporaryDirectory() as m, contextlib.redirect_stdout(io.StringIO()):
+            m, bu, fore = Path(m), {"tcgstore": B["tcgstore"]}, vakt.bekrafta
+            las = lambda f, tomt: json.loads((m / f).read_text("utf-8")) if (m / f).exists() else tomt
+            vakt.bekrafta = lambda b, l, h: l
+            try:
+                lager = vakt.andra_spel(m, las, {"tcgstore@x": 1}, bu, [(bu["tcgstore"], slut), (B["coolcard"], OSError("nere"))])
+                self.assertEqual((las("spellarm.json", 0)["larm"], las("spelvaror.json", 0)), ([], []))
+                lager = vakt.andra_spel(m, las, lager, bu, [(bu["tcgstore"], v)])
+            finally:
+                vakt.bekrafta = fore
+            self.assertIn("tcgstore@x", lager)  # Pokémonläget rörs inte
+            l, = las("spellarm.json", 0)["larm"]
+            self.assertEqual((l["rubrik"], l["spel"], l["varor"][0]["namn"], l["varor"][0]["spel"]), ("Tcgstore har fyllt på One Piece", "onepiece", "OP16 Booster Pack (JP)", "onepiece"))
+            self.assertEqual(las("spelvaror.json", 0)[0]["kr"], 89)
+
 
 class Lasa(unittest.TestCase):
     def test_coolcard(self):
@@ -156,7 +208,7 @@ class Jamfora(unittest.TestCase):
             (m / "larm.json").write_text(json.dumps({"larm": gammalt}))
             spara = vakt.skanna, vakt.hamta, vakt.__file__, vakt.time.sleep
             def kor(**l):
-                vakt.skanna = lambda b: {k: {**x, "url": k} for k, x in v(**l).items()}
+                vakt.skanna = lambda b, **_: {k: {**x, "url": k} for k, x in v(**l).items()}
                 with contextlib.redirect_stdout(io.StringIO()): vakt.main(m)
                 return [[x["namn"] for x in y["varor"]] for y in json.loads((m / "larm.json").read_text())["larm"]]
             try:
