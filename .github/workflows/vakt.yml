@@ -34,6 +34,7 @@ jobs:
           cp data/larm.json /tmp/fore.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore.json
           cp data/spellarm.json /tmp/fore-spel.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore-spel.json
           python -u vakt/vakt.py data 2>&1 | tee data/logg.txt
+          python vakt/besked.py data
       - name: Spara läget och larmen
         working-directory: data
         run: |

@@ -1,7 +1,7 @@
 import json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import sortera, spel, tips, vakt
+import besked, sortera, spel, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -9,6 +9,18 @@ def cool(*rader):
     return "<nav><a href='/category/pokmon'>Pokémon</a></nav><div class='grid'>" + "".join(
         f"<div class='p'><a href='/product/{s}'><img src='x.jpg'></a><div><a href='https://www.coolcard.se/product/{s}?ref=1'>{n}</a>"
         f"<span>{pr}</span><em>{l}</em><button>{k}</button></div></div>" for s, n, pr, l, k in rader) + "</div>"
+
+class Besked(unittest.TestCase):
+    def test_en_gang_och_slut(self):
+        b = [{"id": "besked-1", "till": "2026-12-28T20:00:00+01:00", "rubrik": "R", "text": "T", "url": "https://packtown.se/"}]
+        nu, l = 1798300000, [{"id": "x-1", "tid": 1798200000000}]
+        ett = besked.lagg_in(l, b, nu)
+        self.assertEqual([x["id"] for x in ett], ["besked-1", "x-1"])
+        tva = besked.lagg_in([{"id": "x-2", "tid": 1798300500000}, *ett], b, nu + 600)
+        self.assertEqual([(x["id"], x["tid"]) for x in tva], [("x-2", 1798300500000), ("besked-1", 1798300000000), ("x-1", 1798200000000)])  # samma tid, plingar inte igen
+        self.assertEqual([x["id"] for x in besked.lagg_in(tva, b, nu + 9e5)], ["x-2", "x-1"])
+        self.assertFalse(vakt.UTAN.search(json.loads(Path(besked.__file__).with_name("besked.json").read_text("utf-8"))[0]["text"]))
+
 
 class Tips(unittest.TestCase):
     def test_vackning(self):
