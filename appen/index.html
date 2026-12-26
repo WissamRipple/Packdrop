@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Packtown</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Anton;src:url(anton.woff);font-display:block}
+:root{color-scheme:dark;--svart:#000;--yta:#1b1a17;--linje:#3a3832;--text:#fff;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a;--ljusrod:#ff6b5e;--gron:#7ddc6a;
+ --krus:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 50% 0/14px 8px repeat-x}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--svart);color:var(--text);font:16px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body.last{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+h1,h2,h3,p,ul{margin:0;padding:0;list-style:none}
+h1,h2,.logga,.stad b,.siffra,.sett b{font-family:Anton,sans-serif-condensed,"Arial Narrow",sans-serif;font-weight:400;line-height:1.08}
+h2{font-size:27px;padding:34px 20px 14px}
+svg{display:block}a{color:inherit;text-decoration:none}
+.mitt{max-width:1000px;margin:auto}
+.lank{color:var(--gul);font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+
+#topp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 20px;min-height:60px}
+.logga{font-size:27px;display:flex;align-items:center;gap:10px}
+.logga svg{height:27px;width:auto}
+#namn{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;padding:0 14px;border:2px solid var(--linje);border-radius:12px}
+#namn::after{content:"";border:5px solid transparent;border-top:6px solid var(--gul);margin-top:6px}
+#pa{display:block;width:100%;background:var(--rod);color:#fff;font-weight:700;padding:16px 20px}
+#nyversion{display:block;width:100%;background:#fff;color:#000;font-weight:700;padding:14px 20px}
+#puls{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 20px;color:var(--dov);font-size:15px}
+#puls b{color:var(--text)}
+#puls i{flex:none;width:10px;height:10px;border-radius:9px;background:var(--gron)}
+#puls.gammal i{background:var(--gul)}
+#puls svg{margin-left:auto;width:22px;height:22px;fill:none;stroke:var(--gul);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#puls.hamtar svg{animation:snurr .9s linear infinite}@keyframes snurr{to{rotate:360deg}}
+
+/* Den gula ytan är ett boosterpaket: krusad upptill och nertill */
+.gulyta{background:repeating-conic-gradient(from 6deg at 50% 150px,#ffc000 0 12deg,var(--gul) 12deg 24deg);color:#000;position:relative;overflow:hidden}
+.gulyta::before,.gulyta::after{content:"";position:absolute;left:0;right:0;height:8px;background:var(--krus);z-index:1}
+.gulyta::before{top:0}.gulyta::after{bottom:0;transform:scaleY(-1)}
+#senast .bild{position:relative;height:252px;display:block;width:100%}
+.hog{position:relative;overflow:hidden}
+.hog .yta{position:absolute;left:50%;top:50%;background:#fff;border:4px solid #000;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.hog .foto{width:100%;height:100%;padding:9px}
+.hog .m{width:204px;height:204px;margin:-90px 0 0 -102px;transform:rotate(-2.5deg)}
+.hog .v,.hog .h{width:142px;height:158px;margin:-52px 0 0 -178px;transform:rotate(-13deg)}
+.hog .h{margin-left:36px;transform:rotate(12deg)}
+#senast .ord{position:relative;padding:0 20px 32px}
+#senast .ord>p{font-weight:600}
+#senast h1{font-size:clamp(31px,9vw,44px);margin:8px 0 10px;text-wrap:balance}
+#senast .siffra{font-size:30px}
+#senast .rad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:12px;font-weight:700;background:var(--gul);color:#000}
+.gulyta .knapp{background:#000;color:var(--gul)}
+.knapp.ihalig,.gulyta .knapp.ihalig{background:none;border:2px solid currentColor;color:inherit}
+.lapp{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:700;font-size:14px;white-space:nowrap;margin-right:7px}
+.lapp.rod{background:var(--rod);color:#fff}.lapp.svart{background:#000;color:#fff}.lapp.gul{background:var(--gul);color:#000}.lapp.slut{background:var(--linje);color:var(--dov)}
+.gulyta .lapp.gul{background:#fff}.gulyta .lapp.slut{background:rgba(0,0,0,.72);color:#fff}
+
+.tips{margin:22px 20px 0;padding:16px;border:2px dashed #6b6655;border-radius:16px;width:calc(100% - 40px);display:flex;gap:14px;align-items:center}
+.tips svg{width:40px;height:40px;flex:none;fill:none;stroke:var(--rod);stroke-width:2.2;stroke-linecap:round}.tips b{color:var(--gul)}
+.rhuvud{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:34px 20px 14px}
+.rhuvud h2{padding:0}.rhuvud p{color:var(--dov);font-size:14px;margin-top:4px}
+.rhuvud .lank{flex:none;margin-bottom:-10px}
+.rad2{display:flex;gap:14px;overflow-x:auto;padding:0 20px 4px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}
+.rad2::-webkit-scrollbar{display:none}
+.kort{flex:0 0 152px;scroll-snap-align:start;display:flex;flex-direction:column;position:relative}
+.yta{background:#2c2922}.yta:has(.klar){background:#fff}.foto{opacity:0;transition:opacity .18s}.foto.klar{opacity:1}
+.yta .ord{font:400 17px/1.12 Anton,sans-serif;color:var(--dov);text-align:center;padding:6px;overflow-wrap:anywhere}
+.kort .yta{height:152px;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+.kort .foto{width:100%;height:152px;padding:10px}
+.kort b{font-weight:500;font-size:15px;line-height:1.27;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.54em;margin-top:10px}
+.siffra{color:var(--gul);font-size:22px;white-space:nowrap}
+.kort .siffra{margin-top:5px}
+.kort span{color:var(--dov);font-size:14px;line-height:1.35}
+.kort .lapp{position:absolute;left:8px;top:8px;margin:0;line-height:1.4}
+.kort.j .yta{box-shadow:0 0 0 3px var(--rod)}
+.gulyta .siffra{color:#000}
+
+/* Seten som paket */
+.sett{flex:0 0 136px;height:226px;scroll-snap-align:start;position:relative;text-align:center;padding:26px 10px 24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(90deg,var(--b),var(--a) 10%,var(--l) 26%,var(--a) 40%,var(--a) 76%,var(--b));color:var(--c)}
+.sett::before,.sett::after{content:"";position:absolute;left:0;right:0;height:20px;background:var(--krus),repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 2px,rgba(0,0,0,.14) 2px 6px)}
+.sett::before{top:0}.sett::after{bottom:0;transform:scaleY(-1)}
+.sett .yta{width:104px;height:92px;border-radius:10px;overflow:hidden;display:grid;place-items:center;flex:none}.sett .foto{width:104px;height:92px;padding:5px}
+.sett b{font-size:18px;line-height:1.14;text-wrap:balance}
+.sett span{font-size:13px;font-weight:700;line-height:1.25}
+
+.chips{display:flex;gap:9px;flex-wrap:wrap;padding:0 20px}
+.chips.svep{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips.svep::-webkit-scrollbar{display:none}
+.chips button{min-height:44px;padding:0 15px;border:2px solid var(--linje);border-radius:12px;font-weight:600;flex:none}
+.chips [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}
+.hjalp{color:var(--dov);font-size:15px;padding:12px 20px 0}
+#lista{padding:0 20px}
+.vara{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linje);width:100%}
+#hylla{padding:0 20px}
+.vara .yta{width:62px;height:62px;border-radius:10px;display:grid;place-items:center;overflow:hidden}.vara .yta .ord{font-size:12px}
+.foto{background:#fff;display:block;object-fit:contain}.vara .foto{width:62px;height:62px;padding:4px}
+.vara b{font-weight:500;line-height:1.27;display:block}
+.vara span{color:var(--dov);font-size:14px;display:block;line-height:1.4}
+.vara .lapp{display:inline-block;font-size:13px;padding:1px 7px;margin:5px 0 0}
+.vara .hoger{text-align:right}
+.vara .siffra{font-size:19px}
+.vara.borta .yta{opacity:.45}.vara.borta b,.vara.borta .siffra{color:var(--dov)}
+.tomt{background:var(--yta);border-radius:16px;padding:20px;color:var(--dov)}
+.falt{display:flex;gap:9px;padding:0 20px 14px}
+input,select{width:100%;min-height:52px;padding:0 16px;font:inherit;font-size:17px;color:var(--text);background:var(--yta);border:2px solid var(--linje);border-radius:12px}
+input::placeholder{color:var(--dov)}input:focus,select:focus{outline:0;border-color:var(--gul)}
+.radtva{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px 6px;color:var(--dov);font-size:15px}
+.radtva select{width:auto;min-height:44px;font-size:15px;padding:0 10px;flex:none}
+#settval{margin:0 20px 16px;padding:20px 18px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;position:relative}
+#settval h2{padding:0;font-size:30px}#settval p{font-weight:600}
+#settval .bort{color:#000;grid-row:1/3;grid-column:2;align-self:start}#settval .knapp{grid-column:1/3;margin-top:8px;justify-self:start}
+#merhylla,#merdrops{margin:12px 20px 0}
+#jakter{padding:0 20px;display:grid;gap:10px}
+.jakt{background:var(--yta);border-radius:16px;padding:12px 6px 12px 16px;display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}
+.jakt>button:first-child{min-height:44px}.jakt b{display:block;font-size:17px;line-height:1.25}.jakt span{font-size:14px;color:var(--dov)}.jakt span.finns{color:var(--gul);font-weight:700}
+.jakt .tak{grid-column:1/3;display:flex;align-items:center;gap:9px;margin-top:8px;padding-right:10px;font-size:15px;color:var(--dov)}
+.jakt .tak input{width:104px;min-height:44px;font-size:16px;padding:0 12px;background:#000}
+.bort{width:44px;height:44px;font-size:24px;text-align:center;color:var(--dov);flex:none}
+.reglage{display:flex;justify-content:space-between;align-items:center;gap:16px;width:calc(100% - 40px);margin:0 20px;padding:14px 0;min-height:56px;border-bottom:1px solid var(--linje)}
+.reglage span{display:block;color:var(--dov);font-size:14px}
+.reglage::after{content:"";flex:none;width:52px;height:30px;border-radius:99px;background:radial-gradient(circle at 15px 50%,#fff 10px,transparent 11px) #4a473f}
+.reglage[aria-checked=true]::after{background:radial-gradient(circle at 37px 50%,#000 10px,transparent 11px) var(--gul)}
+#butiker{padding:0 20px}
+#butiker a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--linje)}
+#butiker span{display:block;color:var(--dov);font-size:14px}
+#butiker i{font-style:normal;text-align:right;color:var(--dov);font-size:14px;flex:none}
+#butiker i.fel{color:var(--ljusrod)}
+.fot{padding:24px 20px 10px;color:var(--dov);font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+#hem{padding-bottom:96px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid var(--linje);z-index:2}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);max-width:560px;margin:auto}
+nav button{min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;font-weight:600;color:var(--dov)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+nav [aria-current=page]{color:var(--gul)}
+
+/* Varan i detalj */
+#skugga{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:3;animation:tona .2s}
+#blad{position:fixed;left:0;right:0;bottom:0;max-width:620px;max-height:90vh;margin:auto;overflow-y:auto;overscroll-behavior:contain;background:var(--yta);z-index:4;padding-bottom:24px;animation:upp .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes upp{from{transform:translateY(60%)}}@keyframes tona{from{opacity:0}}
+#blad .topp{padding:26px 20px 26px;display:grid;grid-template-columns:116px 1fr;gap:16px;align-items:center}
+#blad .yta{width:116px;height:132px;border:4px solid #000;border-radius:14px;display:grid;place-items:center;overflow:hidden}
+#blad .yta .foto{width:108px;height:124px;padding:6px}
+#blad h2{padding:0;font-size:25px;text-wrap:balance}#blad .topp p{font-weight:600;margin-top:6px}
+#blad .stang{position:absolute;right:6px;top:12px;color:#000;font-size:28px;z-index:2}
+#blad .kopa{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:18px 20px 4px}
+#blad .kopa .siffra{font-size:38px;line-height:1}#blad .kopa span{color:var(--dov)}
+#blad .val{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px 0}
+#blad .val .pa{background:var(--rod);border-color:var(--rod);color:#fff}
+.linje{padding:26px 30px 0}.linje svg{width:100%;height:52px;overflow:visible}
+#blad h3{font-size:16px;padding:22px 20px 4px}
+#blad .hos{padding:0 20px}
+#blad .hos a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid var(--linje)}
+#blad .hos span{color:var(--dov);font-size:14px;display:block}#blad .hos .siffra{font-size:19px}
+#blad .hos a:not(:first-child) .siffra{color:var(--text)}
+#blad .fin{color:var(--dov);font-size:14px;padding:14px 20px 0}
+
+#val .gulyta{padding:16px 20px 34px}
+#val .stadbild{height:236px;margin:0 -20px 14px}
+#val .stadbild>svg{width:auto;height:212px;margin:14px auto 0}
+#val .yta{animation:res .5s cubic-bezier(.2,1.3,.4,1) backwards}#val .v{animation-delay:.08s}#val .h{animation-delay:.16s}
+@keyframes res{from{transform:translateY(130%)}}
+#val h1{font-size:clamp(38px,11.5vw,56px)}
+#val .gulyta p{font-weight:500;margin-top:8px;max-width:34ch}
+#stader{padding:0 20px 30px}.sokrad{padding:18px 20px 4px}
+.stad{display:block;width:100%;padding:13px 0;border-bottom:1px solid var(--linje)}
+.stad b{display:block;font-size:30px;color:var(--gul)}
+.stad span{color:var(--dov);font-size:15px}
+#notis{position:fixed;z-index:5;top:12px;left:12px;right:12px;max-width:480px;margin:auto;background:#fff;color:#000;border-radius:20px;padding:14px 18px;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;animation:ner .35s ease-out}
+#notis svg{width:40px;height:46px}#notis b{display:block}
+@keyframes ner{from{transform:translateY(-140%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(min-width:700px){
+ .delad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ .delad #dropdel>h2:first-child,.delad #dropdel>#forsta:first-child .rhuvud:first-child{padding-top:0}
+ #hylla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}#hylla .tomt{grid-column:1/3}
+ .kort{flex-basis:176px}.kort .yta,.kort .foto{height:176px}
+ #blad{bottom:24px;border-radius:0}
+ #stader{columns:2;column-gap:32px}.stad{break-inside:avoid}}
+
+.om{padding:14px 20px 10px;color:var(--dov);font-size:14px;line-height:1.45}.om .lank{margin-right:22px;font-size:15px}
+
+/* Nära */
+.fran{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 20px 14px;color:var(--dov);font-size:15px}.fran b{color:var(--text)}
+.fran .knapp{min-height:44px;padding:0 15px;flex:none;font-size:15px}
+#narkort{padding:30px 20px 30px}#narkort h1{font-size:clamp(33px,9.500vw,46px);margin:14px 0 6px;text-wrap:balance}#narkort>p{font-weight:600}
+#narkort .rad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+#narkort .vara{border-color:rgba(0,0,0,.25);grid-template-columns:58px 1fr auto}#narkort .vara span{color:#000}#narkort .vara .yta{width:58px;height:58px;background:#fff}#narkort .vara .foto{width:58px;height:58px}
+#narkort .varor{margin-top:14px;border-top:1px solid rgba(0,0,0,.25)}
+#f-nara .radtva h2{padding:16px 0 8px;color:var(--text)}
+#narlista{padding:8px 20px 0}
+.butik{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid var(--linje)}
+.butik .km{font:400 22px/1 Anton,sans-serif;color:var(--gul);text-align:right}.butik .km small{display:block;font:500 13px/1.4 Roboto,sans-serif;color:var(--dov)}
+.butik b{display:block;line-height:1.27}.butik span{display:block;color:var(--dov);font-size:14px;line-height:1.4}
+.butik i{font-style:normal;font-size:14px;font-weight:700;color:var(--dov);text-align:right}.butik i.har{background:var(--gul);color:#000;border-radius:8px;padding:5px 9px}
+#mernara{margin:12px 20px 0}
+.narmast{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:calc(100% - 40px);margin:22px 20px 0;padding:14px 16px;background:var(--yta);border-radius:16px}
+.narmast svg{width:30px;height:30px;fill:none;stroke:var(--gul);stroke-width:2.2;stroke-linejoin:round}.narmast span{display:block;color:var(--dov);font-size:14px}.narmast .siffra{font-size:20px}
+.narmast+.tips{margin-top:12px}
+#blad .topp.enkel{grid-template-columns:1fr;padding-right:56px}#blad .varor{padding:6px 20px 0}
+#blad .varor .yta{width:62px;height:62px;border:0;border-radius:10px;background:#fff}#blad .varor .yta .foto{width:62px;height:62px;padding:4px}
+.hjalpa{display:flex;gap:12px;padding:14px 20px 10px}.hjalpa .knapp{flex:1;text-align:center;justify-content:center}
+.lankrad{border-bottom:1px solid var(--linje)}.lankrad::after{content:none!important}.lankrad svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--gul);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* Spana */
+nav .fem{grid-template-columns:repeat(5,1fr)}nav .fem button{font-size:13px}
+#spanakort{padding:30px 20px 30px}#spanakort h1{font-size:clamp(33px,9.500vw,46px);margin:12px 0 6px;text-wrap:balance}#spanakort>p{font-weight:600}
+#spanakort .rad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tipsa{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:center;width:calc(100% - 40px);margin:20px 20px 0;padding:16px;background:var(--rod);border-radius:16px}
+.tipsa svg{width:52px;height:52px;padding:13px;border-radius:12px;background:#000;fill:none;stroke:var(--gul);stroke-width:3.4;stroke-linecap:round}.tipsa b{display:block;font-size:19px;line-height:1.25}.tipsa span{display:block;font-size:15px;line-height:1.35;margin-top:2px}
+.uppdat{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:0 20px;margin-top:8px;color:var(--dov);font-size:15px}.uppdat svg{width:22px;height:22px;fill:none;stroke:var(--gul);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.uppdat.hamtar svg{animation:snurr .9s linear infinite}
+#f-spana h2{padding-top:14px}#spanalista,#spanalangt{padding:0 20px}#spanalangt h2{padding:34px 0 8px}
+#settrad+#narmast:not([hidden]){margin-top:12px}
+#blad .settrad{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;margin:0 20px;padding:16px 0;border-bottom:1px solid var(--linje)}#blad .settrad b{display:block;line-height:1.3}#blad .settrad div>span{display:block;color:var(--dov);font-size:15px;margin-top:3px}#blad .settrad .lapp{margin:2px 0 0}
+.hyllval{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:20px 20px 0}.hyllval button{min-height:84px;border-radius:14px;border:2px solid var(--linje);text-align:center;font:400 20px/1.12 Anton,sans-serif;padding:8px 6px}
+.hyllval [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}.hyllval [data-k=slut][aria-pressed=true]{background:var(--rod);border-color:var(--rod);color:#fff}
+#blad .val.ett{grid-template-columns:1fr;padding-top:24px}#blad .knapp:disabled{background:var(--linje);color:var(--dov)}
+#blad .chips{padding-top:6px}.letar{height:6px;margin:26px 20px 30px;border-radius:9px;background:linear-gradient(90deg,var(--linje) 40%,var(--gul) 50%,var(--linje) 60%) 0/250% 100%;animation:letar 1.2s linear infinite}@keyframes letar{from{background-position:125% 0}to{background-position:-125% 0}}
+#val .mitt>h2{padding:26px 20px 12px}#val .mitt>h2+.sokrad{padding-top:0}
+</style></head><body>
+<main id="val" hidden>
+  <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild hog" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj kortspel och stad, så plingar det när en butik där fyller på.</p></div></div>
+  <div class="mitt"><h2>Vilka kortspel?</h2><div class="chips svep" id="valspel"></div><h2>Vilken stad?</h2><div class="sokrad"><input id="sok" type="search" placeholder="Sök bland 311 orter" aria-label="Sök din ort" autocomplete="off"></div><div id="stader"></div></div>
+</main>
+<main id="hem" hidden><div class="mitt">
+  <div id="topp"><div class="logga" data-marke="#ffd500"></div><button id="namn" aria-label="Byt stad"></button></div>
+  <button id="pa" hidden>Notiser är avstängda. Tryck här för att slå på dem.</button>
+  <div id="f-drops"><button id="nyversion" hidden>Ny version av Packtown finns. Tryck här för att uppdatera.</button>
+  <button id="puls" aria-label="Uppdatera"><i></i><span id="kollat"></span><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4h-4"/></svg></button>
+  <div class="delad">
+    <div><section id="senast" class="gulyta"></section><button id="settrad" class="narmast" hidden></button><button id="narmast" class="narmast" hidden></button><button id="tips" class="tips" hidden></button></div>
+    <div id="dropdel"><h2 id="listrubrik">Senaste drops</h2><div id="lista"></div><button id="merdrops" class="lank" hidden></button><div id="forsta"></div></div>
+  </div><div id="hyllor"></div></div>
+  <div id="f-spana" hidden>
+    <section id="spanakort" class="gulyta"></section>
+    <button id="tipsa" class="tipsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><div><b>Ser du kort i en butik?</b><span>Tipsa jägarna nära dig, så hinner fler dit.</span></div></button>
+    <button id="spananytt" class="uppdat"><span></span><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4h-4"/></svg></button>
+    <h2 id="spanarubrik">Sett nära dig</h2><div id="spanalista"></div><div id="spanalangt"></div>
+    <p class="hjalp">Bara den som står i butiken kan tipsa. Varje tips visar hur gammalt det är och hur många som sett samma sak. Butiksnamn © OpenStreetMap-bidragsgivare.</p>
+  </div>
+  <div id="f-nara" hidden>
+    <div class="fran"><span id="franvar"></span><button id="platsknapp" class="knapp"></button></div>
+    <section id="narkort" class="gulyta"></section>
+    <div class="radtva"><h2>Butiker nära dig</h2></div><div class="chips svep" id="nartyper"></div>
+    <div id="narlista"></div><button id="mernara" class="lank" hidden>Visa fler</button>
+    <p class="hjalp" id="narhjalp"></p>
+  </div>
+  <div id="f-lager" hidden>
+    <h2 id="lagerrubrik">Hitta kort i lager</h2>
+    <div id="settval" class="gulyta" hidden></div>
+    <div class="falt"><input id="sokvara" type="search" placeholder="Sök set, produkt eller butik" aria-label="Sök set, produkt eller butik" autocomplete="off"></div>
+    <div class="chips svep" id="lagerspel" style="padding-bottom:9px"></div><div class="chips svep" id="lagertyper"></div><div class="chips svep" id="lagersprak" style="padding-top:9px"></div>
+    <div class="radtva"><span id="antal"></span><select id="ordning" aria-label="Sortera"><option value="kr">Billigast</option><option value="butiker">Flest butiker</option><option value="namn">Namn</option></select></div>
+    <div id="hylla"></div><button id="merhylla" class="lank" hidden>Visa fler</button>
+  </div>
+  <div id="f-jakt" hidden><div class="delad">
+    <div>
+      <h2>Vilka kortspel?</h2><div class="chips" id="spelval"></div>
+      <h2>Vad jagar du?</h2>
+      <form class="falt" id="nyjakt"><input id="jaktord" placeholder="Prismatic, OP-16" aria-label="Vad jagar du?" autocomplete="off" maxlength="60"><button class="knapp">Jaga</button></form>
+      <div id="jakter"></div><div class="chips" id="forslag" style="padding-top:12px"></div>
+      <p class="hjalp">Det du jagar larmar alltid, även om du valt bort varutypen nedan.</p>
+      <div style="height:14px"></div>
+      <button class="reglage" role="switch" id="jaktbara"><div><b>Bara det jag jagar</b><span>Tyst om allt annat</span></div></button>
+      <button class="reglage" role="switch" id="tipsval"><div><b>Tips från andra jägare</b><span id="tipstext"></span></div></button>
+      <button class="reglage" role="switch" id="tyst"><div><b>Tysta nätter</b><span>Inget ljud mellan 22 och 07</span></div></button>
+      <h2>Vilka varor?</h2><div class="chips" id="typer"></div>
+      <h2>Var ska vi leta?</h2><div class="chips" id="var"></div><p class="hjalp" id="typhjalp"></p>
+    </div>
+    <div>
+      <h2 id="butikrubrik"></h2><div id="butiker"></div>
+      <div class="fot"><span>Så här låter det när något droppar.</span><button id="testa" class="knapp ihalig" style="color:var(--gul);flex:none">Testa en notis</button></div>
+      <h2>Gör Packtown bättre</h2><p class="hjalp" style="margin-top:0">Är något fel, eller saknas en butik? Skriv en rad, så läser vi den.</p><div class="hjalpa"><button id="tyck" class="knapp">Tyck till</button><button id="bjud" class="knapp ihalig">Bjud in en vän</button></div>
+      <h2>Mer för samlare</h2><button id="rarefinds" class="reglage lankrad"><div><b>RareFinds</b><span>Skanna dina köpta kort till en digital portfölj. Görs av vänner till oss.</span></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+      <div class="om"><p>Packtown är en fristående app och hör inte ihop med The Pokémon Company, Bandai, Bushiroad, Wizards of the Coast eller någon annan som gör samlarkort. Kolla alltid pris och lager hos butiken. Kartdata © OpenStreetMap-bidragsgivare.</p><button id="policy" class="lank">Integritetspolicy</button><button id="annonsval" class="lank" hidden>Annonsval</button></div>
+    </div>
+  </div></div>
+  <nav aria-label="Flikar"><div>
+    <button data-f="drops"><svg viewBox="0 0 24 24"><path d="M6 21V5l2-2 2 2 2-2 2 2 2-2 2 2v16z"/><path d="M12 9l3 4-3 4-3-4z"/></svg>Drops</button>
+    <button data-f="spana" id="n-spana" hidden><svg viewBox="0 0 24 24"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Spana</button>
+    <button data-f="nara"><svg viewBox="0 0 24 24"><path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z"/><path d="M12 6.500l2.2 3-2.2 3-2.2-3z"/></svg>Nära</button>
+    <button data-f="lager"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Hitta</button>
+    <button data-f="jakt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Min jakt</button>
+  </div></nav>
+</div></main>
+<div id="skugga" hidden></div><section id="blad" role="dialog" aria-modal="true" aria-labelledby="bladnamn" hidden></section>
+<div id="notis" role="status" hidden></div>
+<script>{
+// Butiker som ligger i staden. Åhléns finns i alla i STADER.
+const FINNS={'TCG Picks':['Göteborg'],'Coolcard':['Göteborg','Stockholm','Karlstad'],'Mystery Shack':['Göteborg'],'SF Bokhandeln':['Göteborg','Stockholm','Malmö','Linköping'],"Dragon's Lair":['Stockholm'],'Speltrollet':['Stockholm'],'Swepoke':['Malmö'],'Spelgalaxen':['Malmö'],'MTGbutiken':['Örebro'],'World of Board Games':['Umeå'],'Röda Goblinen':['Västerås'],'RGB Kingz':['Helsingborg'],'Kortarkivet':['Halmstad']};
+const STORA=['Göteborg','Stockholm','Malmö','Uppsala','Linköping','Örebro','Karlstad','Umeå'];
+const STADER=[...STORA,...'Bollnäs Eskilstuna Falun Gävle Halmstad Helsingborg Jönköping Kalmar Karlskrona Katrineholm Kristianstad Lidköping Luleå Lund Mora Norrköping Norrtälje Nyköping Piteå Skellefteå Skövde Sundsvall Trollhättan Visby Västerås Växjö Ängelholm Östersund'.split(' ')];
+// Orter utan egna vaktade butiker men med en stad inom ungefär fyra mil. De får larm därifrån också.
+const NARA={'Alingsås':'Göteborg','Alvesta':'Växjö','Arlöv':'Malmö','Bjuv':'Helsingborg','Boden':'Luleå','Bollebygd':'Göteborg','Borlänge':'Falun','Broby':'Kristianstad','Bromölla':'Kristianstad','Brunflo':'Östersund','Bålsta':'Stockholm','Båstad':'Ängelholm','Danderyd':'Stockholm','Edsbyn':'Bollnäs','Ekerö':'Stockholm','Enköping':'Västerås','Eslöv':'Lund','Falkenberg':'Halmstad','Falköping':'Skövde','Finspång':'Norrköping','Fjugesta':'Örebro','Flen':'Katrineholm','Forshaga':'Karlstad','Färjestaden':'Kalmar','Gagnef':'Falun','Gammelstad':'Luleå','Grums':'Karlstad','Gränna':'Jönköping','Grästorp':'Trollhättan','Gustavsberg':'Stockholm','Götene':'Lidköping','Habo':'Jönköping','Hallsberg':'Örebro','Hallstahammar':'Västerås','Hallstavik':'Norrtälje','Haninge':'Stockholm','Hjo':'Skövde','Holmsund':'Umeå','Huddinge':'Stockholm','Huskvarna':'Jönköping','Hässleholm':'Kristianstad','Höganäs':'Helsingborg|Ängelholm','Höllviken':'Malmö','Hörby':'Lund','Höör':'Lund','Jakobsberg':'Stockholm','Kil':'Karlstad','Kilafors':'Bollnäs','Kista':'Stockholm','Klippan':'Helsingborg|Ängelholm','Knivsta':'Uppsala','Kristinehamn':'Karlstad','Krokom':'Östersund','Kumla':'Örebro','Kungsbacka':'Göteborg','Kungsängen':'Stockholm','Kungsör':'Eskilstuna|Västerås','Kungälv':'Göteborg','Kävlinge':'Lund','Köping':'Västerås','Laholm':'Halmstad','Landskrona':'Helsingborg','Landvetter':'Göteborg','Leksand':'Falun','Lerum':'Göteborg','Lidingö':'Stockholm','Lilla Edet':'Trollhättan','Lindesberg':'Örebro','Lomma':'Malmö|Lund','Mariestad':'Skövde','Matfors':'Sundsvall','Mjölby':'Linköping','Mullsjö':'Jönköping','Märsta':'Stockholm|Uppsala','Mölndal':'Göteborg','Mölnlycke':'Göteborg','Mörbylånga':'Kalmar','Nacka':'Stockholm','Nora':'Örebro','Nossebro':'Trollhättan|Lidköping','Nybro':'Kalmar','Nykvarn':'Stockholm','Nödinge':'Göteborg','Ockelbo':'Gävle','Orsa':'Mora','Oxelösund':'Nyköping','Partille':'Göteborg','Perstorp':'Ängelholm','Ronneby':'Karlskrona','Rättvik':'Mora','Sala':'Västerås','Salem':'Stockholm','Sandviken':'Gävle','Sjöbo':'Lund','Skara':'Lidköping|Skövde','Skoghall':'Karlstad','Skurup':'Malmö','Skutskär':'Gävle','Skärhamn':'Göteborg','Sollentuna':'Stockholm','Solna':'Stockholm','Staffanstorp':'Malmö|Lund','Stenungsund':'Göteborg','Storvreta':'Uppsala','Strängnäs':'Eskilstuna','Sundbyberg':'Stockholm','Surahammar':'Västerås','Svalöv':'Helsingborg','Svedala':'Malmö','Säter':'Falun','Sävar':'Umeå','Söderhamn':'Bollnäs','Söderköping':'Norrköping','Södertälje':'Stockholm','Södra Sandby':'Lund','Sölvesborg':'Kristianstad','Tibro':'Skövde','Tidaholm':'Skövde','Timrå':'Sundsvall','Torshälla':'Eskilstuna','Torslanda':'Göteborg','Trelleborg':'Malmö','Tumba':'Stockholm','Tyresö':'Stockholm','Täby':'Stockholm','Uddevalla':'Trollhättan','Upplands Väsby':'Stockholm','Ursviken':'Skellefteå','Vaggeryd':'Jönköping','Valbo':'Gävle','Vallentuna':'Stockholm','Vara':'Lidköping','Vaxholm':'Stockholm','Vellinge':'Malmö','Vingåker':'Katrineholm','Vänersborg':'Trollhättan','Vännäs':'Umeå','Åhus':'Kristianstad','Åkersberga':'Stockholm','Åstorp':'Helsingborg|Ängelholm','Åtvidaberg':'Linköping','Öckerö':'Göteborg','Öjebyn':'Piteå','Örkelljunga':'Ängelholm'};
+const OVRIGA='Aneby|Arboga|Arjeplog|Arvidsjaur|Arvika|Askersund|Avesta|Bengtsfors|Bergsjö|Bjurholm|Borgholm|Borås|Boxholm|Bräcke|Charlottenberg|Degerfors|Dorotea|Ed|Eksjö|Emmaboda|Fagersta|Filipstad|Färgelanda|Gislaved|Gnesta|Gnosjö|Gullspång|Gällivare|Hagfors|Hammarstrand|Haparanda|Heby|Hedemora|Henån|Herrljunga|Hofors|Hudiksvall|Hultsfred|Hyltebruk|Hällefors|Härnösand|Högsby|Jokkmokk|Kalix|Karlsborg|Karlshamn|Karlskoga|Kinna|Kiruna|Kisa|Kopparberg|Kramfors|Kungshamn|Laxå|Lessebo|Ljungby|Ljusdal|Ludvika|Lycksele|Lysekil|Malung|Malå|Markaryd|Mellerud|Motala|Munkedal|Munkfors|Mönsterås|Norberg|Nordmaling|Norsjö|Nynäshamn|Nässjö|Olofström|Osby|Oskarshamn|Pajala|Robertsfors|Simrishamn|Skinnskatteberg|Smedjebacken|Sollefteå|Sorsele|Storfors|Storuman|Strömstad|Strömsund|Sunne|Sveg|Svenljunga|Svenstavik|Säffle|Sävsjö|Tanumshede|Tierp|Tingsryd|Tomelilla|Torsby|Torsås|Tranemo|Tranås|Trosa|Töreboda|Ulricehamn|Vadstena|Valdemarsvik|Vansbro|Varberg|Vetlanda|Vilhelmina|Vimmerby|Vindeln|Värnamo|Västervik|Vårgårda|Ystad|Älmhult|Älvdalen|Älvsbyn|Åmål|Ånge|Åre|Årjäng|Åseda|Åsele|Ödeshög|Örnsköldsvik|Österbymo|Östhammar|Överkalix|Övertorneå'.split('|');
+const orterFor=s=>[s,...(NARA[s]?.split('|')||[])];
+const vadFinns=s=>{if(NARA[s])return'Nätbutiker och butikerna i '+NARA[s].split('|').join(' och ');if(!STADER.includes(s))return'Larm från alla nätbutiker';const l=['Åhléns',...Object.keys(FINNS).filter(b=>FINNS[b].includes(s))];return l.length>1?l.slice(0,-1).join(', ')+' och '+l.at(-1):l[0]};
+// Butik, ort eller varuhus, adress, läge, butikens egen sida. Kartdata © OpenStreetMap-bidragsgivare.
+const PLATSER=[["Åhléns","Bollnäs","Långgatan 22, 821 43 Bollnäs",61.3485,16.3964,"https://www.ahlens.se/varuhus/bollnas"],["Åhléns","Eskilstuna","Kungsgatan 29, 632 20 Eskilstuna",59.3714,16.5106,"https://www.ahlens.se/varuhus/eskilstuna"],["Åhléns","Falun","Holmgatan 16, 791 71 Falun",60.6053,15.6339,"https://www.ahlens.se/varuhus/falun"],["Åhléns","Gävle","Drottninggatan 16, 801 35 Gävle",60.6743,17.143,"https://www.ahlens.se/varuhus/gavle"],["Åhléns","Göteborg City","Nordstan, Östra Hamngatan 18, 411 05 Göteborg",57.7088,11.968,"https://www.ahlens.se/varuhus/goteborg-city-nordstan"],["Åhléns","Göteborg Kungsgatan","Kungsgatan 35, 411 15 Göteborg",57.7042,11.9652,"https://www.ahlens.se/varuhus/goteborg-kungsgatan"],["Åhléns","Göteborg Partille","Allum, Nils Henrikssons väg 3, 433 35 Partille",57.7365,12.1046,"https://www.ahlens.se/varuhus/goteborg-partille"],["Åhléns","Göteborg Västra Frölunda","Frölunda torg, 421 42 Göteborg",57.6509,11.9133,"https://www.ahlens.se/varuhus/goteborg-vastra-frolunda"],["Åhléns","Halmstad","Brogatan 12-14, 302 42 Halmstad",56.6746,12.8564,"https://www.ahlens.se/varuhus/halmstad"],["Åhléns","Helsingborg Väla","Väla Centrum, 260 36 Ödåkra",56.0914,12.7598,"https://www.ahlens.se/varuhus/helsingborg-vala"],["Åhléns","Jönköping","Östra Storgatan 34, 550 21 Jönköping",57.782,14.1749,"https://www.ahlens.se/varuhus/jonkoping"],["Åhléns","Jönköping Asecs","Bataljonsgatan 5, 553 05 Jönköping",57.7755,14.2043,"https://www.ahlens.se/varuhus/jonkoping-asecs"],["Åhléns","Kalmar","Norra Långgatan 27, 392 32 Kalmar",56.6646,16.3643,"https://www.ahlens.se/varuhus/kalmar"],["Åhléns","Karlskrona","Ronnebygatan 34-36, 371 13 Karlskrona",56.1624,15.5882,"https://www.ahlens.se/varuhus/karlskrona"],["Åhléns","Karlstad","Järnvägsgatan 3, 652 25 Karlstad",59.3792,13.499,"https://www.ahlens.se/varuhus/karlstad"],["Åhléns","Katrineholm","Köpmangatan 18, 641 30 Katrineholm",58.9955,16.2068,"https://www.ahlens.se/varuhus/katrineholm"],["Åhléns","Kristianstad","Östra Storgatan 63, 291 31 Kristianstad",56.0293,14.1577,"https://www.ahlens.se/varuhus/kristianstad"],["Åhléns","Lidköping","Sveagatan 23, 531 31 Lidköping",58.5034,13.1538,"https://www.ahlens.se/varuhus/lidkoping"],["Åhléns","Linköping","Storgatan 11-13, 582 23 Linköping",58.4114,15.627,"https://www.ahlens.se/varuhus/linkoping"],["Åhléns","Luleå","Storgatan 41, 972 31 Luleå",65.5844,22.1525,"https://www.ahlens.se/varuhus/lulea"],["Åhléns","Lund","Stortorget 4, 222 23 Lund",55.7028,13.1924,"https://www.ahlens.se/varuhus/lund"],["Åhléns","Malmö City","Södergatan 17, 211 34 Malmö",55.6039,13.0011,"https://www.ahlens.se/varuhus/malmo-city"],["Åhléns","Mora","Kyrkogatan 19, 792 30 Mora",61.0048,14.5383,"https://www.ahlens.se/varuhus/mora"],["Åhléns","Norrköping","Prästgatan 22, 602 32 Norrköping",58.5879,16.1906,"https://www.ahlens.se/varuhus/norrkoping"],["Åhléns","Norrköping Ingelsta","Koppargatan 20, 602 23 Norrköping",58.6183,16.157,"https://www.ahlens.se/varuhus/norrkoping-ingelsta"],["Åhléns","Norrtälje","Tullportsgatan 16, 761 30 Norrtälje",59.7572,18.6999,"https://www.ahlens.se/varuhus/norrtalje"],["Åhléns","Nyköping","Västra Storgatan 13, 611 30 Nyköping",58.752,17.0038,"https://www.ahlens.se/varuhus/nykoping"],["Åhléns","Piteå","Storgatan 46, 941 32 Piteå",65.3163,21.4821,"https://www.ahlens.se/varuhus/pitea"],["Åhléns","Skellefteå","Nygatan 46, 931 31 Skellefteå",64.7502,20.9537,"https://www.ahlens.se/varuhus/skelleftea"],["Åhléns","Skövde","Hertig Johans Torg 4, 541 30 Skövde",58.39,13.845,"https://www.ahlens.se/varuhus/skovde"],["Åhléns","Stockholm Bromma","Ulvsundavägen 185, 168 67 Bromma",59.355,17.9569,"https://www.ahlens.se/varuhus/stockholm-bromma"],["Åhléns","Stockholm City","Klarabergsgatan 50, 101 29 Stockholm",59.3323,18.0615,"https://www.ahlens.se/varuhus/stockholm-city"],["Åhléns","Stockholm Danderyds Centrum","Danderyds Centrum, 182 31 Danderyd",59.3984,18.0364,"https://www.ahlens.se/varuhus/stockholm-danderyds-centrum"],["Åhléns","Stockholm Farsta","Farsta Plan 29, 123 47 Farsta",59.2434,18.0922,"https://www.ahlens.se/varuhus/stockholm-farsta"],["Åhléns","Stockholm Fridhemsplan","Drottningholmsvägen 18, 112 42 Stockholm",59.3321,18.0274,"https://www.ahlens.se/varuhus/stockholm-fridhemsplan"],["Åhléns","Stockholm Mall of Scandinavia","Stjärntorget 2, 169 79 Solna",59.3712,18.0037,"https://www.ahlens.se/varuhus/stockholm-mall-of-scandinavia"],["Åhléns","Stockholm Odenplan","Odengatan 71-73, 113 22 Stockholm",59.3426,18.0505,"https://www.ahlens.se/varuhus/stockholm-odenplan"],["Åhléns","Stockholm Sickla","Sickla Galleria, Simbagatan 16, 131 34 Nacka",59.3057,18.1244,"https://www.ahlens.se/varuhus/stockholm-sickla"],["Åhléns","Stockholm Skanstull","Ringvägen 100, 118 60 Stockholm",59.3075,18.0764,"https://www.ahlens.se/varuhus/stockholm-skanstull"],["Åhléns","Stockholm Skärholmen","Byholmsgången 2, 127 48 Skärholmen",59.275,17.9072,"https://www.ahlens.se/varuhus/stockholm-skarholmen"],["Åhléns","Stockholm Täby","Täbytorg 2, 183 34 Täby",59.4452,18.0701,"https://www.ahlens.se/varuhus/stockholm-taby"],["Åhléns","Stockholm Vällingby","Pajalagatan 43, 162 65 Vällingby",59.363,17.8734,"https://www.ahlens.se/varuhus/stockholm-vallingby"],["Åhléns","Stockholm Östermalmstorg","Östermalmstorg 1-3, 102 43 Stockholm",59.3364,18.079,"https://www.ahlens.se/varuhus/stockholm-ostermalmstorg"],["Åhléns","Sundsvall","Storgatan 30-32, 852 30 Sundsvall",62.3914,17.3062,"https://www.ahlens.se/varuhus/sundsvall"],["Åhléns","Trollhättan","Kungsgatan 30, 461 30 Trollhättan",58.2846,12.2905,"https://www.ahlens.se/varuhus/trollhattan"],["Åhléns","Umeå","Kungsgatan 56-58, 903 26 Umeå",63.8255,20.2643,"https://www.ahlens.se/varuhus/umea"],["Åhléns","Uppsala City","Stora Torget 5, 753 20 Uppsala",59.8584,17.6402,"https://www.ahlens.se/varuhus/uppsala"],["Åhléns","Uppsala Gränbystaden","Gränby Centrum, 754 60 Uppsala",59.8763,17.674,"https://www.ahlens.se/varuhus/granbystaden-uppsala"],["Åhléns","Visby","Östervägen 6, 621 45 Visby",57.6377,18.3,"https://www.ahlens.se/varuhus/visby"],["Åhléns","Västerås","Vasagatan 25, 722 15 Västerås",59.6121,16.5436,"https://www.ahlens.se/varuhus/vasteras"],["Åhléns","Växjö","Storgatan 13, 352 30 Växjö",56.8787,14.8059,"https://www.ahlens.se/varuhus/vaxjo"],["Åhléns","Ängelholm","Storgatan 40, 262 32 Ängelholm",56.2438,12.8627,"https://www.ahlens.se/varuhus/angelholm"],["Åhléns","Örebro","Våghustorget, 702 11 Örebro",59.2697,15.2129,"https://www.ahlens.se/varuhus/orebro"],["Åhléns","Östersund","Prästgatan 35, 831 31 Östersund",63.1775,14.6371,"https://www.ahlens.se/varuhus/ostersund"],["Coolcard","Göteborg","Åvägen 42, 412 51 Göteborg",57.6981,11.993,"https://www.coolcard.se/page/om-oss-besok-oss"],["Coolcard","Stockholm","Tyska Brinken 22, 111 27 Stockholm",59.3242,18.0713,"https://www.coolcard.se/page/om-oss-besok-oss"],["Coolcard","Karlstad","Östra Torggatan 2, 652 24 Karlstad",59.3785,13.5044,"https://www.coolcard.se/page/om-oss-besok-oss"],["Mystery Shack","Göteborg","Odinsgatan 26, 411 03 Göteborg",57.7093,11.9819,"https://mysteryshack.se/sidor/hitta-till-oss"],["TCG Picks","Göteborg","Vasagatan 46, 411 37 Göteborg",57.6998,11.9719,"https://tcgpicks.com/hitta-oss"],["Dragon's Lair","Stockholm","Kungsholmstorg 8, Stockholm",59.3279,18.0429,"https://dragonslair.se/pages/vara-butiker"],["Speltrollet","Stockholm","Virkesvägen 9H, Stockholm",59.3018,18.0939,"https://speltrollet.se/pages/spelbutiken-pa-virkesvagen-9h"],["Swepoke","Malmö","Lantmannagatan 57, 214 48 Malmö",55.5819,13.0193,"https://www.swepoke.se/sidor/store"],["Spelgalaxen","Malmö","Södra Förstadsgatan 41, 211 43 Malmö",55.5948,13.0019,"https://spelgalaxen.se/pages/kontakta-oss"],["MTGbutiken","Örebro","Nygatan 41, Örebro",59.2699,15.2152,"https://mtgbutiken.quickbutik.com/var-butik"],["World of Board Games","Umeå","Björnvägen 11, 906 40 Umeå",63.8479,20.3126,"https://www.worldofboardgames.com/butiken.php"],["Röda Goblinen","Västerås","Sigurdsgatan 35 C, Västerås",59.608,16.5566,"https://www.goblinen.com/pages/hitta-till-oss-i-nya-butiken"],["RGB Kingz","Helsingborg","Fågelsångsgatan 29, 252 20 Helsingborg",56.0503,12.6915,"https://rgbkingz.com/pages/kontakt"],["Kortarkivet","Halmstad","Svartalundvägen 1, 302 35 Halmstad",56.6761,12.823,"https://www.kortarkivet.se/pages/kontakta-oss"],["SF Bokhandeln","Göteborg","Kungsgatan 21, Göteborg",57.7038,11.9628,"https://www.sfbok.se/sv/butiker/goteborg"],["SF Bokhandeln","Stockholm","Västerlånggatan 48, Stockholm",59.324,18.0706,"https://www.sfbok.se/sv/butiker/stockholm"],["SF Bokhandeln","Malmö","Södra Förstadsgatan 26, Malmö",55.5986,13.0013,"https://www.sfbok.se/sv/butiker/malmo"],["SF Bokhandeln","Linköping","Nygatan 20, Linköping",58.4102,15.6275,"https://www.sfbok.se/sv/butiker/linkoping"]];
+const ORTLAGE={"Nyköping":[58.755,17.012],"Helsingborg":[56.044,12.704],"Valdemarsvik":[58.204,16.604],"Linköping":[58.41,15.625],"Ludvika":[60.15,15.181],"Vansbro":[60.51,14.226],"Malung":[60.686,13.715],"Växjö":[56.879,14.809],"Skövde":[58.39,13.846],"Karlskoga":[59.329,14.518],"Degerfors":[59.236,14.43],"Uppsala":[59.859,17.639],"Hagfors":[60.032,13.7],"Askersund":[58.885,14.918],"Stockholm":[59.325,18.071],"Göteborg":[57.707,11.967],"Karlstad":[59.381,13.503],"Ljungby":[56.833,13.936],"Mora":[61.009,14.544],"Sveg":[62.036,14.36],"Kopparberg":[59.875,14.99],"Hällefors":[59.784,14.522],"Lysekil":[58.277,11.443],"Trollhättan":[58.283,12.291],"Vetlanda":[57.426,15.087],"Vimmerby":[57.665,15.856],"Nässjö":[57.653,14.698],"Eksjö":[57.667,14.974],"Västervik":[57.759,16.639],"Malmö":[55.606,13.0],"Storfors":[59.532,14.273],"Munkfors":[59.834,13.548],"Visby":[57.638,18.298],"Lund":[55.703,13.193],"Simrishamn":[55.557,14.35],"Ystad":[55.43,13.82],"Kristianstad":[56.029,14.157],"Osby":[56.383,13.993],"Karlshamn":[56.17,14.863],"Herrljunga":[58.078,13.026],"Lidköping":[58.504,13.158],"Norrköping":[58.591,16.19],"Gävle":[60.675,17.147],"Umeå":[63.826,20.263],"Västerås":[59.611,16.546],"Katrineholm":[58.996,16.206],"Hudiksvall":[61.728,17.106],"Bollnäs":[61.351,16.397],"Östersund":[63.179,14.636],"Luleå":[65.583,22.146],"Örnsköldsvik":[63.289,18.716],"Härnösand":[62.632,17.938],"Haparanda":[65.836,24.136],"Örebro":[59.275,15.215],"Ängelholm":[56.243,12.862],"Töreboda":[58.708,14.124],"Vårgårda":[58.032,12.809],"Kinna":[57.508,12.697],"Oskarshamn":[57.263,16.444],"Norrtälje":[59.759,18.704],"Mellerud":[58.699,12.454],"Åmål":[59.055,12.706],"Säffle":[59.133,12.925],"Eskilstuna":[59.372,16.505],"Avesta":[60.147,16.183],"Ulricehamn":[57.791,13.413],"Kalix":[65.859,23.14],"Övertorneå":[66.39,23.655],"Karlsborg":[58.536,14.505],"Ed":[58.913,11.934],"Jokkmokk":[66.606,19.838],"Arjeplog":[66.052,17.892],"Arvidsjaur":[65.595,19.17],"Sunne":[59.84,13.135],"Munkedal":[58.467,11.673],"Tanumshede":[58.722,11.332],"Kungshamn":[58.361,11.251],"Henån":[58.236,11.679],"Kramfors":[62.931,17.784],"Sollefteå":[63.168,17.265],"Arvika":[59.654,12.592],"Fagersta":[60.004,15.791],"Skinnskatteberg":[59.83,15.688],"Storuman":[65.095,17.118],"Vilhelmina":[64.626,16.654],"Dorotea":[64.262,16.408],"Strömsund":[63.852,15.558],"Svenstavik":[62.767,14.432],"Årjäng":[59.393,12.134],"Bengtsfors":[59.031,12.223],"Värnamo":[57.185,14.041],"Varberg":[57.106,12.25],"Hyltebruk":[57.0,13.24],"Strömstad":[58.938,11.174],"Norberg":[60.068,15.921],"Gullspång":[58.985,14.096],"Borgholm":[56.879,16.656],"Gällivare":[67.135,20.66],"Överkalix":[66.327,22.844],"Gislaved":[57.302,13.539],"Arboga":[59.394,15.84],"Bräcke":[62.752,15.42],"Vindeln":[64.202,19.72],"Älvsbyn":[65.675,20.997],"Gnesta":[59.045,17.309],"Hammarstrand":[63.109,16.356],"Olofström":[56.279,14.533],"Hofors":[60.545,16.286],"Bergsjö":[61.984,17.058],"Älvdalen":[61.23,14.037],"Lycksele":[64.596,18.678],"Norsjö":[64.913,19.48],"Malå":[65.186,18.747],"Sorsele":[65.533,17.537],"Åsele":[64.16,17.356],"Bjurholm":[63.932,19.219],"Robertsfors":[64.193,20.854],"Nordmaling":[63.57,19.5],"Nynäshamn":[58.906,17.947],"Tierp":[60.343,17.517],"Östhammar":[60.259,18.374],"Charlottenberg":[59.884,12.305],"Markaryd":[56.46,13.592],"Åseda":[57.169,15.352],"Tingsryd":[56.528,14.977],"Sävsjö":[57.402,14.667],"Gnosjö":[57.357,13.735],"Tranås":[58.034,14.976],"Aneby":[57.838,14.81],"Trosa":[58.897,17.548],"Hultsfred":[57.49,15.843],"Tomelilla":[55.544,13.954],"Ödeshög":[58.232,14.655],"Hedemora":[60.279,15.987],"Emmaboda":[56.631,15.541],"Svenljunga":[57.496,13.111],"Tranemo":[57.485,13.352],"Kisa":[57.988,15.623],"Mönsterås":[57.043,16.445],"Högsby":[57.165,16.026],"Torsås":[56.412,16.003],"Jönköping":[57.783,14.166],"Smedjebacken":[60.141,15.415],"Heby":[59.942,16.858],"Boxholm":[58.198,15.057],"Österbymo":[57.825,15.275],"Ljusdal":[61.829,16.095],"Åre":[63.401,13.082],"Sundsvall":[62.391,17.307],"Torsby":[60.136,13.007],"Motala":[58.542,15.041],"Filipstad":[59.714,14.168],"Älmhult":[56.551,14.139],"Falun":[60.607,15.632],"Skellefteå":[64.752,20.959],"Ånge":[62.524,15.66],"Piteå":[65.313,21.49],"Halmstad":[56.674,12.857],"Karlskrona":[56.162,15.587],"Kalmar":[56.663,16.366],"Borås":[57.721,12.941],"Pajala":[67.209,23.365],"Vadstena":[58.449,14.892],"Lessebo":[56.75,15.271],"Laxå":[58.985,14.619],"Färgelanda":[58.57,11.999],"Kiruna":[67.85,20.306],"Landvetter":[57.689,12.219],"Nykvarn":[59.177,17.431],"Söderköping":[58.482,16.322],"Lilla Edet":[58.135,12.128],"Höganäs":[56.201,12.552],"Tidaholm":[58.18,13.96],"Fjugesta":[59.173,14.871],"Vara":[58.261,12.956],"Kristinehamn":[59.311,14.112],"Nora":[59.519,15.039],"Skara":[58.385,13.44],"Orsa":[61.12,14.622],"Lindesberg":[59.593,15.226],"Borlänge":[60.486,15.423],"Vänersborg":[58.381,12.323],"Uddevalla":[58.349,11.938],"Kumla":[59.127,15.144],"Ronneby":[56.21,15.276],"Nybro":[56.745,15.906],"Mariestad":[58.709,13.823],"Trelleborg":[55.376,13.146],"Hallsberg":[59.066,15.109],"Flen":[59.057,16.589],"Enköping":[59.636,17.078],"Söderhamn":[61.3,17.061],"Edsbyn":[61.377,15.818],"Sandviken":[60.622,16.776],"Färjestaden":[56.652,16.472],"Landskrona":[55.87,12.83],"Lomma":[55.675,13.071],"Båstad":[56.427,12.861],"Sölvesborg":[56.051,14.587],"Åhus":[55.924,14.296],"Bromölla":[56.076,14.468],"Alingsås":[57.93,12.533],"Vingåker":[59.043,15.872],"Götene":[58.528,13.492],"Jakobsberg":[59.423,17.837],"Hjo":[58.301,14.288],"Boden":[65.828,21.696],"Forshaga":[59.529,13.483],"Mjölby":[58.325,15.131],"Skärhamn":[57.991,11.55],"Kungälv":[57.871,11.98],"Grästorp":[58.333,12.679],"Nossebro":[58.188,12.719],"Lidingö":[59.364,18.132],"Kil":[59.502,13.318],"Grums":[59.352,13.106],"Sala":[59.92,16.606],"Märsta":[59.625,17.852],"Habo":[57.909,14.074],"Mullsjö":[57.917,13.88],"Täby":[59.437,18.056],"Södertälje":[59.196,17.627],"Kungsbacka":[57.489,12.079],"Mölndal":[57.656,12.015],"Falkenberg":[56.905,12.491],"Knivsta":[59.728,17.788],"Tibro":[58.425,14.163],"Lerum":[57.77,12.27],"Mölnlycke":[57.658,12.114],"Sollentuna":[59.429,17.95],"Danderyd":[59.404,18.036],"Oxelösund":[58.67,17.104],"Rättvik":[60.884,15.123],"Leksand":[60.733,14.997],"Mörbylånga":[56.525,16.38],"Surahammar":[59.707,16.222],"Tumba":[59.201,17.834],"Vallentuna":[59.533,18.076],"Åkersberga":[59.482,18.294],"Staffanstorp":[55.643,13.211],"Solna":[59.361,18.001],"Sundbyberg":[59.363,17.968],"Arlöv":[55.638,13.078],"Vellinge":[55.471,13.02],"Södra Sandby":[55.717,13.347],"Sjöbo":[55.635,13.703],"Upplands Väsby":[59.517,17.916],"Ekerö":[59.29,17.813],"Vännäs":[63.906,19.751],"Strängnäs":[59.376,17.027],"Skoghall":[59.324,13.47],"Ockelbo":[60.889,16.717],"Timrå":[62.489,17.327],"Öckerö":[57.709,11.656],"Krokom":[63.326,14.449],"Kungsör":[59.425,16.095],"Valbo":[60.645,17.012],"Svedala":[55.515,13.238],"Köping":[59.514,15.997],"Broby":[56.255,14.078],"Vaxholm":[59.404,18.331],"Alvesta":[56.9,14.555],"Åtvidaberg":[58.201,16.002],"Brunflo":[63.081,14.827],"Kista":[59.403,17.944],"Vaggeryd":[57.498,14.148],"Bålsta":[59.568,17.529],"Eslöv":[55.837,13.304],"Höör":[55.933,13.545],"Hässleholm":[56.158,13.765],"Åstorp":[56.135,12.946],"Klippan":[56.134,13.133],"Perstorp":[56.138,13.395],"Örkelljunga":[56.284,13.278],"Hörby":[55.851,13.66],"Kävlinge":[55.791,13.107],"Skurup":[55.484,13.502],"Bjuv":[56.084,12.917],"Säter":[60.347,15.749],"Sävar":[63.902,20.552],"Skutskär":[60.635,17.409],"Kungsängen":[59.479,17.751],"Laholm":[56.513,13.043],"Partille":[57.741,12.11],"Huskvarna":[57.792,14.274],"Gagnef":[60.592,15.076],"Hallstahammar":[59.614,16.229],"Finspång":[58.708,15.776],"Bollebygd":[57.669,12.571],"Torslanda":[57.724,11.765],"Salem":[59.202,17.765],"Svalöv":[55.914,13.107],"Gränna":[58.025,14.467],"Nacka":[59.31,18.168],"Gammelstad":[65.646,22.029],"Holmsund":[63.708,20.373],"Storvreta":[59.959,17.706],"Hallstavik":[60.052,18.597],"Tyresö":[59.239,18.307],"Kilafors":[61.229,16.567],"Matfors":[62.347,17.02],"Gustavsberg":[59.326,18.389],"Haninge":[59.168,18.137],"Ursviken":[64.708,21.177],"Falköping":[58.17,13.554],"Höllviken":[55.414,12.963],"Nödinge":[57.895,12.054],"Öjebyn":[65.343,21.402],"Huddinge":[59.229,17.975],"Torshälla":[59.419,16.475],"Stenungsund":[58.073,11.823]};
+const TYPER=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['ovrigt','Boxar och lekar']];
+const SPEL={pokemon:'Pokémon',onepiece:'One Piece',weiss:'Weiss Schwarz',magic:'Magic',lorcana:'Lorcana',yugioh:'Yu-Gi-Oh!',riftbound:'Riftbound',starwars:'Star Wars Unlimited',digimon:'Digimon',dragonball:'Dragon Ball',gundam:'Gundam',fab:'Flesh and Blood',finalfantasy:'Final Fantasy',unionarena:'Union Arena'};
+const SPRAK={en:'Engelska',ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'};
+const FORM={pack:'Booster',etb:'Elite Trainer Box',pcetb:'Pokémon Center Elite Trainer Box',bundle:'Booster Bundle',box:'Booster Box',case:'Booster Box Case',halva:'Half Booster Box',trepack:'3-pack',check:'Checklane',slim:'Slim Booster',sleeved:'Sleeved Booster'};
+const SERIER=['Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon'];
+const FORSLAG={pokemon:['Prismatic Evolutions','151','30th Celebration','Delta Reign','Pitch Black','Destined Rivals'],onepiece:["OP-17 The World's Strongest Warriors",'OP-18 The Dominance of God','OP-16 The Time of Battle']};
+const $=i=>document.getElementById(i);
+const el=(t,text,far,klass)=>{const e=document.createElement(t);if(text)e.textContent=text;if(klass)e.className=klass;far?.append(e);return e};
+const kronor=k=>String(Math.round(k)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0kr';
+const st=(n,en,fl)=>`${n} ${n===1?en:fl}`;
+// Samma jämförelse som telefonen gör (Larm.java): alla ord ska finnas i namnet, stora bokstäver och accenter spelar ingen roll.
+const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const passar=(namn,ord)=>{const n=enkel(namn);return enkel(ord).trim().split(/\s+/).every(o=>n.includes(o))};
+const krFor=v=>v.kr||+String(v.pris||'').replace(/\D/g,'')||0;
+// En jakt är ord, "@set" eller "=exakt vara", med eller utan högsta pris: "prismatic <1500"
+const delaJakt=j=>{const m=/^(.*?)\s*<\s*(\d+)$/.exec(j);return m?{vad:m[1],tak:+m[2]}:{vad:j,tak:0}};
+const jagarV=(v,j)=>{const{vad,tak}=delaJakt(j),kr=krFor(v);if(tak&&kr>tak)return false;
+  return vad[0]==='='?v.nyckel===vad.slice(1):vad[0]==='@'?v.set===vad.slice(1)||passar(v.namn,vad.slice(1)):passar(v.namn,vad)};
+const nyckelnamn=n=>{const[set,,form,...rest]=n.split('|');return`${set} ${FORM[form]||''}${rest.length?' '+rest.join(' '):''}`};
+const jaktnamn=vad=>{if(vad[0]==='@')return vad.slice(1);if(vad[0]!=='=')return vad;const n=vad.slice(1);return nyckelnamn(n)+', '+(SPRAK[n.split('|')[1]]||'').toLowerCase()};
+
+const tal=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+// Loggan: svart boosterpaket med namnet i gult, samma som på TikTok. Ordbilden används där namnet står på en rad.
+const PASE='<svg viewBox="196 116 688 848" aria-hidden="true"><path d="M210 148.8L232 129L254 148.8L276 129L298 148.8L320 129L342 148.8L364 129L386 148.8L408 129L430 148.8L452 129L474 148.8L496 129L518 148.8L540 129L562 148.8L584 129L606 148.8L628 129L650 148.8L672 129L694 148.8L716 129L738 148.8L760 129L782 148.8L804 129L826 148.8L848 129L870 148.8Q881.88 540 870 931.2L848 951L826 931.2L804 951L782 931.2L760 951L738 931.2L716 951L694 931.2L672 951L650 931.2L628 951L606 931.2L584 951L562 931.2L540 951L518 931.2L496 951L474 931.2L452 951L430 931.2L408 951L386 931.2L364 951L342 931.2L320 951L298 931.2L276 951L254 931.2L232 951L210 931.2Q198.12 540 210 148.8z" fill="#0b0a08"/><path d="M404 578h52v222h-52z" fill="#e3170a"/><path d="M254 529.48V252.52H323.83Q345.75 252.52 358.59 262.75Q371.43 272.98 376.99 291.86Q382.55 310.74 382.55 336.87Q382.55 362.04 377.89 380.69Q373.24 399.34 361.3 409.57Q349.36 419.8 327.43 419.8H305.96V529.48ZM305.96 370.07H308.96Q323.68 370.07 326.98 361.42Q330.29 352.76 330.29 335.92Q330.29 320.19 327.06 311.61Q323.83 303.03 311.82 303.03H305.96ZM387.5 529.48 413.03 252.52H502.68L527.76 529.48H477.75L474 484.79H442.16L438.86 529.48ZM445.92 440.57H469.95L458.38 299.73H455.98ZM605.55 532Q576.87 532 559.37 513.27Q541.88 494.55 541.88 460.87V333.09Q541.88 292.8 557.12 271.4Q572.36 250 606.75 250Q625.52 250 640.16 257.24Q654.81 264.48 663.22 278.88Q671.62 293.28 671.62 315.15V362.99H619.06V322.07Q619.06 309.64 616.06 305.31Q613.06 300.99 606.75 300.99Q599.39 300.99 596.84 306.57Q594.29 312.16 594.29 321.44V460.08Q594.29 471.57 597.52 476.29Q600.74 481.01 606.75 481.01Q613.51 481.01 616.29 475.19Q619.06 469.37 619.06 460.08V410.2H672.23V462.6Q672.23 499.11 654.66 515.56Q637.09 532 605.55 532ZM689.8 529.48V252.52H742.05V363.46L766.68 252.52H819.84L790.26 379.35L826 529.48H771.19L742.35 395.41V529.48ZM282.56 827.48V603.71H254V550.52H359.22V603.71H330.66V827.48ZM430 830Q401.17 830 385.93 809.94Q370.7 789.87 370.7 751.95V620.39Q370.7 584.82 385.8 566.41Q400.9 548 430 548Q459.11 548 474.21 566.41Q489.3 584.82 489.3 620.39V751.95Q489.3 789.87 474.07 809.94Q458.83 830 430 830ZM430.41 779.01Q441.34 779.01 441.34 754.62V619.44Q441.34 598.99 430.68 598.99Q418.66 598.99 418.66 619.92V754.94Q418.66 767.84 421.39 773.43Q424.12 779.01 430.41 779.01ZM527.57 827.48 501.74 550.52H548.75L562 725.35L575.53 550.52H620.35L633.19 725.35L646.04 550.52H693.59L667.36 827.48H609.69L597.67 694.19L586.19 827.48ZM707.94 827.48V550.52H757.4L779.54 683.18V550.52H826V827.48H778.99L754.94 689V827.48Z" fill="#ffd500"/><path d="M210 189h660v4h-660zM210 887h660v4h-660z" fill="#8f7a10"/></svg>';
+const ordbild=f=>`<svg viewBox="0 0 860 200" role="img" aria-label="Packtown"><path d="M536.31 20h24.08v160h-24.08z" fill="#e3170a"/><path d="M0 198.21V1.79H50.01Q65.71 1.79 74.9 9.04Q84.1 16.29 88.08 29.69Q92.05 43.08 92.05 61.61Q92.05 79.46 88.72 92.69Q85.39 105.92 76.84 113.17Q68.29 120.42 52.59 120.42H37.21V198.21ZM37.21 85.16H39.36Q49.9 85.16 52.26 79.02Q54.63 72.88 54.63 60.94Q54.63 49.78 52.32 43.69Q50.01 37.61 41.4 37.61H37.21ZM95.6 198.21 113.89 1.79H178.09L196.05 198.21H160.24L157.55 166.52H134.75L132.38 198.21ZM137.44 135.16H154.64L146.36 35.27H144.64ZM251.75 200Q231.21 200 218.68 186.72Q206.15 173.44 206.15 149.55V58.93Q206.15 30.36 217.07 15.18Q227.99 0 252.61 0Q266.05 0 276.54 5.13Q287.02 10.27 293.05 20.48Q299.07 30.69 299.07 46.21V80.13H261.43V51.12Q261.43 42.3 259.28 39.23Q257.13 36.16 252.61 36.16Q247.34 36.16 245.51 40.12Q243.69 44.08 243.69 50.67V149Q243.69 157.14 246 160.49Q248.31 163.84 252.61 163.84Q257.45 163.84 259.44 159.71Q261.43 155.58 261.43 149V113.62H299.5V150.78Q299.5 176.67 286.92 188.34Q274.34 200 251.75 200ZM312.08 198.21V1.79H349.51V80.47L367.14 1.79H405.21L384.03 91.74L409.62 198.21H370.37L349.72 103.12V198.21ZM432.31 198.21V39.51H409.84V1.79H492.64V39.51H470.17V198.21ZM548.35 200Q525.66 200 513.67 185.77Q501.68 171.54 501.68 144.64V51.34Q501.68 26.12 513.56 13.06Q525.44 0 548.35 0Q571.25 0 583.14 13.06Q595.02 26.12 595.02 51.34V144.64Q595.02 171.54 583.03 185.77Q571.04 200 548.35 200ZM548.67 163.84Q557.27 163.84 557.27 146.54V50.67Q557.27 36.16 548.89 36.16Q539.42 36.16 539.42 51V146.76Q539.42 155.92 541.57 159.88Q543.72 163.84 548.67 163.84ZM625.13 198.21 604.81 1.79H641.8L652.23 125.78L662.88 1.79H698.15L708.26 125.78L718.37 1.79H755.79L735.15 198.21H689.76L680.3 103.68L671.27 198.21ZM767.09 198.21V1.79H806.01L823.44 95.87V1.79H860V198.21H823.01L804.08 100V198.21Z" fill="${f}"/></svg>`;
+for(const e of document.querySelectorAll('[data-marke]'))e.innerHTML=ordbild(e.dataset.marke);
+// Bara butikernas riktiga produktbilder. Laddar inte en bild provas nästa butiks bild på samma vara, annars står namnet där.
+const bilder=x=>[...new Set((x?.alla||[x]).map(v=>v?.bild).filter(b=>/^https:/.test(b||'')))].sort((a,b)=>/shopify/.test(b)-/shopify/.test(a));
+const TEXT={etb:'ETB',display:'Booster box',booster:'Booster',ovrigt:'Box'};
+const foto=(x,far,slut)=>{const kvar=bilder(x),prova=()=>{const u=kvar.shift();far.textContent='';if(!u){el('div',x?.set&&!SERIER.includes(x.set)?x.set:TEXT[x?.typ||x?.v?.typ]||'',far,'ord');return slut?.()}
+  const i=new Image();i.className='foto';i.alt='';i.loading='lazy';i.decoding='async';i.onload=()=>i.naturalWidth>40?i.classList.add('klar'):prova();i.onerror=prova;i.src=u;far.append(i)};prova();return far};
+// Tre varor i en hög, den viktigaste överst
+const hog=(far,x,sidor)=>{far.textContent='';sidor.slice(0,2).forEach((p,i)=>{const y=el('div','',far,'yta '+'vh'[i]);foto(p,y,()=>y.remove())});foto(x,el('div','',far,'yta m'))};
+
+// ---- I appen svarar telefonen. I webbläsaren visas exempel. ----
+const T=window.Telefon||(()=>{
+  const nu=Date.now(),m=6e4,stat={stad:'',typer:'',spel:'pokemon,onepiece',spana:true,tips:true,nat:true,jakt:[],jaktBara:false,tyst:true};
+  const NAT=['Coolcard','MTGbutiken',"Dragon's Lair",'Tcgstore','Mystery Shack','Speltrollet','Shinycards','MaxGaming','Kortarkivet','PokeTalk'];
+  const v=(namn,typ,kr,butik,nyckel='')=>({namn,typ,kr,pris:kronor(kr),butik,url:'https://example.com/'+encodeURIComponent(butik+namn),nat:butik!=='Åhléns',stader:butik==='Åhléns'?['Göteborg','Malmö','Stockholm']:FINNS[butik]||[],set:nyckel.split('|')[0],sprak:nyckel.split('|')[1]||'',nyckel,jfr:nyckel?1:0});
+  const varor=[];for(const[set,sp,form,typ,kr]of[['Delta Reign','en','pack','booster',84],['Pitch Black','en','pack','booster',86],['Destined Rivals','en','pack','booster',139],['Prismatic Evolutions','en','pack','booster',209],['Journey Together','en','pack','booster',89],['Storm Emeralda','ja','pack','booster',49],['Delta Reign','en','etb','etb',999],['Destined Rivals','en','etb','etb',1449],['30th Celebration','en','etb','etb',1749],['Prismatic Evolutions','en','etb','etb',1999],['Pitch Black','en','bundle','booster',549],['Ascended Heroes','en','bundle','booster',1249],['Storm Emeralda','ja','box','display',1299],['Mega Brave','ja','box','display',1090],['Delta Reign','en','box','display',2599]]){
+    const key=set+'|'+sp+'|'+form;NAT.forEach((b,i)=>{const h=tal(b+key);if(h%5>1||i<4)varor.push(v(nyckelnamn(key),typ,Math.round(kr*(.82+(h>>>4)%40/100)/5)*5-1,b,key))})}
+  varor.push(v('Mega Zygarde ex Premium Collection','ovrigt',699,'Speltrollet'),v('Lumiose City Mini Tin','ovrigt',179,'Shinycards'),v('First Partner Illustration Collection','ovrigt',375,'Coolcard'),{...v('ME05 booster','booster',89,'Åhléns','Pitch Black|en|pack'),hus:{'Göteborg Kungsgatan':2,'Malmö City':2,'Stockholm Skärholmen':1}},{...v('ME04 Chaos Rising booster','booster',89,'Åhléns','Chaos Rising|en|pack'),hus:{'Göteborg City':1,'Eskilstuna':2}});
+  for(const[namn,kr,butik,set]of[['OP16 - The Time of Battle Booster Box (JPN)',1090,'Tcgstore','OP-16 The Time of Battle'],['The Time of Battle [OP-16] Booster Box (Japansk)',1190,'Speltrollet','OP-16 The Time of Battle'],['OP17 The World\'s Strongest Warriors Booster Pack',119,'Shinycards',"OP-17 The World's Strongest Warriors"]])varor.unshift({...v(namn,/Pack/.test(namn)?'booster':'display',kr,butik,/Pack/.test(namn)?'':set+'|ja|box'),set,spel:'onepiece'});
+  const l=(id,min,butik,vad,plats,nat,stader,...w)=>({id,tid:nu-min*m,butik,rubrik:butik+' '+vad,plats,nat,stader,varor:w});
+  const hos=(b,k)=>varor.find(x=>x.butik===b&&x.nyckel===k)||varor.find(x=>x.nyckel===k);
+  const larm=[l('a',4,'Coolcard','har fyllt på','Webblagret',true,FINNS['Coolcard'],hos('Coolcard','Destined Rivals|en|etb')),l('f',22,'Åhléns','har fyllt på','I varuhuset: Göteborg Kungsgatan',false,['Göteborg'],varor.at(-1)),l('b',95,'Mystery Shack','har fyllt på','Webblagret',true,['Göteborg'],v('Shrouded Fable Elite Trainer Box','etb',1299,'Mystery Shack','Shrouded Fable|en|etb')),l('e',300,'MTGbutiken','har fyllt på','Webblagret',true,['Örebro'],hos('MTGbutiken','Delta Reign|en|etb'))];
+  const butiker=[...NAT,'Åhléns'].map(namn=>({namn,url:'https://example.com/',ok:true,nat:namn!=='Åhléns',stader:namn==='Åhléns'?STADER:FINNS[namn]||[],lager:namn==='Åhléns'?-1:varor.filter(x=>x.butik===namn).length,plats:namn==='Åhléns'?'Lagret i varje varuhus':'Webblagret',...(namn==='Åhléns'?{lagerStad:{'Göteborg':1,'Malmö':1,'Stockholm':1}}:{})}));
+  let exTips=[['nr88y4i','pokemon','finns',['booster','etb'],6,'a'],['nr88y4i','pokemon','finns',['booster'],25,'b'],['nr88y4i','pokemon','lite',['booster'],50,'c'],['nmd76ie','pokemon','lite',['booster','display'],41,'d'],['wmd76ie','onepiece','finns',['booster','lek'],41,'d'],['n4whpae1','pokemon','slut',[],22,'e'],['n4whpae1','pokemon','finns',['booster'],130,'f'],['n9tmvju','pokemon','finns',['ovrigt'],250,'g']].map(([b,s,l,v,m2,h])=>({b,s,l,v,t:nu-m2*m,h}));
+  const har=x=>stat.nat&&x.nat||x.stader.some(s=>(stat.orter||[stat.stad]).includes(s)),satt=k=>x=>{stat[k]=x;rita()};
+  return{exempel:true,lage:()=>JSON.stringify({...stat,notiser:true,kollat:nu-3*m,oppet:{dag:dagens(),hus:{'Göteborg Kungsgatan':'10:00-19:00','Göteborg City':'10:00-20:00','Göteborg Partille':'10:00-20:00'}},larm:larm.filter(har),butiker:butiker.filter(har)}),varor:()=>JSON.stringify(varor),
+    valjOrt(s,o){stat.orter=o.split('|');stat.stad=s;rita()},valjTyper:satt('typer'),valjSpel:satt('spel'),valjTips:satt('tips'),startflik:()=>'',tips:()=>JSON.stringify({kollat:nu,tips:exTips.map(t=>({...t}))}),hamtaTips(){setTimeout(()=>nyaTips(),200)},platsExakt(){setTimeout(()=>nyExakt(...(window.exPlats||[57.7097,11.7722,25,''])),500)},appInstallning(){},
+    tipsa(b,s,l,v){setTimeout(()=>{exTips=[{b,s,l,v:JSON.parse(v),t:Date.now(),h:'jag',m:1},...exTips.filter(t=>!(t.m&&t.b===b&&t.s===s))];nyaTips();tipsSvar('')},500)},angraTips(b,s){exTips=exTips.filter(t=>!(t.m&&t.b===b&&t.s===s));nyaTips();angratSvar('')},valjNat:satt('nat'),valjJaktBara:satt('jaktBara'),valjTyst:satt('tyst'),valjJakt(j){stat.jakt=JSON.parse(j);rita()},tillat(){},plats(){setTimeout(()=>nyPlats(57.6996,11.9560),600)},uppdatera(){setTimeout(()=>nyaVaror(),900)},
+    dela(t){sagTill('Så här blir tipset',t)},tyck(){sagTill('Tyck till','I appen öppnas ett mejl här')},testa(){sagTill('Coolcard har fyllt på','Destined Rivals Elite Trainer Box')}};
+})();
+let notisTid;const sagTill=(rubrik,text)=>{const n=$('notis');n.innerHTML=PASE;const d=el('div','',n);el('b',rubrik,d);el('span',text,d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(notisTid);notisTid=setTimeout(()=>n.hidden=true,4500)};
+
+const klocka=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+const nar=t=>{const min=Math.max(0,Math.round((Date.now()-t)/6e4));if(min<60)return min<1?'nyss':min+' min sedan';
+  const d=new Date(t),i=new Date();if(d.toDateString()===i.toDateString())return klocka(t);
+  i.setDate(i.getDate()-1);return d.toDateString()===i.toDateString()?'i går '+klocka(t):d.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})};
+const lank=(a,url)=>{if(/^https:/.test(url))a.href=url;a.target='_blank';a.rel='noopener';if(!T.exempel)a.onclick=e=>{e.preventDefault();T.oppna(url)};return a};
+const ny=t=>Date.now()-t<36e5;
+const chip=(far,text,pa,gor)=>{const b=el('button',text,far);if(pa!==null)b.setAttribute('aria-pressed',pa);b.onclick=gor;return b};
+
+let byter=false,flik='drops',L={jakt:[],orter:[],spelen:['pokemon']},varor=[],lagertyp='',lagersprak='',lagerset='',visat=40,allaDrops=false;
+let lagerspel='';
+let P=[],viaUrl=new Map(),viaNyckel=new Map(),fynd=[];
+// Äldre val saknar närliggande orter, då gäller bara staden själv.
+const las=()=>{const l={jakt:[],larm:[],butiker:[],...JSON.parse(T.lage())};l.orter=l.orter?.length?l.orter:[l.stad];l.spelen=(l.spel||'pokemon').split(',').filter(k=>SPEL[k]);if(!l.spelen.length)l.spelen=['pokemon'];return l}
+const mitt=v=>L.spelen.includes(v.spel||'pokemon');
+const spelord=v=>L.spelen.length>1?SPEL[v.spel||'pokemon']:'';;
+const jagad=v=>(L.jakt||[]).some(j=>jagarV(v,j));
+const till=f=>{flik=f;stang();rita();scrollTo(0,0);if(f==='nara'&&!plats&&T.harPlats?.())fragaPlats();if(f==='spana'){laddaButiker().then(()=>rita());T.hamtaTips?.()}};
+
+// ---- Samma vara i flera butiker blir en produkt. Butikerna paras ihop av vakt/sortera.py, aldrig på en gissning här. ----
+const iNarheten=x=>x.stader.some(s=>L.orter.includes(s));
+const rakna=()=>{
+  const mina=varor.filter(v=>mitt(v)&&(L.nat!==false&&v.nat||iNarheten(v))),g=new Map();P=[];viaUrl=new Map();viaNyckel=new Map();
+  for(const v of mina){let p=v.jfr&&g.get(v.nyckel);if(!p){p={alla:[],spel:v.spel||'pokemon',typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||''};P.push(p);if(v.jfr){g.set(v.nyckel,p);viaNyckel.set(v.nyckel,p)}}p.alla.push(v);viaUrl.set(v.url,p)}
+  for(const p of P){p.alla.sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));p.v=p.alla[0];p.kr=p.v.kr||0;p.butiker=new Set(p.alla.map(v=>v.butik)).size;
+    const rest=p.nyckel.split('|').slice(3);p.namn=p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.namn;p.bild=bilder(p)[0]||'';
+    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.sok=enkel(SPEL[p.spel]+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>v.namn+' '+v.butik).join(' '))}
+  // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
+  fynd=P.filter(p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88).sort((a,b)=>a.kr/a.mitt-b.kr/b.mitt);
+};
+const spar=p=>'−'+Math.round(100-100*p.kr/p.mitt)+'\u00a0%';
+const allvar=()=>P.filter(p=>p.kr);
+
+// Finns det som droppade kvar? Bara för butiker där vi ser lagret, och först när en ny koll hunnit göras.
+const status=(v,x)=>{const b=(L.butiker||[]).find(b=>b.namn===x.butik);if(!b||!b.ok||!(b.lager>=0||b.lagerStad)||!varor.length)return'';
+  if(viaUrl.has(v.url))return'kvar';if(!varor.some(w=>(w.spel||'pokemon')===(v.spel||'pokemon')))return'';return Date.now()-x.tid>12e5&&L.kollat-x.tid>6e5?'slut':''};
+
+const bildruta=(x,far,slut)=>foto(x,el('div','',far,'yta'),slut);
+const kortet=(p,far,lapp,under)=>{const a=el('button','',far,'kort'+(p.alla.some(jagad)?' j':''));bildruta(p,a,()=>{if(!T.exempel)a.remove()});if(lapp)el('div',lapp,a,'lapp rod');
+  el('b',p.namn,a);el('div',p.kr?kronor(p.kr):'',a,'siffra');el('span',under||[p.spel==='pokemon'?'':SPEL[p.spel],p.butiker>1?`Billigast av ${p.butiker} butiker`:p.v.butik].filter(Boolean).join('. '),a);a.onclick=()=>visaBlad(p)};
+const rubrik=(far,namn,under,visa,text='Visa alla')=>{const h=el('div','',far,'rhuvud'),d=el('div','',h);el('h2',namn,d);if(under)el('p',under,d);if(visa)el('button',text,h,'lank').onclick=visa};
+const hyllrad=(far,namn,under,lista,visa,lapp,rad)=>{if(!lista.length)return;rubrik(far,namn,under,visa);const r=el('div','',far,'rad2');for(const p of lista.slice(0,14))kortet(p,r,lapp?.(p),rad?.(p))};
+const visaLager=(o={})=>()=>{lagertyp=o.typ||'';lagerspel=L.spelen.includes(o.spel)?o.spel:'';lagersprak='';lagerset=o.set||'';$('sokvara').value=o.ord||'';$('ordning').value=o.ordning||(o.typ?'butiker':'kr');visat=40;till('lager')};
+
+const setten=()=>{const m=new Map();for(const p of allvar())if(p.set&&!SERIER.includes(p.set)){const s=m.get(p.set)||{namn:p.set,spel:p.spel,antal:0,kr:1e9,tyngd:0,p:[]};s.antal++;if(p.bild)s.p.push(p);s.tyngd+=p.butiker;s.kr=Math.min(s.kr,p.kr);m.set(p.set,s)}
+  return[...m.values()].filter(s=>s.antal>2).sort((a,b)=>b.tyngd-a.tyngd)};
+const PAKET=[['#e3170a','#8d0c04','#ff6a4a','#ffd500'],['#2c2922','#0c0b09','#5d5749','#ffd500'],['#f4efe0','#bdb49c','#fff','#c9130a'],['#ffd500','#c79300','#fff0a0','#000']];
+const settkort=(s,far,i)=>{const[a,b,l,c]=PAKET[i%4],k=el('button','',far,'sett');k.style.cssText=`--a:${a};--b:${b};--l:${l};--c:${c}`;
+  // Setets mest sålda booster visar bäst vilket set det är.
+  const vikt=p=>(p.typ==='booster'?100:p.typ==='etb'?50:0)+p.butiker;foto(s.p.sort((a,b)=>vikt(b)-vikt(a))[0]||{set:s.namn},el('div','',k,'yta'));el('b',s.namn,k);el('span',`${st(s.antal,'vara','varor')}, från ${kronor(s.kr)}`,k);k.onclick=visaLager({set:s.namn,ordning:'butiker'})};
+
+const ritaHyllor=()=>{
+  const f=$('forsta'),u=$('hyllor');f.textContent=u.textContent='';const mina=(L.typer||'').split(',').filter(Boolean),alla=allvar();
+  const jagade=alla.filter(p=>p.alla.some(jagad)).sort((a,b)=>b.butiker-a.butiker);
+  hyllrad(f,'Du jagar, och det finns',st(jagade.length,'vara','varor')+' i lager nu',jagade);
+  hyllrad(f,'Billigare än vanligt','Jämfört med vad de andra butikerna tar just nu',fynd,null,spar,p=>'Oftast runt '+kronor(p.mitt));
+  const s=setten();if(s.length){rubrik(u,'Bläddra i seten','Tryck på ett set för att se allt som finns i lager');const r=el('div','',u,'rad2');s.slice(0,24).forEach((x,i)=>settkort(x,r,i))}
+  hyllrad(u,NARA[L.stad]?'På hyllan nära dig':'På hyllan i '+L.stad,(NARA[L.stad]?'I varuhuset i '+NARA[L.stad].split('|').join(' eller '):'I varuhuset')+', enligt butikens eget lager',alla.filter(p=>p.alla.some(v=>!v.nat&&iNarheten(v))));
+  const forst=L.spelen[0],resten=L.spelen.slice(1);
+  for(const[k,namn,under]of[['booster','Boosters','Billigaste priset i landet'],['etb','Elite Trainer Box','Billigaste priset i landet'],['ovrigt','Boxar och lekar','Kollektioner, tins och färdiga lekar'],['display','Booster box','Hela lådor']])
+    if(!mina.length||mina.includes(k))hyllrad(u,resten.length?SPEL[forst]+': '+namn.toLowerCase().replace('elite trainer box','Elite Trainer Box'):namn,L.nat===false?'':under,alla.filter(p=>p.typ===k&&p.spel===forst).sort((a,b)=>b.butiker-a.butiker||!!b.bild-!!a.bild||a.kr-b.kr),visaLager({typ:k,spel:forst}));
+  for(const g of resten){const l=alla.filter(p=>p.spel===g&&(!mina.length||mina.includes(p.typ)));hyllrad(u,SPEL[g],st(l.length,'vara','varor')+' i lager nu',l.sort((a,b)=>b.butiker-a.butiker||!!b.bild-!!a.bild||a.kr-b.kr),visaLager({spel:g}))}
+  if(!resten.length){const a=el('button','',u,'tips');a.style.marginTop='34px';const d=el('div','',a);el('b','Jagar du andra kort också?',d);el('div','One Piece, Weiss Schwarz, Magic, Lorcana och fler finns nu. Välj dina under Min jakt.',d);a.onclick=()=>till('jakt')}
+};
+
+const drops=()=>{const mina=(L.typer||'').split(',').filter(Boolean),bara=L.jaktBara&&L.jakt.length,ut=[];
+  for(const x of L.larm)for(const v of x.varor)if(!mitt(v))continue;else if(jagad(v)||!bara&&(!mina.length||mina.includes(v.typ)))ut.push({v,x,status:status(v,x)});return ut};
+const lappar=(d,far)=>{if(jagad(d.v))el('i','Du jagar den',far,'lapp rod').style.fontStyle='normal';if(d.status)el('i',d.status==='kvar'?'Finns kvar':'Slut nu',far,'lapp '+(d.status==='kvar'?'gul':'slut')).style.fontStyle='normal'};
+const ritaDrops=()=>{
+  const alla=drops(),s=$('senast');s.textContent='';
+  // Det viktigaste först: en färsk drop som finns kvar, helst något man jagar. Annars det bästa som går att köpa nu.
+  const farska=alla.filter(d=>d.status!=='slut'&&Date.now()-d.x.tid<864e5),d=farska.find(d=>jagad(d.v))||farska[0];
+  const jp=allvar().filter(p=>p.alla.some(jagad)),snygga=allvar().filter(p=>p.bild&&p.typ!=='booster'&&p.kr<2000).sort((a,b)=>b.butiker-a.butiker).slice(0,20);
+  const val=jp.length?jp:fynd.filter(p=>p.bild).length?fynd.filter(p=>p.bild).slice(0,8):snygga.length?snygga:allvar(),p=d?viaUrl.get(d.v.url)||viaNyckel.get(d.v.nyckel):val[Math.floor(Date.now()/144e5)%val.length],v=d?d.v:p?.v;
+  const oppna=()=>visaBlad(p,d);const bild=el('button','',s,'bild hog');bild.setAttribute('aria-label','Visa varan');if(v)hog(bild,d&&v.bild?v:p||v,snygga.filter(q=>q!==p&&q.set!==(v.set||'-')).slice(0,2));
+  const o=el('div','',s,'ord');
+  if(v){bild.onclick=oppna;const q=el('p','',o);
+    if(d){el('span',nar(d.x.tid),q,'lapp '+(ny(d.x.tid)?'rod':'svart'));q.append(d.x.rubrik)}else{if(jagad(v))el('span','Du jagar den',q,'lapp rod');q.append(jagad(v)?'Finns i lager nu':fynd.includes(p)?'Billigare än vanligt':'Finns att köpa just nu')}
+    el('h1',d?v.namn:p.namn,o);const under=el('p','',o);if(d){lappar(d,under);
+      if(p&&p.butiker>1&&p.kr)under.append(krFor(v)>p.kr?`Finns för ${kronor(p.kr)} hos ${p.v.butik}`:'Billigast av '+p.butiker+' butiker');else if(d.x.plats!=='Webblagret')under.append(d.x.plats)}
+    else under.append(fynd.includes(p)?`Oftast runt ${kronor(p.mitt)}. Billigast hos ${v.butik}`:(p.butiker>1?`Billigast av ${p.butiker} butiker, hos ${v.butik}`:v.butik));
+    const r=el('div','',o,'rad');el('span',v.pris,r,'siffra');lank(el('a','Till butiken',r,'knapp'),v.url);if((d?d.x:v).annons)el('p','Annonslänk',o)}
+  else{const mina=L.typer,bara=L.jaktBara&&L.jakt.length;el('h1',bara?'Inget du jagar har droppat än':mina?'Inget av det du valt har droppat':'Vi håller koll åt dig',o);el('p','Det plingar när något kommer in.',o)}
+  ritaSett();ritaNarmast();const t=$('tips');t.hidden=!!L.jakt.length;t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';const td=el('div','',t);el('b','Jagar du något särskilt?',td);el('div','Lägg till det, med ett högsta pris om du vill. Då larmar vi extra tydligt.',td);
+
+  const u=$('lista'),resten=alla.filter(x=>x!==d);u.textContent='';
+  for(const x of resten.slice(0,allaDrops?60:5)){const a=el('button','',u,'vara'+(x.status==='slut'?' borta':''));bildruta(x.v.bild?x.v:viaNyckel.get(x.v.nyckel)||x.v,a);const m=el('div','',a);el('b',x.v.namn,m);el('span',[spelord(x.v),x.x.butik,nar(x.x.tid)].filter(Boolean).join(', '),m);lappar(x,m);
+    el('div',x.v.pris||'',el('div','',a,'hoger'),'siffra');a.onclick=()=>visaBlad(viaUrl.get(x.v.url)||viaNyckel.get(x.v.nyckel),x)}
+  $('listrubrik').hidden=!resten.length;$('merdrops').hidden=allaDrops||resten.length<=5;$('merdrops').textContent=`Visa alla ${resten.length}`;$('nyversion').hidden=!L.nyVersion;ritaHyllor();
+  const k=$('kollat'),n=(L.butiker||[]).length;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):'Ingen kontakt med butikerna ännu');
+  $('puls').classList.toggle('gammal',!L.kollat||Date.now()-L.kollat>54e5);
+};
+
+const ritaLager=()=>{
+  const t=$('lagertyper'),sp=$('lagersprak'),ls=$('lagerspel');ls.textContent='';ls.hidden=L.spelen.length<2||!!lagerset;if(!L.spelen.includes(lagerspel))lagerspel='';if(!ls.hidden)for(const k of['',...L.spelen])chip(ls,k?SPEL[k]:'Alla spel',lagerspel===k,()=>{lagerspel=k;visat=40;ritaLager()});
+  t.textContent=sp.textContent='';const om=()=>{visat=40;ritaLager()};
+  for(const[k,text]of[['','Allt'],...TYPER])chip(t,text,lagertyp===k,()=>{lagertyp=k;om()});
+  for(const[k,text]of[['','Alla språk'],...Object.entries(SPRAK)])chip(sp,text,lagersprak===k,()=>{lagersprak=k;om()});
+  const sv=$('settval');sv.hidden=!lagerset;$('lagerrubrik').hidden=!!lagerset;sv.textContent='';
+  if(lagerset){const x=setten().find(s=>s.namn===lagerset);el('h2',lagerset,sv);el('p',x?`${st(x.antal,'vara','varor')} i lager, från ${kronor(x.kr)}`:'Inget i lager just nu',sv);
+    const b=el('button','×',sv,'bort');b.setAttribute('aria-label','Visa alla set');b.onclick=()=>{lagerset='';om()};
+    const pa=L.jakt.some(j=>delaJakt(j).vad==='@'+lagerset);el('button',pa?'Du jagar setet':'Jaga hela setet',sv,'knapp'+(pa?' ihalig':'')).onclick=()=>pa?slappJakt('@'+lagerset):laggTill('@'+lagerset)}
+  const q=enkel($('sokvara').value).trim(),ord=q?q.split(/\s+/):[],o=$('ordning').value;
+  const traff=P.filter(p=>(!lagerspel||p.spel===lagerspel)&&(!lagertyp||p.typ===lagertyp)&&(!lagersprak||p.sprak===lagersprak)&&(!lagerset||p.set===lagerset)&&ord.every(w=>p.sok.includes(w)));
+  // Varor utan bekräftat pris hamnar sist.
+  traff.sort((a,b)=>o==='namn'?a.namn.localeCompare(b.namn,'sv'):o==='butiker'?b.butiker-a.butiker||(a.kr||1e9)-(b.kr||1e9):(a.kr||1e9)-(b.kr||1e9));
+  $('antal').textContent=!P.length?'Varorna visas så fort appen fått kontakt.':st(traff.length,'vara','varor');
+  const h=$('hylla');h.textContent='';
+  for(const p of traff.slice(0,visat)){const a=el('button','',h,'vara');bildruta(p,a);const m=el('div','',a);el('b',p.namn,m);
+    el('span',[!lagerspel&&spelord(p),p.butiker>1?p.butiker+' butiker':p.v.butik,SPRAK[p.sprak]?.toLowerCase()].filter(Boolean).join(', '),m);if(p.alla.some(jagad))el('i','Du jagar den',m,'lapp rod').style.fontStyle='normal';else if(fynd.includes(p))el('i',spar(p),m,'lapp rod').style.fontStyle='normal';
+    const r=el('div','',a,'hoger');el('div',p.kr?kronor(p.kr):'',r,'siffra');if(p.max>p.kr)el('span','till '+kronor(p.max),r);a.onclick=()=>visaBlad(p)}
+  if(P.length&&!traff.length){const d=el('div','Finns inte i lager just nu. ',h,'tomt'),x=$('sokvara').value.trim();if(x)el('button',`Jaga ${x}`,d,'lank').onclick=()=>{laggTill(x);till('jakt')}}
+  $('merhylla').hidden=traff.length<=visat;
+};
+
+// ---- Nära: butikerna efter avstånd. Lagret i hyllan kommer från varje varuhus, resten är kortbutiker med eget webblager. ----
+let plats=null,ungefar=false,platslage='',nartyp='',narvisas=12;
+const RAD=Math.PI/180,avstand=(a,b)=>{const x=Math.sin((b[0]-a[0])*RAD/2)**2+Math.cos(a[0]*RAD)*Math.cos(b[0]*RAD)*Math.sin((b[1]-a[1])*RAD/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const kmText=k=>plats&&ungefar?(k<1.5?'1\u00a0km':Math.round(k)+'\u00a0km'):k<.95?Math.max(1,Math.round(k*10))*100+'\u00a0m':k<9.95?k.toFixed(1).replace('.',',')+'\u00a0km':Math.round(k)+'\u00a0km';
+const bort=k=>(plats?(ungefar?'Cirka ':'')+kmText(k)+' bort':kmText(k)+(k<30?' från centrum':' från '+L.stad));
+const utgang=()=>plats||ORTLAGE[L.stad]||null;
+const dagens=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// Dagens tider visas bara om de är lästa i dag, annars står ingenting.
+const oppet=hus=>{const o=L.oppet,t=o&&o.dag===dagens()&&o.hus?.[hus];if(!t)return'';if(t==='stängt')return'Stängt i dag';
+  const[a,z]=t.split('-'),d=new Date(),nu=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return nu<a?'Öppnar '+a:nu<z?'Öppet till '+z:'Stängt för i dag'};
+const naraButiker=()=>{const fran=utgang(),hyllor=new Map(),web=new Map();
+  for(const v of varor){if(!mitt(v))continue;if(v.hus)for(const h in v.hus){if(!hyllor.has(h))hyllor.set(h,[]);hyllor.get(h).push({v,fa:v.hus[h]===1})}web.set(v.butik,(web.get(v.butik)||0)+1)}
+  return PLATSER.map(([butik,ort,adress,la,lo,url])=>{const varuhus=butik==='Åhléns',h=varuhus?hyllor.get(ort)||[]:[];
+    return{butik,ort,adress,la,lo,url,varuhus,namn:butik+' '+ort,hyllan:h.sort((a,b)=>(a.v.kr||1e9)-(b.v.kr||1e9)),vet:varuhus&&hyllor.size>0,web:varuhus?0:web.get(butik)||0,km:fran?avstand(fran,[la,lo]):null}}).sort((a,b)=>a.km-b.km)};
+const vagen=b=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(b.butik+', '+b.adress);
+const enVara=v=>viaUrl.get(v.url)||{alla:[v],v,kr:v.kr||0,max:v.kr||0,mitt:v.kr||0,butiker:1,typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||'',namn:v.namn,bild:v.bild};
+const hyllvaror=(b,far,antal)=>{const w=el('div','',far,'varor');for(const{v,fa}of b.hyllan.slice(0,antal)){const a=el('button','',w,'vara');bildruta(v,a);const m=el('div','',a);el('b',v.namn,m);el('span',fa?'Få kvar':'I lager',m);el('div',v.pris||'',a,'siffra');a.onclick=()=>visaBlad(enVara(v))}
+  if(b.hyllan.length>antal)el('button',`Och ${st(b.hyllan.length-antal,'vara','varor')} till`,w,'lank').onclick=()=>visaButik(b)};
+const fragaPlats=()=>{if(platslage==='hamtar')return;platslage='hamtar';ritaNara();T.plats?T.plats():nyPlats()};
+// Lite noggrannhet räcker långt, men då ska det inte se exakt ut.
+window.nyPlats=(la,lo,nej,meter)=>{if(la&&lo){plats=[la,lo];ungefar=meter>400;platslage=''}else platslage=nej?'nej':'miss';if(flik==='nara')ritaNara();else rita()};
+const ritaNara=()=>{const alla=naraButiker(),k=$('narkort'),f=$('franvar'),p=$('platsknapp'),har=alla.filter(b=>b.hyllan.length),b=har[0];
+  f.textContent='';f.append(platslage==='hamtar'?'Letar efter din plats':plats?(ungefar?'Från din ungefärliga plats':'Från din plats'):platslage==='nej'?utgang()?'Appen får inte se din plats. Räknat från ':'Appen får inte se din plats':platslage==='miss'?utgang()?'Hittade inte din plats. Räknat från ':'Hittade inte din plats':'Räknat från ');if(!utgang()&&platslage==='')f.textContent='Vi behöver veta ungefär var du är';else if(!plats&&platslage!=='hamtar'&&utgang())el('b','centrala '+L.stad,f);
+  p.textContent=platslage==='nej'?'Inställningar':plats?'Uppdatera':'Använd min plats';p.disabled=platslage==='hamtar';p.className='knapp'+(plats?' ihalig':'');p.onclick=()=>platslage==='nej'&&T.platsInstallning?T.platsInstallning():fragaPlats();
+  k.textContent='';
+  if(!utgang()&&!plats){el('h1','Var är du?',k);el('p','Tryck på Använd min plats, så visar vi närmaste butik.',k)}
+  else if(!b){el('h1',!L.spelen.includes('pokemon')?'Kortbutiker nära dig':varor.some(v=>v.hus)?'Slut i alla hyllor just nu':'Hyllorna läses in',k);el('p',L.spelen.includes('pokemon')?'Kortbutikerna nedan har kort i webblagret.':'Åhléns hyllor visar vi bara för Pokémon. Titta i Spana om någon sett dina kort.',k)}
+  else{el('p','Närmast med kort i hyllan',k);el('h1',b.namn,k);el('p',[bort(b.km),oppet(b.ort)].filter(Boolean).join('. ')+'.',k);el('p',b.adress,k).style.fontWeight=400;hyllvaror(b,k,3);
+    const r=el('div','',k,'rad');lank(el('a','Visa vägen',r,'knapp'),vagen(b));el('button','Om butiken',r,'knapp ihalig').onclick=()=>visaButik(b)}
+  const t=$('nartyper');t.textContent='';for(const[v,text]of[['','Alla'],['har','Har i hyllan'],['kort','Kortbutiker']])chip(t,text,nartyp===v,()=>{nartyp=v;narvisas=12;ritaNara()});
+  const lista=(utgang()?alla:[]).filter(x=>!nartyp||(nartyp==='har'?x.hyllan.length:!x.varuhus)),u=$('narlista');u.textContent='';
+  for(const x of lista.slice(0,narvisas)){const a=el('button','',u,'butik'),[tal,enhet]=kmText(x.km).split('\u00a0'),d=el('div',tal,a,'km');el('small',enhet,d);const m=el('div','',a);el('b',x.namn,m);el('span',x.adress,m);const o=x.varuhus?oppet(x.ort):'Kortbutik';if(o)el('span',o,m);
+    if(x.hyllan.length)el('i',st(x.hyllan.length,'vara','varor'),a,'har');else el('i',x.varuhus?x.vet?'Slut':'':'',a);a.onclick=()=>visaButik(x)}
+  $('mernara').hidden=lista.length<=narvisas;
+  $('narhjalp').textContent=(L.kollat&&!T.exempel?`Hyllorna lästes ${nar(L.kollat)}. `:'')+'Åhléns visar lagret för varje varuhus. Kortbutikernas hyllor ser vi inte, så kolla med dem innan du åker. Din plats används bara i telefonen.';
+};
+const visaButik=x=>{oppen=[x];const b=$('blad');b.textContent='';const topp=el('div','',b,'topp gulyta enkel'),k=el('button','×',b,'bort stang');k.setAttribute('aria-label','Stäng');k.onclick=stang;
+  const o=el('div','',topp);el('h2',x.namn,o).id='bladnamn';el('p',[x.km==null?'':bort(x.km),x.varuhus?oppet(x.ort):''].filter(Boolean).join('. '),o);el('p',x.adress,o);
+  const val=el('div','',b,'val');lank(el('a','Visa vägen',val,'knapp'),vagen(x));lank(el('a',x.varuhus?'Telefon och tider':'Öppettider',val,'knapp ihalig'),x.url);
+  if(x.hyllan.length){el('h3','I hyllan just nu',b);hyllvaror(x,b,20)}else el('p',x.varuhus?x.vet?'Inga kort i hyllan just nu. Du får larm när de fyller på, om du valt orten.':'Vi har inte fått kontakt med butiken ännu.':x.web?`Butiken säljer samlarkort och har ${st(x.web,'vara','varor')} i sitt webblager. Vi ser inte vad som står i hyllan, så kolla med dem innan du åker.`:'Butiken säljer samlarkort. Vi ser inte vad som står i hyllan, så kolla med dem innan du åker.',b,'hjalp');
+  if(x.web)el('div','',b,'val').append((()=>{const n=el('button','Se webblagret',null,'knapp ihalig');n.onclick=visaLager({ord:x.butik});return n})());
+  b.hidden=$('skugga').hidden=false;b.scrollTop=0;document.body.classList.add('last')};
+// Raden på första fliken: närmaste butik med kort i hyllan
+const ritaNarmast=()=>{const n=$('narmast'),b=utgang()&&naraButiker().find(b=>b.hyllan.length);n.hidden=!b||b.km>150;if(n.hidden)return;
+  n.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z"/><path d="M12 6.5l2.2 3-2.2 3-2.2-3z"/></svg>';const d=el('div','',n);el('b','Närmast med kort i hyllan',d);el('span',[b.namn,oppet(b.ort)].filter(Boolean).join('. '),d);el('div',kmText(b.km),n,'siffra');n.onclick=()=>till('nara')};
+
+
+// ---- Spana: jägare tipsar varandra om kort i hyllan. Bara val ur fasta listor, och bara den som står i butiken kan tipsa. ----
+const TIPSLIV=216e5,VAD=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['lek','Startlek'],['ovrigt','Tins och boxar']];
+let HB=null,raTips=[],tipsLast=0;
+const laddaButiker=()=>HB?Promise.resolve():new Promise(klar=>{const s=document.createElement('script');s.src='butiker.js';s.onload=()=>{HB=new Map(HYLLBUTIKER.split('\n').map(r=>{const[id,namn,adress,la,lo]=r.split('|');return[id,{id,namn,adress,la:+la,lo:+lo}]}));klar()};s.onerror=()=>klar();document.head.append(s)});
+const alder=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'nyss':m<60?`för ${m}\u00a0min sedan`:`för ${Math.floor(m/60)}\u00a0tim sedan`};
+// En rad per butik och kortspel. Det senaste tipset gäller, och de som sett samma sak räknas ihop.
+const sedda=()=>{const nu=Date.now(),g=new Map(),fran=utgang();if(!HB)return[];
+  for(const t of raTips){if(nu-t.t>TIPSLIV||!L.spelen.includes(t.s)||!HB.has(t.b))continue;const k=t.b+'|'+t.s;g.has(k)?g.get(k).push(t):g.set(k,[t])}
+  return[...g.values()].map(l=>{l.sort((a,b)=>b.t-a.t);const n=l[0],finns=n.l!=='slut',lika=l.filter(t=>(t.l!=='slut')===finns),b=HB.get(n.b);
+    const osaker=finns&&(nu-n.t>108e5||l.some(t=>t.l==='slut'&&n.t-t.t<36e5));
+    return{b,spel:n.s,t:n.t,finns,osaker,lite:n.l==='lite',antal:lika.length,varor:VAD.filter(([k])=>lika.some(t=>t.v.includes(k))).map(x=>x[1]),mitt:l.find(t=>t.m),km:fran?avstand(fran,[b.la,b.lo]):null}})
+    .sort((a,b)=>b.finns-a.finns||(a.km+(nu-a.t)/36e5*8)-(b.km+(nu-b.t)/36e5*8))};
+const vadSett=t=>[SPEL[t.spel],t.varor.join(', ')].filter(Boolean).join(': ');
+const jagareText=n=>n===1?'En jägare har sett det':n+' jägare har sett det';
+const lage=t=>!t.finns?['Tomt','slut']:t.osaker?['Osäkert','slut']:t.lite?['Få kvar','gul']:['Finns','gul'];
+const seddRad=(t,u)=>{const a=el('button','',u,'butik'),[tal,enhet]=t.km==null?['','']:kmText(t.km).split('\u00a0'),d=el('div',tal,a,'km');el('small',enhet,d);
+  const m=el('div','',a);el('b',t.b.namn,m);el('span',vadSett(t),m);el('span',(t.antal>1?t.antal+' jägare, ':'')+alder(t.t),m);const[text,k]=lage(t);el('i',text,a,k==='gul'?'har':'');a.onclick=()=>visaTips(t)};
+const ritaSpana=()=>{const alla=sedda(),nara=alla.filter(t=>t.km==null||t.km<=40),b=nara.find(t=>t.finns&&!t.osaker)||nara.find(t=>t.finns),k=$('spanakort'),u=$('spanalista');k.textContent=u.textContent='';
+  if(b){const q=el('p','',k);el('span','Sett '+alder(b.t),q,'lapp '+(Date.now()-b.t<18e5?'rod':'svart'));if(b.osaker)el('span','Osäkert',q,'lapp slut');el('h1',b.b.namn,k);el('p',[jagareText(b.antal),b.km==null?'':bort(b.km)].filter(Boolean).join('. ')+'.',k);el('p',vadSett(b)+(b.lite?'. Nästan slut.':''),k).style.fontWeight=400;
+    const r=el('div','',k,'rad');lank(el('a','Visa vägen',r,'knapp'),vagenTill(b.b));el('button','Om tipset',r,'knapp ihalig').onclick=()=>visaTips(b)}
+  else{el('h1',HB?'Bli först med att tipsa':'Tipsen läses in',k);el('p',HB?`Ingen har sett kort nära ${plats?'dig':L.stad} de senaste timmarna. Ser du något i hyllan? Berätta, så hinner fler dit.`:'Ett ögonblick.',k)}
+  const rest=nara.filter(t=>t!==b),langt=alla.filter(t=>!nara.includes(t));
+  $('spanarubrik').hidden=!rest.length;for(const t of rest.slice(0,30))seddRad(t,u);
+  const v=$('spanalangt');v.textContent='';if(langt.length){el('h2','Längre bort',v);for(const t of langt.slice(0,15))seddRad(t,v)}
+  $('spananytt').firstChild.textContent=tipsLast?'Hämtat '+(Date.now()-tipsLast<6e4?'nyss':alder(tipsLast)):'Hämtar tips'};
+const vagenTill=b=>'https://www.google.com/maps/dir/?api=1&destination='+b.la+','+b.lo;
+window.nyaTips=()=>{try{const d=JSON.parse(T.tips?.()||'{}');raTips=d.tips||[];tipsLast=d.kollat||0}catch{raTips=[]}$('spananytt').classList.remove('hamtar');if(raTips.length&&!HB)laddaButiker().then(()=>rita());else if(L.stad&&!byter&&(flik==='spana'||flik==='drops'))rita()};
+// Raden på första fliken: senaste säkra tipset i närheten
+const ritaSett=()=>{const n=$('settrad'),b=L.spana&&sedda().find(t=>t.finns&&!t.osaker&&t.km!=null&&t.km<=40);n.hidden=!b;if(!b)return;n.innerHTML=OGA;const d=el('div','',n);el('b','Sett i hyllan '+alder(b.t),d);el('span',b.b.namn+(b.antal>1?`, ${b.antal} jägare`:''),d);el('div',kmText(b.km),n,'siffra');n.onclick=()=>till('spana')};
+const OGA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></svg>';
+
+const oppnaBlad=(rubriken,...rader)=>{const b=$('blad');b.textContent='';const topp=el('div','',b,'topp gulyta enkel'),k=el('button','×',b,'bort stang');k.setAttribute('aria-label','Stäng');k.onclick=stang;const o=el('div','',topp);el('h2',rubriken,o).id='bladnamn';for(const r of rader)if(r)el('p',r,o);b.hidden=$('skugga').hidden=false;document.body.classList.add('last');return b};
+const visaTips=t=>{oppen=[t];const b=oppnaBlad(t.b.namn,[t.km==null?'':bort(t.km),t.b.adress].filter(Boolean).join('. '));b.scrollTop=0;
+  for(const x of sedda().filter(x=>x.b===t.b)){const r=el('div','',b,'settrad'),[text,k]=lage(x);el('span',text,r,'lapp '+k);const d=el('div','',r);el('b',vadSett(x),d);el('span',(x.finns?jagareText(x.antal):x.antal===1?'En jägare såg tom hylla':x.antal+' jägare såg tom hylla')+', senast '+alder(x.t)+'.'+(x.osaker?' Det kan ha hunnit ta slut.':''),d);
+    if(x.mitt)el('button','Ta bort mitt tips',d,'lank').onclick=e=>{e.target.disabled=true;T.angraTips(x.b.id,x.spel)}}
+  const v=el('div','',b,'val');lank(el('a','Visa vägen',v,'knapp'),vagenTill(t.b));el('button','Jag är här nu',v,'knapp ihalig').onclick=()=>oppnaTips({butik:t.b.id,spel:t.spel});
+  el('p','Tipsen kommer från andra jägare och försvinner efter 6 timmar. Hyllan kan ha hunnit ändras.',b,'fin')};
+window.angratSvar=fel=>{if(fel)return sagTill('Tipset finns kvar',fel);stang();sagTill('Tipset är borttaget','Andra jägare ser det inte längre.')};
+
+let tp=null;
+// Tipset når dem som valt en ort inom 25 km från butiken.
+const trakt=b=>{const o=ORTLAGE[L.stad];return o&&avstand(o,[b.la,b.lo])<=25?'i '+L.stad:'i närheten'};
+const oppnaTips=(forval={})=>{tp={steg:'letar',butiker:[],butik:'',hylla:'',spel:L.spelen[0],varor:new Set(),onskad:forval.butik||'',...forval.spel?{spel:forval.spel}:{}};oppen=[tp];ritaTips();laddaButiker().then(()=>T.platsExakt())};
+// Står man inom 200 meter från butiken, med hänsyn till hur säker platsen är, räknas man som på plats.
+window.nyExakt=(la,lo,meter,fel)=>{if(!tp||oppen?.[0]!==tp)return;if(fel||!HB){tp.steg=fel||'miss';return ritaTips()}
+  if(meter>250){tp.steg='grov';return ritaTips()}
+  const l=[...HB.values()].map(b=>({b,km:avstand([la,lo],[b.la,b.lo])})).sort((a,b)=>a.km-b.km).slice(0,12),har=l.filter(x=>x.km<=.2+Math.min(meter,150)/1000).slice(0,6);
+  tp.narmast=l[0];tp.butiker=har.map(x=>x.b);tp.steg=har.length?'klar':'borta';tp.butik=(tp.butiker.find(b=>b.id===tp.onskad)||tp.butiker[0])?.id||'';ritaTips()};
+const TIPSFEL={nej:['Appen behöver se var du är','Bara den som står i butiken kan tipsa. Platsen används i telefonen och skickas aldrig vidare.','Inställningar',()=>T.appInstallning()],oexakt:['Slå på exakt plats','Med ungefärlig plats vet appen inte vilken butik du står i. Platsen stannar i telefonen.','Inställningar',()=>T.appInstallning()],
+  miss:['Hittar inte din plats','Kolla att plats är påslaget i telefonen och prova igen. Nära dörren går det ofta bättre.','Prova igen'],grov:['Platsen är för osäker','Gå närmare dörren eller ett fönster och prova igen.','Prova igen'],lats:['Platsen går inte att lita på','En app i telefonen hittar på platser. Stäng av den och prova igen.','Prova igen']};
+const ritaTips=()=>{const t=tp,s=t.steg;
+  if(s==='letar'){const b=oppnaBlad('Vilken butik står du i?','Letar efter butiken.');el('div','',b,'letar');return}
+  if(s==='borta'){const n=t.narmast,b=oppnaBlad('Du är inte i en butik','Bara den som står vid hyllan kan tipsa. Det är därför man kan lita på tipsen.');el('p',n?`Närmast är ${n.b.namn}, ${n.km<.95?Math.max(1,Math.round(n.km*10))*100+' m':n.km.toFixed(1).replace('.',',')+' km'} bort.`:'',b,'hjalp');const v=el('div','',b,'val');el('button','Prova igen',v,'knapp').onclick=()=>oppnaTips({butik:t.onskad,spel:t.spel});el('button','Butiken saknas',v,'knapp ihalig').onclick=()=>T.tyck?.();return}
+  if(TIPSFEL[s]){const[h,p,knapp,gor]=TIPSFEL[s],b=oppnaBlad(h,p);el('div','',b,'val');el('button',knapp,b.lastChild,'knapp').onclick=gor||(()=>oppnaTips({butik:t.onskad,spel:t.spel}));return}
+  const upp=$('blad').scrollTop,butik=t.butiker.find(b=>b.id===t.butik),b=oppnaBlad('Vad ser du i hyllan?',butik.namn+(butik.adress?', '+butik.adress:''));
+  const rad=(rubrik,klass)=>{if(rubrik)el('h3',rubrik,b);return el('div','',b,'chips '+(klass||''))};
+  if(t.butiker.length>1){const r=rad('Rätt butik?');for(const x of t.butiker)chip(r,x.namn,x.id===t.butik,()=>{t.butik=x.id;ritaTips()})}
+  const h=el('div','',b,'hyllval');for(const[k,text,under]of[['finns','Det finns kort',''],['lite','Nästan slut',''],['slut','Tomt','']]){const x=el('button',text,h);x.setAttribute('aria-pressed',t.hylla===k);x.dataset.k=k;x.onclick=()=>{t.hylla=k;ritaTips()}}
+  const g=rad('Vilket kortspel?','svep');for(const k of[...L.spelen,...Object.keys(SPEL).filter(k=>!L.spelen.includes(k))])chip(g,SPEL[k],t.spel===k,()=>{t.spel=k;if(k!=='pokemon')t.varor.delete('etb');const x=g.scrollLeft;ritaTips();$('blad').querySelector('.svep').scrollLeft=x});
+  if(t.hylla!=='slut'){const r=rad('Vad finns? Välj det du ser.');for(const[k,text]of VAD)if(k!=='etb'||t.spel==='pokemon')chip(r,text,t.varor.has(k),()=>{t.varor.has(k)?t.varor.delete(k):t.varor.add(k);ritaTips()})}
+  const v=el('div','',b,'val ett'),k=el('button',t.skickar?'Skickar':t.hylla?'Tipsa jägarna '+trakt(butik):'Välj vad du ser först',v,'knapp');k.id='skickatips';k.disabled=!t.hylla||t.skickar;k.onclick=()=>{t.skickar=true;ritaTips();T.tipsa(t.butik,t.spel,t.hylla,JSON.stringify(t.hylla==='slut'?[]:[...t.varor]))};
+  el('p','Andra ser butiken, kortspelet och tiden, aldrig vem du är. Tipset försvinner efter 6 timmar.',b,'fin');b.scrollTop=upp};
+window.tipsSvar=fel=>{if(!tp)return;tp.skickar=false;if(fel){sagTill('Tipset gick inte iväg',fel);if(oppen?.[0]===tp)ritaTips();return}const b=HB.get(tp.butik);stang();tp=null;if(flik!=='spana')till('spana');sagTill('Tack för tipset','Nu ser jägarna '+trakt(b)+' det.')};
+
+// ---- Varan i detalj: alla butiker som har den, billigast först ----
+let oppen=null;
+const stang=()=>{oppen=null;$('blad').hidden=$('skugga').hidden=true;document.body.classList.remove('last')};
+const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='';
+  const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
+  const o=el('div','',topp);el('h2',d?v.namn:p.namn,o).id='bladnamn';el('p',[SPEL[v.spel],SPRAK[v.sprak],p&&p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
+  const slut=d?.status==='slut',visas=slut&&p?p.v:v;
+  if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+visas.butik||'',pris);lank(el('a','Till butiken',k,'knapp'),visas.url)}
+  if(d){const i=el('p','',b,'hjalp');lappar(d,i);i.append(slut?`Slut hos ${d.x.butik} igen. ${p?'Här är den billigaste som finns.':'Jaga den, så säger vi till nästa gång.'}`:`${d.x.rubrik} ${nar(d.x.tid)}`)}
+  const vad=v.nyckel?'='+v.nyckel:enkel(v.namn).replace(/[^\p{L}\p{N}.']+/gu,' ').trim(),pa=L.jakt.some(j=>delaJakt(j).vad===vad),val=el('div','',b,'val');
+  el('button',pa?'Du jagar den':'Jaga den här',val,'knapp ihalig'+(pa?' pa':'')).onclick=()=>{pa?slappJakt(vad):laggTill(vad);visaBlad(p,d)};
+  el('button','Tipsa en vän',val,'knapp ihalig').onclick=()=>T.dela(`${v.namn}${visas.pris?' för '+visas.pris:''} hos ${visas.butik||d?.x.butik}! ${visas.url}\n\nHittat med Packtown, packtown.se`);
+  const k=p?p.alla.filter(w=>w.kr):[];
+  if(k.length>2&&p.max>p.kr){el('h3','Vad butikerna tar just nu',b);const w=el('div','',b,'linje'),X=n=>(n-p.kr)/(p.max-p.kr)*1000;
+    w.innerHTML=`<svg viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H1000" stroke="#4a473f" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`;
+    w.style.position='relative';for(const y of[...k].reverse()){const i=el('i','',w);i.style.cssText=`position:absolute;top:39px;left:calc(30px + (100% - 60px)*${X(y.kr)/1000});width:${y===k[0]?20:13}px;height:${y===k[0]?20:13}px;border-radius:99px;background:${y===k[0]?'#ffd500':'#8d8776'};border:2px solid var(--yta);transform:translate(-50%,-50%)`}
+    const tx=(kr,l,t)=>{const i=el('span',t,w);i.style.cssText=`position:absolute;top:54px;font-size:14px;color:var(--dov);${l}`};tx(p.kr,'left:20px',kronor(p.kr));tx(p.max,'right:20px',kronor(p.max))}
+  if(k.length>1){el('h3',st(p.butiker,'butik','butiker')+' har den',b);const h=el('div','',b,'hos');for(const w of k){const a=lank(el('a','',h),w.url),q=el('div','',a);q.append(w.butik);if(w.annons)el('span','Annonslänk',q);else if(!w.nat)el('span','I varuhuset',q);el('div',w.pris,a,'siffra')}}
+  el('p',(L.kollat&&!T.exempel?'Läst '+nar(L.kollat)+'. ':'')+'Frakt kan tillkomma och skiljer sig mellan butikerna.',b,'fin');
+  b.hidden=$('skugga').hidden=false;b.scrollTop=0;document.body.classList.add('last')};
+$('skugga').onclick=stang;
+
+const sparaJakt=l=>T.valjJakt(JSON.stringify(l.slice(-20)));
+const laggTill=vad=>{vad=vad.trim().replace(/\s+/g,' ').replace(/</g,'');if(!vad||L.jakt.some(j=>enkel(delaJakt(j).vad)===enkel(vad)))return;sparaJakt([...L.jakt,vad]);L=las();sagTill('Du jagar '+jaktnamn(vad),'Det plingar när den fylls på.')};
+const slappJakt=vad=>{sparaJakt(L.jakt.filter(j=>delaJakt(j).vad!==vad));L=las()};
+// Minst ett kortspel måste vara valt. Pokémon står först, sedan i samma ordning som i listan.
+const ritaSpelval=far=>{const x=far.scrollLeft;far.textContent='';for(const k in SPEL){const pa=L.spelen.includes(k);chip(far,SPEL[k],pa,()=>{const ny=pa?L.spelen.filter(x=>x!==k):Object.keys(SPEL).filter(x=>x===k||L.spelen.includes(x));if(ny.length)T.valjSpel(ny.join(','));else sagTill('Minst ett kortspel','Välj ett annat först, så kan du ta bort det här.')})}far.scrollLeft=x};
+const ritaJakt=()=>{
+  const j=$('jakter');j.textContent='';
+  for(const hel of L.jakt){const{vad,tak}=delaJakt(hel),rad=el('div','',j,'jakt'),n=P.filter(p=>p.alla.some(v=>jagarV(v,hel))),b=el('button','',rad),kr=n.map(p=>Math.min(...p.alla.filter(v=>jagarV(v,hel)).map(v=>v.kr||1e9))).sort((a,b)=>a-b)[0];
+    el('b',jaktnamn(vad),b);el('span',n.length?`${st(n.length,'vara','varor')} i lager${kr<1e9?', från '+kronor(kr):''}`:'Inget i lager, vi vaktar',b,n.length?'finns':'');
+    b.onclick=()=>vad[0]==='='&&n.length?visaBlad(n[0]):visaLager(vad[0]==='@'?{set:vad.slice(1)}:{ord:vad[0]==='='?'':vad})();
+    const x=el('button','×',rad,'bort');x.setAttribute('aria-label','Sluta jaga '+jaktnamn(vad));x.onclick=()=>slappJakt(vad);
+    const f=el('label','Högst',rad,'tak'),i=el('input','',f);i.inputMode='numeric';i.placeholder='valfritt';i.value=tak||'';i.maxLength=6;f.append('kr');i.onchange=()=>{const k=+i.value.replace(/\D/g,'');sparaJakt(L.jakt.map(o=>o===hel?vad+(k?' <'+k:''):o))}}
+  const f=$('forslag');f.textContent='';for(const o of L.spelen.flatMap(k=>FORSLAG[k]||[]).filter(o=>!L.jakt.some(k=>enkel(jaktnamn(delaJakt(k).vad))===enkel(o))).slice(0,L.jakt.length?3:6))chip(f,'+ '+o,null,()=>laggTill('@'+o));
+  $('jaktbara').setAttribute('aria-checked',!!L.jaktBara);$('jaktbara').hidden=!L.jakt.length;$('tyst').setAttribute('aria-checked',L.tyst!==false);
+
+  ritaSpelval($('spelval'));$('tipsval').hidden=!L.spana;$('tipsval').setAttribute('aria-checked',!!L.tips);$('tipstext').textContent='Notis när någon ser kort nära '+(L.stad||'dig');
+  const mina=(L.typer||'').split(',').filter(Boolean),t=$('typer');t.textContent='';
+  chip(t,'Allt',!mina.length,()=>T.valjTyper(''));
+  for(const[k,text]of TYPER){const pa=mina.includes(k);chip(t,text,pa,()=>T.valjTyper((pa?mina.filter(m=>m!==k):[...mina,k]).join(',')))}
+  const nat=L.nat!==false,annan=!L.orter.some(s=>STADER.includes(s)),hit=NARA[L.stad]?.split('|').join(' och ')||L.stad,vr=$('var');vr.textContent='';
+  if(!annan)chip(vr,'Butiker i '+hit,true,null).disabled=true;
+  chip(vr,'Nätbutiker',nat,()=>T.valjNat(!nat));
+  $('typhjalp').textContent=nat?'Nätbutikerna skickar till hela landet, så de larmar var du än bor.':annan?'Slå på nätbutikerna för att få larm.':'Du får bara larm från butiker i '+hit+'.';
+
+  const but=(L.butiker||[]).map(b=>({...b,har:iNarheten(b),lager:b.lagerStad?Math.max(-1,...L.orter.map(s=>b.lagerStad[s]??-1)):b.lager})).sort((a,b)=>b.har-a.har||b.lager-a.lager);
+  $('butikrubrik').textContent=but.length?`Vi vaktar ${st(but.length,'butik','butiker')} åt dig`:'Butiker';
+  const bu=$('butiker');bu.textContent='';
+  for(const b of but){const a=lank(el('a','',bu),b.url),d=el('div','',a);el('b',b.namn,d);el('span',[b.har&&b.nat?'Finns i '+L.orter.filter(s=>b.stader.includes(s)).join(' och '):'',b.plats==='Webblagret'?'':b.plats].filter(Boolean).join('. '),d);
+    if(!b.ok)el('i','Svarade inte',a,'fel');else if(b.lager>=0){const i=el('i','',a);el('div',String(b.lager),i,'siffra');i.append('i lager')}}
+  if(!but.length)el('p','Butikerna visas så fort appen fått kontakt.',bu,'tomt');
+  $('testa').hidden=!L.notiser;$('annonsval').hidden=!L.annonsval;
+};
+
+window.rita=()=>{
+  const fore=L.orter+'|'+L.nat+'|'+L.spelen;L=las();if(fore!==L.orter+'|'+L.nat+'|'+L.spelen)rakna();const val=byter||!L.stad;
+  $('val').hidden=!val;$('hem').hidden=val;if(val){ritaSpelval($('valspel'));return stang()}
+  $('namn').textContent=L.stad;$('pa').hidden=L.notiser;
+  $('n-spana').hidden=!L.spana;document.querySelector('nav div').classList.toggle('fem',!!L.spana);if(flik==='spana'&&!L.spana)flik='drops';
+  for(const f of['drops','spana','nara','lager','jakt'])$('f-'+f).hidden=f!==flik;
+  for(const b of document.querySelectorAll('nav button'))b.dataset.f===flik?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  ({drops:ritaDrops,spana:ritaSpana,nara:ritaNara,lager:ritaLager,jakt:ritaJakt})[flik]();
+};
+window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
+// Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.
+let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));const l1=f.previousElementSibling;l1.hidden=l.length<3;if(l1.hidden){f.innerHTML=PASE;return}valklar=true;hog(f,l[0],l.slice(1))};
+window.bakat=()=>{if(oppen)return stang(),true;if(byter)byter=false;else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
+const visaStader=()=>{const q=enkel($('sok').value).trim(),u=$('stader');u.textContent='';
+  const alla=[...STADER,...Object.keys(NARA),...OVRIGA],traff=q?alla.filter(s=>enkel(s).includes(q)).sort((a,b)=>enkel(b).startsWith(q)-enkel(a).startsWith(q)||a.localeCompare(b,'sv')).slice(0,30):STORA;
+  for(const s of[...traff,'Annan stad']){const b=el('button','',u,'stad');el('b',s,b);el('span',s==='Annan stad'?'Larm från alla nätbutiker':vadFinns(s),b);
+    b.onclick=()=>{byter=false;$('sok').value='';visaStader();if(!STADER.includes(s)&&!NARA[s])T.valjNat(true);T.valjOrt(s,orterFor(s).join('|'));rita();scrollTo(0,0)}}};
+$('sok').oninput=visaStader;visaStader();
+$('sokvara').oninput=()=>{visat=40;ritaLager()};$('ordning').onchange=()=>{visat=40;ritaLager()};$('merhylla').onclick=()=>{visat+=40;ritaLager()};$('mernara').onclick=()=>{narvisas+=20;ritaNara()};$('merdrops').onclick=()=>{allaDrops=true;ritaDrops()};
+$('nyjakt').onsubmit=e=>{e.preventDefault();laggTill($('jaktord').value);$('jaktord').value='';$('jaktord').blur()};
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>till(b.dataset.f);
+$('nyversion').onclick=()=>T.oppna(L.play?'https://play.google.com/store/apps/details?id=com.egmt.packtown':'https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk');
+$('policy').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md');$('annonsval').onclick=()=>T.annonsval();
+$('tips').onclick=()=>till('jakt');
+$('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};
+$('tipsval').onclick=()=>T.valjTips(!L.tips);$('tipsa').onclick=()=>oppnaTips();$('spananytt').onclick=()=>{$('spananytt').classList.add('hamtar');T.hamtaTips();setTimeout(()=>$('spananytt').classList.remove('hamtar'),8e3)};$('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
+$('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
+$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();$('tyck').onclick=()=>T.tyck?.();$('rarefinds').onclick=()=>T.exempel?window.open('https://rarefinds.se/'):T.oppna('https://play.google.com/store/apps/details?id=se.rarefinds.app');$('bjud').onclick=()=>T.dela('Jag testar Packtown, appen som säger till när samlarkort fylls på i svenska butiker. Vill du testa med? https://packtown.se');
+nyaVaror();nyaTips();{const f=T.startflik?.();if(f)till(f)}
+window.oppnaFlik=f=>till(f);setInterval(()=>{if(flik==='spana'&&!document.hidden&&!oppen)T.hamtaTips?.()},9e4);
+}</script></body></html>

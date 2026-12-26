@@ -1,6 +1,3 @@
-import sys,subprocess,time
-t=time.time()
-r=subprocess.run([sys.executable,'-u','vakt/vakt.py','ut/data'],capture_output=True,text=True)
-t2=time.time()
-r2=subprocess.run([sys.executable,'-u','vakt/vakt.py','ut/data'],capture_output=True,text=True)
-open('ut/logg.txt','w').write(f'{t2-t:.0f} s, sedan {time.time()-t2:.0f} s\n'+r.stdout+r.stderr[-3000:]+'\n=====2\n'+r2.stdout+r2.stderr[-2000:])
+import subprocess
+r=subprocess.run('npm i --silent playwright@1.56.1 && npx playwright install --with-deps chromium && node fanga.cjs',shell=True,capture_output=True,text=True)
+open('ut/logg.txt','w').write(r.stdout[-2500:]+r.stderr[-2500:])
