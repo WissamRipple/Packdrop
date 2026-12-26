@@ -1,0 +1,10 @@
+OK   Play-versionen startar och en stad går att välja
+OK   Play-versionen visar larmen
+OK   Play-versionen ber ingen ladda ner från nätet
+OK   Play-versionen kraschar inte
+OK   samtyckesfrågan visas i EU
+OK   ingen annons innan man svarat
+OK   det går att svara
+OK   annonsen visas efter svaret
+OK   annonsvalet går att ändra
+OK   inga krascher

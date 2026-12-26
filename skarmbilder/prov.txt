@@ -1,0 +1,55 @@
+OK   stadsvalet visas
+OK   Göteborg är vald
+OK   appen visar inga exempel som riktiga larm
+OK   startskärmen är fylld med varor
+OK   butikernas bilder laddas
+OK   bakgrundsjobbet är planerat
+OK   varorna går att söka bland
+OK   priser jämförs mellan butiker
+OK   bakåt stänger varan
+OK   butiker nära visas utan att platsen delas
+    passive provider:
+      last location=Location[gps 57.487000,12.076998 hAcc=5.0 et=+1m23s530ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+    network provider:
+      last location=null
+      enabled=false
+    fused provider:
+      last location=Location[fused 57.487000,12.076998 hAcc=5.0 et=+1m23s530ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+      enabled=true
+    gps provider:
+      last location=Location[gps 57.487000,12.076998 hAcc=5.0 et=+1m23s530ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+      mBatchingEnabled=true
+      10216/com.egmt.packtown: min/max interval = 0s/0s, total/active/foreground duration = +4s6ms/+4s4ms/+4s4ms, locations = 1
+      10216/com.egmt.packtown: min/max interval = 0s/0s, total/active/foreground duration = +4s7ms/+4s5ms/+4s6ms, locations = 0
+    Status Provider:
+    Measurements Provider:
+    Navigation Message Provider:
+    Antenna Info Provider:
+    12-26 20:57:33.759: passive provider [u0] enabled
+    12-26 20:57:34.837: gps provider [u0] enabled
+    12-26 20:57:35.126: passive provider [u0] enabled
+    12-26 20:57:35.126: gps provider [u0] enabled
+    12-26 20:57:35.658: fused provider [u0] enabled
+OK   telefonens plats används: Från din plats | 21kmÅhléns Göteborg Västra FrölundaFrölunda torg, 421 42 GöteborgStängt för i dagSlut / 24kmCoolcard GöteborgÅvägen 42, 412 51 GöteborgKortbutik / 24kmTCG Picks GöteborgVasagatan 46, 411 37 GöteborgKortbutik
+OK   butiken öppnas med väg dit
+OK   en jakt sparas i telefonen
+OK   tyck till och bjud in finns
+OK   One Piece är valt och varorna är hämtade
+OK   One Piece visas för sig: 210 varor
+OK   Bosse hoppar in
+OK   Bosse säger: Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.
+OK   Bosse går att stänga av och telefonen minns det
+OK   Spana visas: Bli först med att tipsa
+OK   platsen kollas mot butikerna: Vad ser du i hyllan?
+OK   telefonen vet att den står i Handlar'n Karesuando
+OK   tipset sparades och kom tillbaka från databasen: Tack för tipsetNu ser jägarna i närheten det.
+OK   tipset togs bort igen
+OK   en notis kan öppna rätt flik
+OK   testnotisen kom
+OK   riktig direktnotis via Google (prenumererar: true, sändning: skickat, 13 s)
+OK   servern kan väcka appen
+OK   larmen hämtas när den väcks
+OK   tipsen hämtas
+OK   inga krascher
