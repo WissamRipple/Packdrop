@@ -263,6 +263,7 @@ nav .fem{grid-template-columns:repeat(5,1fr)}nav .fem button{font-size:13px}
       <button class="reglage" role="switch" id="jaktbara"><div><b>Bara det jag jagar</b><span>Tyst om allt annat</span></div></button>
       <button class="reglage" role="switch" id="tipsval"><div><b>Tips från andra jägare</b><span id="tipstext"></span></div></button>
       <button class="reglage" role="switch" id="tyst"><div><b>Tysta nätter</b><span>Inget ljud mellan 22 och 07</span></div></button>
+      <button class="reglage" role="switch" id="bosseval"><div><b>Bosse</b><span>Maskoten hoppar runt i appen</span></div></button>
       <h2>Vilka varor?</h2><div class="chips" id="typer"></div>
       <h2>Var ska vi leta?</h2><div class="chips" id="var"></div><p class="hjalp" id="typhjalp"></p>
     </div>
@@ -659,9 +660,21 @@ $('nyversion').onclick=()=>T.oppna(L.play?'https://play.google.com/store/apps/de
 $('policy').onclick=()=>T.oppna('https://github.com/WissamRipple/Packdrop/blob/main/play/integritetspolicy.md');$('annonsval').onclick=()=>T.annonsval();
 $('tips').onclick=()=>till('jakt');
 $('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};
-$('tipsval').onclick=()=>T.valjTips(!L.tips);$('tipsa').onclick=()=>oppnaTips();$('spananytt').onclick=()=>{$('spananytt').classList.add('hamtar');T.hamtaTips();setTimeout(()=>$('spananytt').classList.remove('hamtar'),8e3)};$('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
+$('tipsval').onclick=()=>T.valjTips(!L.tips);$('tipsa').onclick=()=>oppnaTips();$('spananytt').onclick=()=>{$('spananytt').classList.add('hamtar');T.hamtaTips();setTimeout(()=>$('spananytt').classList.remove('hamtar'),8e3)};$('bosseval').onclick=()=>{window.bosse?.satt(!window.bosse.arPa())};
+$('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
 $('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();$('tyck').onclick=()=>T.tyck?.();$('rarefinds').onclick=()=>T.exempel?window.open('https://rarefinds.se/'):T.oppna('https://play.google.com/store/apps/details?id=se.rarefinds.app');$('bjud').onclick=()=>T.dela('Jag testar Packtown, appen som säger till när samlarkort fylls på i svenska butiker. Vill du testa med? https://packtown.se');
 nyaVaror();nyaTips();{const f=T.startflik?.();if(f)till(f)}
 window.oppnaFlik=f=>till(f);setInterval(()=>{if(flik==='spana'&&!document.hidden&&!oppen)T.hamtaTips?.()},9e4);
+
+// ---- Bosse. Samma figur som på packtown.se, i egen fil. Han står bara på sådant som alltid finns på skärmen, och aldrig framför text eller knappar. ----
+window.BOSSE={z:1,bredd:50,golv:'#topp',ytor:'h1,#hem h2,#val h2,section.gulyta,#tipsa,#settrad,#narmast,.reglage,#sokvara,#sok,.fot,.om',
+  andrad:pa=>$('bosseval').setAttribute('aria-checked',pa),
+  repliker:['Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.',
+    ()=>{const x=L.larm.find(x=>x.varor.some(mitt)),v=x?.varor.find(mitt);return v?`${v.namn} fylldes på ${alder(x.tid)}. ${x.butik}.`:null},
+    ()=>L.jakt.length?'Jag håller utkik efter det du jagar.':'Skriv vad du jagar under Min jakt, så plingar det när det kommer in.',
+    ()=>L.spana?'På väg till Gekås? Säg till i Spana om du ser kort.':null,
+    'Ja, jag är öppnad. Nej, du får inte se vad jag drog.',
+    'Pokémon, One Piece, Magic. Jag är inte kräsen.']};
+{const s=document.createElement('script');s.src='maskot.js';s.onload=()=>$('bosseval').setAttribute('aria-checked',window.bosse.arPa());document.head.append(s)}
 }</script></body></html>

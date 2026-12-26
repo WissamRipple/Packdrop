@@ -1,6 +1,7 @@
 // Bosse, Packtowns maskot: ett öppnat boosterpack på ben. Han hoppar mellan rubriker, knappar och kanter som syns, och ställer sig bara där han inte skymmer något.
+// Samma fil används på hemsidan och i appen. Appen ställer in den med window.BOSSE: ytor, golv (underkanter), repliker, bredd och z.
 (()=>{
-const MINNE='bosse',lugn=matchMedia('(prefers-reduced-motion:reduce)');
+const C=window.BOSSE||{},MINNE='bosse',lugn=matchMedia('(prefers-reduced-motion:reduce)');
 const minns=v=>{try{if(v===undefined)return localStorage.getItem(MINNE);v?localStorage.setItem(MINNE,v):localStorage.removeItem(MINNE)}catch{return null}};
 const NS='http://www.w3.org/2000/svg',ny=(namn,attr,i)=>{const e=document.createElementNS(NS,namn);for(const k in attr)e.setAttribute(k,attr[k]);i?.append(e);return e};
 
@@ -40,11 +41,11 @@ stallning({});
 
 // ---- Kroppen på sidan ----
 const css=document.createElement('style');css.textContent=`
-#bosse{position:absolute;left:0;top:0;z-index:6;width:var(--b);height:0;pointer-events:none;visibility:hidden}
+#bosse{position:absolute;left:0;top:0;z-index:${C.z||6};width:var(--b);height:0;pointer-events:none;visibility:hidden}
 #bosse button{all:unset;position:absolute;left:0;bottom:calc(var(--b)*-.033);width:100%;height:calc(var(--b)*1.367);cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #bosse button:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:12px}
 #bosse svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 60%;pointer-events:none}
-#bossesager{position:absolute;left:0;top:0;z-index:7;width:max-content;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border:3px solid #000;border-radius:14px;background:#fff;color:#000;font:500 16px/1.4 Rob,Roboto,Arial,sans-serif;box-shadow:0 0 0 3px #fff}
+#bossesager{position:absolute;left:0;top:0;z-index:${C.z||7};width:max-content;max-width:min(280px,calc(100vw - 24px));padding:12px 14px;border:3px solid #000;border-radius:14px;background:#fff;color:#000;font:500 16px/1.4 Rob,Roboto,Arial,sans-serif;box-shadow:0 0 0 3px #fff}
 #bossesager p{margin:0;color:#000}
 #bossesager button{all:unset;display:block;margin-top:4px;padding:8px 0 4px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #bossesager button:focus-visible,.bosseval:focus-visible{outline:3px solid #000;outline-offset:3px}
@@ -56,17 +57,17 @@ const knapp=document.createElement('button');knapp.type='button';knapp.setAttrib
 const pratar=document.createElement('div');pratar.id='bossesager';pratar.setAttribute('role','status');pratar.hidden=true;
 
 let bredd=0,hojd=0,x=0,y=0,at=0,plats=null,ror=false,luft=false,framme=false,av=minns()==='borta',klocka=0,senast=0;
-const storlek=()=>{bredd=innerWidth<700?58:86;hojd=bredd*1.367;hus.style.setProperty('--b',bredd+'px')};
+const storlek=()=>{bredd=C.bredd||(innerWidth<700?58:86);hojd=bredd*1.367;hus.style.setProperty('--b',bredd+'px')};
 const flytta=(nx,ny,rot=0)=>{x=nx;y=ny;hus.style.transform=`translate(${nx-bredd/2}px,${ny}px)`;svg.style.transform=`rotate(${rot}deg) scaleX(${at||1})`};
 const synlig=()=>y-hojd*.5>scrollY&&y<scrollY+innerHeight+4;
 
 // ---- Var kan han stå? Bokstävernas ovankant i rubriker, knappar, bilder och sektionernas kanter. ----
-const YTOR='header p:not(.notis p),h1,h2,h3,.knapp,.notis,figure .lur,.bildruta,#spana .bild,details,section.paket,section.vanner,#film,footer,video,input[type=search],#livelista li';
+const YTOR=C.ytor||'header p:not(.notis p),h1,h2,h3,.knapp,.notis,figure .lur,.bildruta,#spana .bild,details,section.paket,section.vanner,#film,footer,video,input[type=search],#livelista li';
 const pensel=document.createElement('canvas').getContext('2d');
 const forstaRaden=e=>{const r=document.createRange();r.selectNodeContents(e);const l=[...r.getClientRects()].filter(q=>q.width>2);if(!l.length)return null;
   const rad=l.filter(q=>Math.abs(q.top-l[0].top)<4),c=getComputedStyle(e);pensel.font=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;const m=pensel.measureText('HTI');
   return{v:Math.min(...rad.map(q=>q.left)),h:Math.max(...rad.map(q=>q.right)),t:l[0].top+Math.max(0,(m.fontBoundingBoxAscent||0)-(m.actualBoundingBoxAscent||0))-(e.tagName==='P'?4:2)}};
-const kant=e=>{if(/^(H\d|P)$/.test(e.tagName))return forstaRaden(e);const r=e.getBoundingClientRect();return r.width>30?{v:r.left,h:r.right,t:r.top}:null};
+const kant=e=>{if(/^(H\d|P)$/.test(e.tagName))return forstaRaden(e);const r=e.getBoundingClientRect();return r.width>30?{v:r.left,h:r.right,t:C.golv&&e.matches(C.golv)?r.bottom-8:r.top}:null};
 // Ledigt betyder att ingen text, bild eller knapp ligger bakom honom där han ställer sig.
 const ledigt=(cx,fot)=>{const v=cx-bredd*.42,h=cx+bredd*.42,t=fot-hojd*.97,b=fot-3;if(t<4||b>innerHeight-4||v<4||h>document.documentElement.clientWidth-4)return false;
   const sett=new Set();for(let i=0;i<=3;i++)for(let j=0;j<=5;j++)for(const e of document.elementsFromPoint(v+(h-v)*i/3,t+(b-t)*j/5)){if(e===document.body||e===document.documentElement)break;if(hus.contains(e)||pratar.contains(e))continue;sett.add(e)}
@@ -74,7 +75,7 @@ const ledigt=(cx,fot)=>{const v=cx-bredd*.42,h=cx+bredd*.42,t=fot-hojd*.97,b=fot
     for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim()){const r=document.createRange();r.selectNodeContents(n);for(const q of r.getClientRects())if(q.right>v&&q.left<h&&q.bottom-4>t&&q.top+4<b)return false}}
   return true};
 const stallen=()=>{const ut=[],mitt=document.documentElement.clientWidth;
-  for(const e of[...document.querySelectorAll(YTOR)].sort(()=>Math.random()-.5)){if(ut.length>9)break;const g=e.getBoundingClientRect();if(!g.height||g.top<hojd*.7||g.top>innerHeight-6)continue;const k=kant(e);if(!k||k.t<hojd||k.t>innerHeight-6)continue;
+  for(const e of[...document.querySelectorAll(YTOR+(C.golv?','+C.golv:''))].sort(()=>Math.random()-.5)){if(ut.length>9)break;const g=e.getBoundingClientRect();if(!g.height||g.bottom<hojd*.7||g.top>innerHeight-6)continue;const k=kant(e);if(!k||k.t<hojd||k.t>innerHeight-6)continue;
     const v=Math.max(k.v+bredd*.2,bredd*.5+4),h=Math.min(k.h-bredd*.2,mitt-bredd*.5-4);if(h<v)continue;
     const n=Math.min(9,1+Math.floor((h-v)/(bredd*.6))),l=Array.from({length:n},(_,i)=>n>1?v+(h-v)*(i+Math.random()*.5)/(n-.5):(v+h)/2).sort(()=>Math.random()-.5);
     let c=0;for(const cx of l){if(plats?.e===e&&Math.abs(cx-x)<bredd)continue;if(ledigt(cx,k.t)){ut.push({e,cx:cx-g.left,dy:k.t-g.top,x:cx+scrollX,y:k.t+scrollY});if(++c>1)break}}}
@@ -96,7 +97,7 @@ const hoppa=async(p,snurr)=>{ror=true;const min=++nummer,x0=x,y0=y,dx=p.x-x0,dy=
   luft=false;if(!ok)return;
   plats=p;framme=true;folj();if(!await landa()||min!==nummer)return;ror=false;vila()};
 // Flyttar sig sidan under honom, till exempel när en fråga fälls ut, står han kvar på samma sak.
-const folj=()=>{if(!plats||!framme)return;const g=plats.e.getBoundingClientRect();if(!g.height)return plats=null;const nx=g.left+scrollX+plats.cx,ny=g.top+scrollY+plats.dy;if(Math.abs(nx-x)>1||Math.abs(ny-y)>1)flytta(nx,ny)};
+const folj=()=>{if(!plats||!framme)return;const g=plats.e.getBoundingClientRect();if(!g.height){plats=null;return}const nx=g.left+scrollX+plats.cx,ny=g.top+scrollY+plats.dy;if(Math.abs(nx-x)>1||Math.abs(ny-y)>1)flytta(nx,ny)};
 const smasaker=[()=>spela(170,t=>stallning({blund:1-.92*Math.sin(Math.PI*t)})),
   ()=>spela(1300,t=>stallning({tittx:Math.sin(t*Math.PI*2),titty:-.2,blund:t>.48&&t<.54?.1:1})),
   ()=>spela(1200,t=>stallning({arm:mjuk(Math.min(1,t*5,(1-t)*5))*(.86+.14*Math.sin(t*38)),gap:.35+.4*Math.sin(Math.PI*t),kort:2*Math.sin(Math.PI*t)})),
@@ -104,7 +105,7 @@ const smasaker=[()=>spela(170,t=>stallning({blund:1-.92*Math.sin(Math.PI*t)})),
 const vila=()=>{clearTimeout(klocka);if(av||document.hidden)return;klocka=setTimeout(tick,framme&&!synlig()?60:lugn.matches?1500:900+Math.random()*900)};
 const skriver=()=>/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 const stallDit=p=>{plats=p;framme=true;flytta(p.x,p.y);hus.style.visibility='visible';stallning({})};
-async function tick(){if(av||ror||document.hidden)return;folj();const borta=!framme||!plats||!synlig(),stor=performance.now()-senast>3400+Math.random()*2600;
+async function tick(){if(av||ror||document.hidden)return;folj();const borta=!framme||!synlig()||!plats&&!ledigt(x-scrollX,y-scrollY),stor=performance.now()-senast>3400+Math.random()*2600;
   if(lugn.matches){if(borta){const p=valj();p?stallDit(p):hus.style.visibility='hidden'}return vila()}
   if(borta||stor&&pratar.hidden&&!skriver()){const p=valj();if(p){senast=performance.now();
       if(borta){const ner=!framme||y<scrollY+innerHeight/2;framme=false;x=Math.max(bredd,Math.min(innerWidth-bredd,p.x+(Math.random()<.5?-1:1)*(120+Math.random()*160)));y=ner?scrollY-10:scrollY+innerHeight+hojd+10;stallning({})}
@@ -114,7 +115,7 @@ async function tick(){if(av||ror||document.hidden)return;folj();const borta=!fra
 
 // ---- Trycker man på honom säger han något. Det som gäller lagret kommer ur listan på sidan. ----
 const nyss=()=>{const l=[...document.querySelectorAll('#livelista li')];if(!l.length)return null;const li=l[Math.floor(Math.random()*Math.min(4,l.length))],tid=li.querySelector('time')?.textContent.trim(),hos=li.querySelector('small')?.textContent.trim(),namn=(li.querySelector('a')||li.children[1])?.cloneNode(true);namn?.querySelectorAll?.('small').forEach(q=>q.remove());const n=namn?.textContent.trim();return n&&tid&&hos?`${n} fylldes på ${/sedan|nyss/.test(tid)?'för '+tid.replace(/^för /,''):tid}. ${hos}.`.replace('för nyss','nyss'):null};
-const REPLIKER=['Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.',nyss,'Ser du kort i en butik? Tipsa i Spana, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.',nyss,'Pokémon, One Piece, Magic. Jag är inte kräsen.'];
+const REPLIKER=C.repliker||['Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.',nyss,'Ser du kort i en butik? Tipsa i Spana, så hinner fler dit.','På väg till Gekås? Säg till i Spana om du ser kort.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.',nyss,'Pokémon, One Piece, Magic. Jag är inte kräsen.'];
 let replik=0,sluta=0;
 const tyst=()=>{pratar.hidden=true;clearTimeout(sluta)};
 const sag=()=>{let t=null;for(let i=0;i<REPLIKER.length&&!t;i++){const r=REPLIKER[replik++%REPLIKER.length];t=typeof r==='function'?r():r}
@@ -128,9 +129,10 @@ document.addEventListener('pointerdown',e=>{if(!pratar.hidden&&!pratar.contains(
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tyst()});
 
 const val=document.createElement('button');val.type='button';val.className='bosseval';
-const stang=bort=>{av=bort;minns(bort?'borta':null);val.textContent=bort?'Visa Bosse':'Göm Bosse';nummer++;ror=luft=false;tyst();clearTimeout(klocka);framme=false;plats=null;hus.style.visibility='hidden';if(!bort){senast=0;vila()}};
+const stang=bort=>{av=bort;minns(bort?'borta':null);val.textContent=bort?'Visa Bosse':'Göm Bosse';C.andrad?.(!bort);nummer++;ror=luft=false;tyst();clearTimeout(klocka);framme=false;plats=null;hus.style.visibility='hidden';if(!bort){senast=0;vila()}};
 val.onclick=()=>stang(!av);
-const igang=()=>{document.head.append(css);storlek();document.body.append(hus,pratar);['footer .mitt>div','footer .mitt','footer','main'].map(q=>document.querySelector(q)).find(Boolean)?.append(val);val.textContent=av?'Visa Bosse':'Göm Bosse';
+window.bosse={arPa:()=>!av,satt:pa=>stang(!pa)};
+const igang=()=>{document.head.append(css);storlek();document.body.append(hus,pratar);if(!C.andrad)['footer .mitt>div','footer .mitt','footer','main'].map(q=>document.querySelector(q)).find(Boolean)?.append(val);val.textContent=av?'Visa Bosse':'Göm Bosse';
   let rull=0;addEventListener('scroll',()=>{clearTimeout(rull);rull=setTimeout(()=>{if(!luft&&!av&&(!framme||!synlig())){clearTimeout(klocka);nummer++;ror=false;tyst();tick()}},120)},{passive:true});
   addEventListener('resize',()=>{storlek();if(!ror)folj()});new ResizeObserver(()=>{if(!ror)folj()}).observe(document.body);
   document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(klocka):ror||vila());

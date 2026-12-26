@@ -44,6 +44,10 @@ try{
   ok(await until(()=>js("JSON.parse(Telefon.lage()).spel==='pokemon,onepiece'&&JSON.parse(Telefon.varor()).filter(v=>v.spel==='onepiece').length>50"),40000),'One Piece är valt och varorna är hämtade');
   await js("document.querySelector('[data-f=lager]').click();[...document.querySelectorAll('#lagerspel button')].find(b=>b.textContent==='One Piece').click()");await sleep(2500);pic('2i-onepiece');
   ok(await js("document.querySelectorAll('#hylla .vara').length>20&&parseInt(document.querySelector('#antal').textContent)>50"),'One Piece visas för sig: '+await js("document.querySelector('#antal').textContent"));
+  await js("document.querySelector('[data-f=jakt]').click()");
+  ok(await until(()=>js("(()=>{const r=document.querySelector('#bosse button')?.getBoundingClientRect();return !!r&&document.querySelector('#bosse').style.visibility==='visible'&&r.top>=0&&r.bottom<innerHeight})()"),20000),'Bosse hoppar in');await sleep(900);pic('2m-bosse');
+  await js("document.querySelector('#bosse button').click()");await sleep(1500);ok(await js("!document.querySelector('#bossesager').hidden"),'Bosse säger: '+await js("document.querySelector('#bossesager p')?.textContent"));
+  await js("document.querySelector('#bosseval').click()");ok(await js("localStorage.getItem('bosse')==='borta'&&document.querySelector('#bosse').style.visibility==='hidden'"),'Bosse går att stänga av och telefonen minns det');await js("document.querySelector('#bosseval').click()");
   // Spana på riktigt, mot databasen. Telefonen ställs vid landets nordligaste butik, så att ingen annan störs, och tipset tas bort direkt efteråt.
   await js("document.querySelector('[data-f=spana]').click()");await sleep(3000);pic('2j-spana');
   ok(await js("!document.querySelector('#f-spana').hidden&&!/läses in/.test(document.querySelector('#spanakort').textContent)"),'Spana visas: '+await js("document.querySelector('#spanakort h1').textContent"));
