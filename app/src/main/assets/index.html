@@ -198,6 +198,7 @@ nav [aria-current=page]{color:var(--gul)}
 .narmast+.tips{margin-top:12px}
 #blad .topp.enkel{grid-template-columns:1fr;padding-right:56px}#blad .varor{padding:6px 20px 0}
 #blad .varor .yta{width:62px;height:62px;border:0;border-radius:10px;background:#fff}#blad .varor .yta .foto{width:62px;height:62px;padding:4px}
+.hjalpa{display:flex;gap:12px;padding:14px 20px 10px}.hjalpa .knapp{flex:1;text-align:center;justify-content:center}
 </style></head><body>
 <main id="val" hidden>
   <div class="gulyta"><div class="mitt"><div class="logga" data-marke="#000"></div><div class="stadbild hog" id="valbild"></div><h1>Var jagar du kort?</h1><p>Välj stad, så plingar det när en butik där fyller på.</p></div></div>
@@ -242,6 +243,7 @@ nav [aria-current=page]{color:var(--gul)}
     <div>
       <h2 id="butikrubrik"></h2><div id="butiker"></div>
       <div class="fot"><span>Så här låter det när något droppar.</span><button id="testa" class="knapp ihalig" style="color:var(--gul);flex:none">Testa en notis</button></div>
+      <h2>Gör Packtown bättre</h2><p class="hjalp" style="margin-top:0">Är något fel, eller saknas en butik? Skriv en rad, så läser vi den.</p><div class="hjalpa"><button id="tyck" class="knapp">Tyck till</button><button id="bjud" class="knapp ihalig">Bjud in en vän</button></div>
       <div class="om"><p>Packtown är en fristående app och hör inte ihop med Nintendo eller The Pokémon Company. Kolla alltid pris och lager hos butiken. Kartdata © OpenStreetMap-bidragsgivare.</p><button id="policy" class="lank">Integritetspolicy</button><button id="annonsval" class="lank" hidden>Annonsval</button></div>
     </div>
   </div></div>
@@ -315,7 +317,7 @@ const T=window.Telefon||(()=>{
   const har=x=>stat.nat&&x.nat||x.stader.some(s=>(stat.orter||[stat.stad]).includes(s)),satt=k=>x=>{stat[k]=x;rita()};
   return{exempel:true,lage:()=>JSON.stringify({...stat,notiser:true,kollat:nu-3*m,oppet:{dag:dagens(),hus:{'Göteborg Kungsgatan':'10:00-19:00','Göteborg City':'10:00-20:00','Göteborg Partille':'10:00-20:00'}},larm:larm.filter(har),butiker:butiker.filter(har)}),varor:()=>JSON.stringify(varor),
     valjOrt(s,o){stat.orter=o.split('|');stat.stad=s;rita()},valjTyper:satt('typer'),valjNat:satt('nat'),valjJaktBara:satt('jaktBara'),valjTyst:satt('tyst'),valjJakt(j){stat.jakt=JSON.parse(j);rita()},tillat(){},plats(){setTimeout(()=>nyPlats(57.6996,11.9560),600)},uppdatera(){setTimeout(()=>nyaVaror(),900)},
-    dela(t){sagTill('Så här blir tipset',t)},testa(){sagTill('Coolcard har fyllt på','Destined Rivals Elite Trainer Box')}};
+    dela(t){sagTill('Så här blir tipset',t)},tyck(){sagTill('Tyck till','I appen öppnas ett mejl här')},testa(){sagTill('Coolcard har fyllt på','Destined Rivals Elite Trainer Box')}};
 })();
 let notisTid;const sagTill=(rubrik,text)=>{const n=$('notis');n.innerHTML=PASE;const d=el('div','',n);el('b',rubrik,d);el('span',text,d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(notisTid);notisTid=setTimeout(()=>n.hidden=true,4500)};
 
@@ -483,7 +485,7 @@ const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='
   if(d){const i=el('p','',b,'hjalp');lappar(d,i);i.append(slut?`Slut hos ${d.x.butik} igen. ${p?'Här är den billigaste som finns.':'Jaga den, så säger vi till nästa gång.'}`:`${d.x.rubrik} ${nar(d.x.tid)}`)}
   const vad=v.nyckel?'='+v.nyckel:enkel(v.namn).replace(/[^\p{L}\p{N}.']+/gu,' ').trim(),pa=L.jakt.some(j=>delaJakt(j).vad===vad),val=el('div','',b,'val');
   el('button',pa?'Du jagar den':'Jaga den här',val,'knapp ihalig'+(pa?' pa':'')).onclick=()=>{pa?slappJakt(vad):laggTill(vad);visaBlad(p,d)};
-  el('button','Tipsa en vän',val,'knapp ihalig').onclick=()=>T.dela(`${v.namn}${visas.pris?' för '+visas.pris:''} hos ${visas.butik||d?.x.butik}! ${visas.url} (via Packtown)`);
+  el('button','Tipsa en vän',val,'knapp ihalig').onclick=()=>T.dela(`${v.namn}${visas.pris?' för '+visas.pris:''} hos ${visas.butik||d?.x.butik}! ${visas.url}\n\nHittat med Packtown, packtown.se`);
   const k=p?p.alla.filter(w=>w.kr):[];
   if(k.length>2&&p.max>p.kr){el('h3','Vad butikerna tar just nu',b);const w=el('div','',b,'linje'),X=n=>(n-p.kr)/(p.max-p.kr)*1000;
     w.innerHTML=`<svg viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H1000" stroke="#4a473f" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>`;
@@ -550,6 +552,6 @@ $('tips').onclick=()=>till('jakt');
 $('puls').onclick=()=>{if(!T.uppdatera)return;$('puls').classList.add('hamtar');T.uppdatera();setTimeout(()=>$('puls').classList.remove('hamtar'),15e3)};
 $('jaktbara').onclick=()=>T.valjJaktBara(!L.jaktBara);$('tyst').onclick=()=>T.valjTyst(L.tyst===false);
 $('namn').onclick=()=>{byter=true;rita();scrollTo(0,0)};
-$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();
+$('pa').onclick=()=>T.tillat();$('testa').onclick=()=>T.testa();$('tyck').onclick=()=>T.tyck?.();$('bjud').onclick=()=>T.dela('Jag testar Packtown, appen som säger till när Pokémonkort fylls på i svenska butiker. Vill du testa med? https://packtown.se');
 nyaVaror();
 }</script></body></html>

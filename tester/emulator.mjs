@@ -38,6 +38,7 @@ try{
   adb('shell','input','keyevent','BACK');await sleep(700);
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
   ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt[0][0]==='@'"),'en jakt sparas i telefonen');pic('2b-jakt');
+  ok(await js("!!document.querySelector('#tyck')&&!!document.querySelector('#bjud')&&typeof Telefon.tyck==='function'"),'tyck till och bjud in finns');await js("document.querySelector('#tyck').scrollIntoView({block:'center'})");await sleep(700);pic('2h-tyck');
   await js("document.querySelector('#testa').click()");
   ok(await until(()=>adb('shell','dumpsys','notification','--noredact').includes('Testlarm från Packtown'),20000),'testnotisen kom');
   adb('shell','cmd','statusbar','expand-notifications');await sleep(2500);pic('3-notis');adb('shell','cmd','statusbar','collapse');

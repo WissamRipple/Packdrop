@@ -18,6 +18,10 @@ Vad du jagar, vilka varutyper du valt och dina inställningar sparas bara i din 
 
 Allt skickas krypterat.
 
+## Hemsidan packtown.se
+
+Hemsidan har inga egna kakor, ingen inloggning och ingen besöksmätning. Den ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
+
 ## Annonser
 
 Vissa versioner av appen visar annonser från Google AdMob. Finns det annonser gäller det här:

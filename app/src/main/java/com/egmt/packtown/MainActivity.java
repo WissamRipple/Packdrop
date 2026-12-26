@@ -219,6 +219,17 @@ public class MainActivity extends Activity {
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Tipsa en vän"));
         }
 
+        /** Öppnar ett mejl till oss. Version och telefon skrivs med synligt, så att den som skriver kan ta bort det. */
+        @JavascriptInterface
+        public void tyck() {
+            String om = "Packtown " + BuildConfig.VERSION_NAME + ", Android " + Build.VERSION.RELEASE + ", " + Build.MANUFACTURER + " " + Build.MODEL;
+            try {
+                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:egmtindustries@gmail.com?subject=" + Uri.encode("Tyck till om Packtown") + "&body=" + Uri.encode("\n\n\n" + om))));
+            } catch (ActivityNotFoundException e) {
+                oppna("https://packtown.se/#fragor");
+            }
+        }
+
         @JavascriptInterface
         public void valjNat(boolean nat) {
             Larm.minne(MainActivity.this).edit().putBoolean("nat", nat).apply();

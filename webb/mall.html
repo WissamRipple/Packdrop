@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Packtown</title>
+<meta name="claude:search" content="Hemsida för Androidappen Packtown, som skickar en notis när Pokémonkort fylls på i svenska butiker. Svart och gul sida med skärmbilder ur appen, karta där man skriver sin ort och ser närmaste butiker, lista över butikerna, tre steg för att bli testare, vanliga frågor och integritetspolicy.">
+<meta name="description" content="Packtown kollar @ANTAL@ svenska butiker och skickar en notis när Pokémonkort fylls på. Gratis för Android.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd500">
+@HUVUD@
+<link rel="icon" type="image/png" href="img/ikon.png">
+<link rel="apple-touch-icon" href="img/ikon.png">
+<style>
+/* Samma svart, gult och rött som i appen. En palett i alla lägen. */
+@font-face{font-family:Anton;src:url(anton.woff);font-display:swap}
+@font-face{font-family:Rob;src:url(roboto.woff);font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--svart:#000;--yta:#1b1a17;--linje:#3a3832;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a;
+--krus:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 50% 0/22px 12px repeat-x}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--svart);color:#fff;font:17px/1.55 Rob,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}
+h1,h2,h3{font-family:Anton,"Arial Narrow",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+.mitt{max-width:1200px;margin:auto;padding-inline:20px}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:var(--gul);color:#000;font-weight:700;text-decoration:none}
+.knapp:hover{background:#ffe45c}
+.paket{background:repeating-conic-gradient(from 6deg at var(--x,70%) var(--y,46%),#ffc000 0 8deg,var(--gul) 8deg 16deg);color:#000;position:relative}
+.paket::before,.paket::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--krus);z-index:2}
+.paket::before{top:0}.paket::after{bottom:0;transform:scaleY(-1)}
+.lur{display:block;width:100%;height:auto;border:9px solid #000;border-radius:40px;background:#000}
+.pa-svart .lur{border-color:#2b2924}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}.paket a:focus-visible{outline-color:#000}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#topp{overflow:hidden}
+#topp nav{display:flex;align-items:center;gap:28px;padding-block:28px 12px;font-weight:700}
+#topp nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+#topp nav a:not(.namn):hover{text-decoration:underline;text-underline-offset:4px}
+.namn{font:400 30px/1 Anton,sans-serif;gap:10px;margin-right:auto}.namn svg{height:32px;width:auto;display:block}
+.hjalte{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.hjalte h1{font-size:clamp(46px,7.4vw,92px);line-height:1.14}
+.hjalte .ord{padding-block:24px 72px}
+.hjalte p{font-size:clamp(18px,1.7vw,21px);font-weight:500;max-width:32em;margin:22px 0 28px}
+.hjalte .knapp{background:#000;color:var(--gul)}.hjalte .knapp:hover{background:#26231a}
+.hjalte .andra{margin-left:20px;font-weight:700;display:inline-flex;min-height:52px;align-items:center;text-underline-offset:4px}
+.scen{position:relative;width:min(100%,360px);margin:auto;height:600px}
+.scen .lur{position:absolute;top:24px;left:0}
+.notis{position:absolute;z-index:1;top:62px;left:-34px;right:-34px;background:#fff;border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.35;box-shadow:0 14px 30px #0006;animation:ner .7s .5s cubic-bezier(.2,1.3,.4,1) backwards}
+.notis img{width:44px;height:44px;border-radius:11px}.notis b{display:block}
+@keyframes ner{from{transform:translateY(-190px)}}
+@media(max-width:820px){.hjalte{grid-template-columns:minmax(0,1fr);gap:0}.hjalte .ord{padding-block:16px 28px}#topp nav{gap:18px;padding-top:24px}#topp nav .stor{display:none}
+.scen{width:min(74vw,300px);height:400px}.scen .lur{top:8px}.notis{left:-28px;right:-28px;top:40px}.hjalte .andra{margin-left:16px}}
+</style>
+<header id="topp" class="paket"><div class="mitt">
+<nav aria-label="Meny"><a class="namn" href="#topp" aria-label="Packtown">@ORDSVART@</a><a href="lager/">I lager</a><a class="stor" href="#sa-funkar-den">Så funkar den</a><a class="stor" href="#nara">Nära dig</a><a class="stor" href="#fragor">Frågor</a><a href="#testa">Testa appen</a></nav>
+<div class="hjalte">
+<div class="ord"><h1>Det plingar när Pokémonkorten fylls på</h1>
+<p>Packtown kollar @ANTAL@ svenska butiker åt dig och skickar en notis när något kommer in. Gratis, för Android.</p>
+<a class="knapp" href="#testa">Bli testare</a><a class="andra" href="lager/">Se vad som finns i lager</a></div>
+<figure class="scen"><div class="notis"><img src="img/ikon.webp" width="96" height="96" alt=""><div><b>RGB Kingz har fyllt på</b>Scarlet &amp; Violet: Violet ex Booster Pack (Japansk), 49 kr</div></div>
+<img class="lur" src="img/hem.webp" width="600" height="1333" alt="Startskärmen i Packtown med den senaste påfyllningen överst"></figure>
+</div></div></header>
+
+<style>
+#live{padding-top:64px}
+#live h2{font-size:clamp(28px,3.4vw,38px)}
+#live .tid{color:var(--dov);margin:6px 0 16px}
+#live li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:14px 0;border-top:1px solid var(--linje)}
+#live time{color:var(--dov)}#live b{font:400 24px/1.1 Anton,sans-serif;color:var(--gul);white-space:nowrap}
+#live small{display:block;font-size:15px;color:var(--dov)}
+@media(max-width:600px){#live li{grid-template-columns:minmax(0,1fr) auto}#live time{grid-column:1/-1;font-size:15px}}
+</style>
+<section id="live" class="mitt" hidden><h2>Senast påfyllt</h2><p class="tid" id="livetid"></p><ul id="livelista"></ul></section>
+
+<style>
+#sett{padding-top:64px}#sett form{display:flex;gap:12px;margin:22px 0 18px;max-width:640px}
+#sett input{flex:1;min-height:56px;padding:0 18px;font:700 18px Rob,sans-serif;color:#fff;background:#000;border:2px solid var(--linje);border-radius:12px}#sett input:focus{border-color:var(--gul);outline:0}
+#sett button{border:0;font:700 17px Rob,sans-serif;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips a{min-height:44px;padding:0 16px;border:2px solid var(--linje);border-radius:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center}.chips a:hover{border-color:var(--gul)}
+</style>
+<section id="sett" class="mitt"><h2>Vad letar du efter?</h2><form action="lager/" method="get"><input name="sok" type="search" placeholder="Till exempel Prismatic" aria-label="Sök kort i lager" autocomplete="off"><button class="knapp">Sök</button></form>
+<div class="chips">@SETT@<a href="lager/">Allt i lager</a></div></section>
+
+<style>
+#film{background:var(--rod);margin-top:72px;padding-block:64px}
+#film .mitt{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;align-items:center}
+#film p{max-width:32em;margin:16px 0 28px;font-weight:500}#film .knapp{background:#000;color:var(--gul)}
+#film video{display:block;object-fit:cover;width:100%;aspect-ratio:9/16;border:9px solid #000;border-radius:36px;background:#000}
+@media(max-width:820px){#film .mitt{grid-template-columns:minmax(0,1fr);gap:32px}#film video{max-width:300px;margin:auto}}
+</style>
+<section id="film"><div class="mitt"><div><h2>Packtown på 16 sekunder</h2><p>Se vad som fyllts på, hitta närmaste butik och få en notis när kortet du jagar är tillbaka.</p><a class="knapp" href="#testa">Bli testare</a></div>
+<video controls playsinline preload="none" poster="img/film.jpg" src="img/film.mp4" aria-label="Kort film om Packtown"></video></div></section>
+
+<style>
+#sa-funkar-den{padding-block:88px 96px}
+#sa-funkar-den>p{color:var(--dov);max-width:38em;margin-top:14px}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:44px}
+.tre h3{font-size:30px;color:var(--gul);margin:26px 0 8px}
+.bildruta{height:470px;overflow:hidden;border-bottom:4px solid var(--gul)}
+.bildruta .lur{max-width:310px;margin:auto}
+.bildruta.ned .lur{margin-top:0}
+@media(max-width:900px){.tre{grid-template-columns:minmax(0,1fr);gap:52px}.bildruta{height:420px}}
+</style>
+<section id="sa-funkar-den" class="mitt pa-svart"><h2>Sluta springa runt och leta</h2>
+<p>Bilderna kommer direkt ur appen den 26 december 2026. Priser och lager ändras hela tiden.</p>
+<div class="tre">
+<article><div class="bildruta"><img class="lur" src="img/ort.webp" width="600" height="1333" loading="lazy" alt="Välj stad: Göteborg, Stockholm, Malmö och fler"></div><h3>Välj din ort</h3><p>Det finns @ORTER@ orter att välja på. Du får larm från butiker i närheten, och från nätbutiker om du vill.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: du jagar Prismatic Evolutions"></div><h3>Jaga det du saknar</h3><p>Lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/pris.webp" width="600" height="1333" loading="lazy" alt="Destined Rivals Booster, prisjämförelse mellan butiker"></div><h3>Jämför priset</h3><p>Se samma vara hos alla butiker som har den, billigast först. Frakten är inte inräknad.</p></article>
+</div></section>
+
+<style>
+#nara{background:var(--yta);padding-block:88px}
+.karta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:64px;align-items:center}
+#nara label{display:block;font-weight:700;margin:30px 0 8px}
+#ort{width:100%;max-width:420px;min-height:56px;padding:0 18px;font:700 19px Rob,sans-serif;color:#fff;background:#000;border:2px solid var(--linje);border-radius:12px}
+#ort:focus{border-color:var(--gul);outline:0}
+#ortsvar{color:var(--dov);margin:14px 0 6px;min-height:1.6em}
+#narlista li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:baseline;padding:13px 0;border-top:1px solid var(--linje)}
+#narlista b{font:400 26px/1 Anton,sans-serif;color:var(--gul);text-align:right;white-space:nowrap}
+#narlista a{font-weight:700;text-underline-offset:3px}#narlista small{display:block;color:var(--dov);font-size:15px}
+.not{color:var(--dov);font-size:15px;margin-top:20px;max-width:40em}
+#sverige{width:100%;height:auto;display:block}
+#sverige text{font:700 .3px Rob,sans-serif;fill:#fff;paint-order:stroke;stroke:#1b1a17;stroke-width:.14px;stroke-linejoin:round}
+@media(max-width:900px){.karta{grid-template-columns:minmax(0,1fr);gap:36px}#sverige{max-width:320px;margin:auto}}
+</style>
+<section id="nara"><div class="mitt karta"><div>
+<h2>Vilken butik ligger närmast dig?</h2>
+<p style="margin-top:14px;max-width:36em">@HUS@ Åhléns-varuhus och @KORT@ kortbutiker finns på kartan. I appen ser du också öppettider, väg dit och vad varje Åhléns har i hyllan.</p>
+<label for="ort">Skriv din ort</label><input id="ort" list="orter" value="Göteborg" autocomplete="off" spellcheck="false"><datalist id="orter"></datalist>
+<p id="ortsvar" aria-live="polite"></p><ol id="narlista"></ol>
+<p class="not">Avståndet är fågelvägen från ortens centrum. Kortbutikerna visar bara sitt lager på nätet, inte vad som står i hyllan. Kartdata © OpenStreetMaps bidragsgivare.</p>
+</div><svg id="sverige" role="img" aria-label="Sverige med butikerna som gula prickar"></svg></div></section>
+
+<style>
+#butiker{--x:18%;--y:50%;padding-block:84px 92px}
+#butiker .rubrik{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px 64px;align-items:end;margin-bottom:34px}
+#butiker .rubrik p{font-weight:500}
+#butiker ul{display:flex;flex-wrap:wrap;gap:4px 26px}
+#butiker li a{font:400 clamp(21px,2.5vw,31px)/1.45 Anton,sans-serif;text-decoration:none;display:block}
+#butiker li a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+@media(max-width:820px){#butiker .rubrik{grid-template-columns:minmax(0,1fr)}#butiker ul{gap:4px 18px}#butiker li a{line-height:44px}}
+</style>
+<section id="butiker" class="paket"><div class="mitt"><div class="rubrik"><h2>@ANTAL@ svenska butiker i samma app</h2><p>Packtown är fristående och samarbetar inte med butikerna. Saknar du någon? <a href="mailto:@MEJL@">Skriv till oss</a>, så ser vi om det går att lägga till den.</p></div>
+<ul>@BUTIKER@</ul></div></section>
+
+<style>
+#testa{padding-block:92px}
+.testare{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;align-items:start}
+#testa ol{counter-reset:s;margin-top:34px}
+#testa ol li{counter-increment:s;display:grid;grid-template-columns:64px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--linje)}
+#testa ol li::before{content:counter(s);font:400 46px/1 Anton,sans-serif;color:var(--gul)}
+#testa h3{font-size:26px;margin-bottom:6px}#testa ol .knapp{margin-top:14px}
+#testa .krav{color:var(--dov);margin-top:12px;max-width:38em}
+.qr{background:#fff;color:#000;border-radius:16px;padding:22px;text-align:center;font-weight:700;line-height:1.35}.qr svg{display:block;width:100%;height:auto;margin-bottom:14px}
+@media(max-width:900px){.testare{grid-template-columns:minmax(0,1fr)}.qr{display:none}#testa ol li{grid-template-columns:48px minmax(0,1fr)}}
+</style>
+<section id="testa" class="mitt"><div class="testare"><div><h2>Var med och testa</h2>
+<p class="krav" style="color:#fff">Appen är inte släppt för alla än. Google vill att minst 12 personer testar den i 14 dagar först, så varje testare gör stor skillnad.</p>
+<ol>
+<li><div><h3>Gå med i testgruppen</h3><p>Logga in med samma Google-konto som i telefonen och tryck på Gå med i gruppen.</p><a class="knapp" href="https://groups.google.com/g/packtown-testare">Öppna testgruppen</a></div></li>
+<li><div><h3>Tacka ja och installera</h3><p>Efter det kommer du till Google Play och kan ladda ner appen. Säger sidan att appen inte finns, vänta några minuter och prova igen. Har du en äldre Packtown i telefonen, ta bort den först.</p><a class="knapp" href="https://play.google.com/apps/testing/com.egmt.packtown">Hämta appen</a></div></li>
+<li><div><h3>Ha kvar appen i 14 dagar</h3><p>Använd den som vanligt och säg till om något är konstigt.</p></div></li>
+</ol>
+<p class="krav">Du behöver en Android-telefon, finnas i Sverige och ha fyllt 18 år. Det är gratis.</p></div>
+<div class="qr">@QR@Skanna med telefonen för att komma till testgruppen</div></div></section>
+
+<style>
+#fragor{padding-block:0 92px}
+#fragor h2{margin-bottom:26px}
+details{border-top:1px solid var(--linje)}
+summary{cursor:pointer;font-weight:700;font-size:19px;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border:solid var(--gul);border-width:0 3px 3px 0;transform:rotate(45deg);margin:5px 6px 0}
+details[open]>summary::after{transform:rotate(225deg);margin-top:11px}
+details>p,.policy{max-width:44em;padding-bottom:20px;color:#e6e2d6}
+.policy h3{font-size:23px;margin:26px 0 8px;color:#fff}.policy p,.policy ul{margin-bottom:12px}.policy li{padding-left:18px;position:relative;margin-bottom:8px}.policy li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--gul)}
+</style>
+<section id="fragor" class="mitt"><h2>Vanliga frågor</h2>
+<details open><summary>Kostar appen något?</summary><p>Nej, den är gratis och du behöver inget konto. Längre fram kan den få annonser. Då frågar den om ditt samtycke först.</p></details>
+<details><summary>Finns den till iPhone?</summary><p>Inte än. Just nu finns appen bara för Android. Men <a href="lager/">vad som finns i lager</a> kan du se här på sidan från vilken telefon som helst.</p></details>
+<details><summary>Hur snabbt kommer larmet?</summary><p>Butikerna kollas flera gånger i timmen, dygnet runt. När något har fyllts på skickas notisen direkt efter kollen. Populära varor kan ändå hinna ta slut.</p></details>
+<details><summary>Stämmer priset och lagret?</summary><p>Uppgifterna läses från butikernas egna sidor, men de kan ha ändrats sedan senaste kollen. Kolla alltid hos butiken innan du åker dit eller beställer.</p></details>
+<details><summary>Kan jag se vad som finns i hyllan i alla butiker?</summary><p>Nej. Bara Åhléns visar vad varje varuhus har. För de andra ser du vad de säljer på nätet.</p></details>
+<details><summary>Jag driver en av butikerna. Vem pratar jag med?</summary><p>Skriv till <a href="mailto:@MEJL@">@MEJL@</a>, både om något är fel och om du vill att butiken läggs till eller tas bort.</p></details>
+<details id="integritet"><summary>Integritetspolicy</summary><div class="policy">@POLICY@</div></details>
+</section>
+
+<style>
+footer{border-top:1px solid var(--linje);padding-block:40px 56px;color:var(--dov);font-size:15px}
+footer .mitt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 56px;align-items:start}
+footer .namn{color:#fff;display:flex;align-items:center;text-decoration:none}footer p+p{margin-top:10px}
+@media(max-width:700px){footer .mitt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="mitt"><a class="namn" href="#topp" aria-label="Packtown">@ORDGUL@</a><div>
+<p>Packtown ges ut av EGMT. Kontakt: <a href="mailto:@MEJL@">@MEJL@</a></p>
+<p>Packtown är en fristående app. Den är inte gjord av, godkänd av eller kopplad till Nintendo, Creatures, GAME FREAK eller The Pokémon Company. Pokémon är deras varumärke. Butikernas namn tillhör butikerna.</p>
+<p><a href="#integritet">Integritetspolicy</a></p></div></div></footer>
+
+<script>
+{
+// Butik, ort eller varuhus, adress, latitud, longitud, butikens sida
+const PLATSER=@PLATSER@;
+// Ort: latitud, longitud
+const ORTER=@ORTLAGE@;
+const $=i=>document.getElementById(i),el=(t,x,f,k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(k)e.className=k;f&&f.append(e);return e};
+const saker=u=>/^https:\/\//.test(u||'')?u:null;
+
+/* Kartan: orterna ritar landet, butikerna lyser gult */
+const NS='http://www.w3.org/2000/svg',svg=$('sverige'),K=Math.cos(62*Math.PI/180);
+const px=lo=>(lo-10.6)*K,py=la=>(68.2-la);
+svg.setAttribute('viewBox','0 0 6.7 13.05');
+const s=(t,a,f=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);f.append(e);return e};
+for(const[la,lo]of Object.values(ORTER))s('circle',{cx:px(lo),cy:py(la),r:.055,fill:'#6d6857'});
+for(const p of PLATSER)s('circle',{cx:px(p[4]),cy:py(p[3]),r:.1,fill:'#ffd500'});
+const streck=s('g',{stroke:'#fff','stroke-width':.035}),du=s('circle',{r:.15,fill:'#e3170a',stroke:'#fff','stroke-width':.05});
+const text=s('text',{});
+
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const langt=k=>k<1?Math.max(100,Math.round(k*10)*100)+' m':k<10?k.toFixed(1).replace('.',',')+' km':Math.round(k)+' km';
+const namnen=Object.keys(ORTER).sort((a,b)=>a.localeCompare(b,'sv'));
+for(const n of namnen)el('option',null,$('orter')).value=n;
+const visa=()=>{const q=$('ort').value.trim().toLowerCase(),n=namnen.find(x=>x.toLowerCase()===q)||(q.length>2&&namnen.find(x=>x.toLowerCase().startsWith(q)));
+ if(!n){$('ortsvar').textContent=q?'Hittar inte den orten. Prova en större ort i närheten.':'Skriv en ort så visas de närmaste butikerna.';$('narlista').textContent='';streck.textContent='';du.setAttribute('r',0);text.textContent='';return}
+ const[la,lo]=ORTER[n],l=PLATSER.map(p=>[km(la,lo,p[3],p[4]),p]).sort((a,b)=>a[0]-b[0]).slice(0,5);
+ $('ortsvar').textContent='Närmast '+n;$('narlista').textContent='';streck.textContent='';
+ for(const[k,p]of l){const li=el('li',null,$('narlista'));el('b',langt(k),li);const d=el('div',null,li),a=el('a',p[0]+' '+p[1],d);a.href=saker(p[5])||'#nara';el('small',p[2],d);s('line',{x1:px(lo),y1:py(la),x2:px(p[4]),y2:py(p[3])},streck)}
+ du.setAttribute('r',.15);du.setAttribute('cx',px(lo));du.setAttribute('cy',py(la));
+ const h=px(lo)>3.6;text.textContent=n;text.setAttribute('x',px(lo)+(h?-.28:.28));text.setAttribute('y',py(la)-.2);text.setAttribute('text-anchor',h?'end':'start')};
+$('ort').addEventListener('input',visa);$('ort').addEventListener('focus',e=>e.target.select());visa();
+
+/* Länk till policyn ska öppna den */
+const oppna=()=>{if(location.hash==='#integritet')$('integritet').open=true};addEventListener('hashchange',oppna);oppna();
+for(const a of document.querySelectorAll('a[href="#integritet"]'))a.addEventListener('click',()=>$('integritet').open=true);
+
+/* Riktiga påfyllningar. Går de inte att hämta, eller är de gamla, visas ingenting. */
+fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/larm.json').then(r=>r.json()).then(d=>{
+ const nu=Date.now(),rader=[];
+ if(nu-d.kollat>2*36e5)return;
+ for(const x of d.larm||[]){if(nu-x.tid>864e5)continue;for(const v of(x.varor||[]).slice(0,2))rader.push([x,v]);if(rader.length>=5)break}
+ if(!rader.length)return;
+ const sedan=t=>{const m=Math.max(1,Math.round((nu-t)/6e4));return m<60?m+' min sedan':Math.round(m/60)+' tim sedan'};
+ for(const[x,v]of rader.slice(0,5)){const li=el('li',null,$('livelista'));el('time',sedan(x.tid),li);const m=el('div',null,li),u=saker(v.url),a=el(u?'a':'span',v.namn,m);if(u)a.href=u;el('small',x.butik,m);el('b',v.pris||'',li)}
+ $('livetid').textContent='Butikerna kollades '+sedan(d.kollat)+'.';$('live').hidden=false}).catch(()=>{});
+}
+</script>
+</body>
+</html>
