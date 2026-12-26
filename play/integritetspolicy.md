@@ -29,7 +29,7 @@ Du väljer själv om du vill tipsa. Gör du det sparas tipset i en databas hos G
 
 ## Hemsidan packtown.se
 
-Hemsidan har inga egna kakor, ingen inloggning och ingen besöksmätning. Den ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
+Hemsidan har inga egna kakor, ingen inloggning och ingen besöksmätning. Gömmer du maskoten Bosse minns din webbläsare det, och det skickas inte vidare. Den ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
 
 ## Annonser
 

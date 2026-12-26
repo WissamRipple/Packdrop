@@ -38,7 +38,7 @@ def sida(path,titel,besk,h1,under,sett_,mer,spel=''):
 <section class="larm"><div class="mitt"><div><h2>Få en notis när det fylls på</h2><p>Appen Packtown säger till så fort {'<b>'+esc(sett_)+'</b> ' if sett_ else esc(SPEL[spel])+' ' if spel else 'kortet du jagar '}kommer in hos en svensk butik. Gratis, för Android.</p></div><a class="knapp" href="/#testa">Bli testare</a></div></section>
 <section class="mitt fakta" style="padding-bottom:56px">{mer}</section>
 {RARE}<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till butikerna eller till någon som gör samlarkort, som The Pokémon Company, Bandai, Bushiroad eller Wizards of the Coast. <a href="/#integritet">Integritetspolicy</a></p></div></footer>
-<script src="/lager/lager.js"></script></body></html>
+<script src="/lager/lager.js"></script><script src="/maskot.js" defer></script></body></html>
 ''')
 shutil.rmtree(f'{UT}/lager',ignore_errors=True)
 sida('lager','Samlarkort i lager just nu i svenska butiker | Packtown','Se vilka samlarkort som finns i lager just nu och jämför pris mellan över 60 svenska butiker. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana och fler.','Samlarkort i lager just nu','Sök bland allt som går att köpa hos över 60 svenska butiker. Tryck på en vara för att se vem som är billigast.','',f'<h2>Välj kortspel</h2><div class="rad">{spellankar()}</div><h2>Välj ett Pokémonset</h2><div class="rad">{lankar()}</div>')
@@ -51,6 +51,7 @@ for s in sett:
     sida('lager/'+slug(s),f'{s} i lager: jämför pris i svenska butiker | Packtown',f'Se vilka svenska butiker som har Pokémon {s} i lager just nu och vem som är billigast. Uppdateras flera gånger i timmen.',f'{s} i lager',f'Vilka svenska butiker har Pokémon {s} just nu, och vem är billigast?',s,
      f'<h2>Om {esc(s)} i svenska butiker</h2><p>Packtown följer {esc(s)} som {esc(och(t))}{", på "+och(sp) if sp else ""}. Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den.</p><p>Priserna är butikernas egna och utan frakt, så räkna med frakten innan du väljer den billigaste.</p><h2>Fler set</h2><div class="rad">{lankar(s,18)}<a href="/lager/">Allt i lager</a></div>')
 for f in('lager.js','lager.css'): shutil.copy('lager/'+f,f'{UT}/lager/'+f)
+shutil.copy('maskot.js',f'{UT}/maskot.js')
 open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
 idag=datetime.date.today().isoformat()
 open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','lager/']+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
