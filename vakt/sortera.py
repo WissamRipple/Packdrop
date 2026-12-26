@@ -105,10 +105,15 @@ def marke(varor):
         if v["nyckel"] and v.get("kr"):
             grupper.setdefault(v["nyckel"], []).append(v)
     for g in grupper.values():
-        mitt = median(v["kr"] for v in g)
-        # Avviker priset mer än så är det troligen något annat som bara heter likadant.
-        g = [v for v in g if mitt / 2 <= v["kr"] <= mitt * 2.5]
-        if len({v["butik"] for v in g}) > 1:
-            for v in g:
-                v["jfr"] = 1
+        jamforbara(g)
     return varor
+
+
+def jamforbara(g):
+    """Märker varorna i en grupp med samma nyckel, om minst två butiker har dem."""
+    mitt = median(v["kr"] for v in g)
+    # Avviker priset mer än så är det troligen något annat som bara heter likadant.
+    g = [v for v in g if mitt / 2 <= v["kr"] <= mitt * 2.5]
+    if len({v["butik"] for v in g}) > 1:
+        for v in g:
+            v["jfr"] = 1
