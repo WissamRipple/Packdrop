@@ -1,4 +1,4 @@
-import json, sys, unittest
+import json, sys, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
 import besked, sortera, spel, tips, vakt
@@ -38,6 +38,15 @@ class Tips(unittest.TestCase):
         d = {"name": "x/tips/n1_pokemon_abc", "fields": {"butik": {"stringValue": "n1"}, "spel": {"stringValue": "pokemon"}, "lage": {"stringValue": "slut"}, "varor": {"arrayValue": {}}, "tid": {"timestampValue": "2026-12-26T17:09:06.384Z"}}}
         self.assertEqual(tips.rad(d), {"b": "n1", "s": "pokemon", "l": "slut", "v": [], "t": 1798304946384, "h": "abc"})
         self.assertGreater(len(tips.butiker()), 8000)
+
+    def test_gekas_nar_hela_vastkusten(self):
+        orter = json.loads((Path(__file__).parents[1] / "spana/orter.json").read_text("utf-8"))
+        nu = time.time()
+        rad = lambda b: {"b": b, "s": "pokemon", "l": "finns", "v": [], "t": int(nu * 1000) - 60000, "h": "a"}
+        ut = tips.ihop([rad("wotig1"), rad("w22g78e")], tips.butiker(), orter, nu)["hus"]
+        self.assertLessEqual({"Ullared", "Göteborg", "Varberg", "Falkenberg", "Halmstad", "Borås"}, set(ut["wotig1"]["o"]))
+        self.assertNotIn("Malmö", ut["wotig1"]["o"])
+        self.assertNotIn("Göteborg", ut["w22g78e"]["o"])   # Ica i samma by väcker bara de nära
 
 
 class AndraSpel(unittest.TestCase):

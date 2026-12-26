@@ -13,6 +13,7 @@ ROT = f"projects/{PUSH['projekt']}/databases/(default)/documents"
 FS = "https://firestore.googleapis.com/v1/"
 LEVER = 6 * 3600     # så här länge visas ett tips (sekunder)
 NARA = 25            # så långt från ortens mitt en butik får ligga för att orten ska väckas (km)
+LANGT = {"wotig1": 80}  # Gekås i Ullared, dit åker folk från hela västkusten
 
 
 def fraga(vad, kropp):
@@ -54,7 +55,7 @@ def ihop(rader, hus, orter, nu):
     med = {}
     for b in {r["b"] for r in rader}:
         namn, adress, la, lo = hus[b]
-        med[b] = {"n": namn, "a": adress, "o": sorted(o for o, (x, y) in orter.items() if km(la, lo, x, y) <= NARA)}
+        med[b] = {"n": namn, "a": adress, "o": sorted(o for o, (x, y) in orter.items() if km(la, lo, x, y) <= LANGT.get(b, NARA))}
     return {"kollat": int(nu * 1000), "tips": sorted(rader, key=lambda r: -r["t"]), "hus": med}
 
 

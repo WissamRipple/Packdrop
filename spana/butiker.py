@@ -10,6 +10,8 @@ from pathlib import Path
 HAR = Path(__file__).parents[1]
 SORTER = {"supermarket", "convenience", "kiosk", "variety_store", "department_store", "books", "toys", "games", "collector", "video_games", "stationery", "newsagent"}
 KEDJOR = re.compile(r"\b(circle k|okq8|preem|st1|shell|elgiganten|netonnet|media ?markt|webhallen|kjell|power|inet|dollarstore|rusta|jula|biltema|öob|överskottsbolaget|gamestop|lekia|br|normal|clas ohlson)\b", re.I)
+# Finns i kartan som köpcentrum och kommer inte med av sig själv.
+EXTRA = [("wotig1", "Gekås Ullared", "Danska vägen 13", 57.1339, 12.7141)]
 SKIP = re.compile(r"automat|obemannad|tanka|\bcng\b|lastbil|truck|apotek|hamnkontor|toalett|blomm|second hand|loppis|röda korset|myrorna|antik|systembolag", re.I)
 
 
@@ -63,6 +65,7 @@ def main(osm, platser):
         elif plats and kort(plats) in kort(namn):
             plats = ort if ort and kort(ort) != kort(plats) else ""
         ut.append((id[0] + b36(int(id[1:])), namn[:60], ", ".join(x for x in (adress, plats if kort(plats) not in kort(namn) else (ort if kort(ort) not in kort(namn) else "")) if x)[:60], round(la, 4), round(lo, 4)))
+    ut = EXTRA + ut
     ut.sort(key=lambda x: (x[3], x[4]))
     assert len({x[0] for x in ut}) == len(ut)
     (HAR / "app/src/main/assets/butiker.js").write_text("// Kartdata © OpenStreetMap-bidragsgivare, ODbL. Görs av spana/butiker.py\nwindow.HYLLBUTIKER=" + json.dumps("\n".join("|".join(map(str, x)) for x in ut), ensure_ascii=False) + ";\n", "utf-8")
