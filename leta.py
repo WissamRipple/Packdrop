@@ -1,8 +1,12 @@
-import urllib.request,urllib.error,re,os,sys
-ut=open("ut/titel.txt","w")
-ua={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36','Accept-Language':'sv-SE,sv;q=0.9'}
-for u in ('https://play.google.com/store/apps/details?id=se.rarefinds.app','https://play.google.com/store/apps/details?id=se.rarefinds.app&hl=sv&gl=SE','https://play.google.com/store/apps/details?id=com.egmt.packtown'):
+import urllib.request,urllib.error,urllib.parse,re
+ut=open("ut/gekas.txt","w")
+ua={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36','Accept-Language':'sv-SE,sv;q=0.9'}
+def h(u):
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=ua),timeout=30);t=r.read();k=r.status
-    except urllib.error.HTTPError as e:t=e.read();k=e.code
-    print(file=ut,*[u,k,len(t),re.findall(rb'<title[^>]*>[^<]*',t)[:2],[m.start() for m in re.finditer(rb'(?i)rare\s?finds',t)][:12],set(re.findall(rb'(?i)rare.{0,8}finds',t))])
+        r=urllib.request.urlopen(urllib.request.Request(u,headers=ua),timeout=30);return r.status,r.geturl(),r.read()
+    except urllib.error.HTTPError as e:return e.code,u,e.read()
+    except Exception as e:return 0,str(e),b''
+for u in ('https://www.gekas.se/robots.txt','https://www.gekas.se/','https://www.gekas.se/sitemap.xml','https://www.gekas.se/sok?q=pokemon','https://www.gekas.se/search?q=pokemon','https://www.gekas.se/sok/?query=pokemon'):
+    k,s,t=h(u);x=t.decode('utf-8','replace')
+    print('=====',u,k,s,len(t),file=ut)
+    print(x[:1500] if 'robots' in u or 'sitemap' in u else (re.findall(r'<title[^>]*>[^<]*',x)[:1],sorted(set(re.findall(r'href="([^"#]+)"',x)))[:120],len(re.findall('(?i)pok[eé]mon',x)),re.findall(r'(?i).{80}(?:lagersaldo|i lager|saldo).{80}',x)[:6]),file=ut)
