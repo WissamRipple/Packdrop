@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Packtown</title>
+<meta name="claude:search" content="Hemsida för Androidappen Packtown, som skickar en notis när Pokémonkort fylls på i svenska butiker. Svart och gul sida med skärmbilder ur appen, karta där man skriver sin ort och ser närmaste butiker, lista över butikerna, tre steg för att bli testare, vanliga frågor och integritetspolicy.">
+<meta name="description" content="Packtown kollar 62 svenska butiker och skickar en notis när Pokémonkort fylls på. Gratis för Android.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd500">
+<meta property="og:title" content="Packtown">
+<meta property="og:description" content="Det plingar när Pokémonkort fylls på i svenska butiker. Gratis för Android.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://wissamripple.github.io/Packdrop/img/delning.jpg">
+
+<link rel="icon" type="image/png" href="img/ikon.png">
+<link rel="apple-touch-icon" href="img/ikon.png">
+<style>
+/* Samma svart, gult och rött som i appen. En palett i alla lägen. */
+@font-face{font-family:Anton;src:url(anton.woff);font-display:swap}
+@font-face{font-family:Rob;src:url(roboto.woff);font-weight:400 700;font-display:swap}
+:root{color-scheme:dark;--svart:#000;--yta:#1b1a17;--linje:#3a3832;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a;
+--krus:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 50% 0/22px 12px repeat-x}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--svart);color:#fff;font:17px/1.55 Rob,Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit}
+h1,h2,h3{font-family:Anton,"Arial Narrow",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+.mitt{max-width:1200px;margin:auto;padding-inline:20px}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:var(--gul);color:#000;font-weight:700;text-decoration:none}
+.knapp:hover{background:#ffe45c}
+.paket{background:repeating-conic-gradient(from 6deg at var(--x,70%) var(--y,46%),#ffc000 0 8deg,var(--gul) 8deg 16deg);color:#000;position:relative}
+.paket::before,.paket::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--krus);z-index:2}
+.paket::before{top:0}.paket::after{bottom:0;transform:scaleY(-1)}
+.lur{display:block;width:100%;height:auto;border:9px solid #000;border-radius:40px;background:#000}
+.pa-svart .lur{border-color:#2b2924}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}.paket a:focus-visible{outline-color:#000}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#topp{overflow:hidden}
+#topp nav{display:flex;align-items:center;gap:28px;padding-block:28px 12px;font-weight:700}
+#topp nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+#topp nav a:not(.namn):hover{text-decoration:underline;text-underline-offset:4px}
+.namn{font:400 30px/1 Anton,sans-serif;gap:10px;margin-right:auto}.namn svg{height:32px;width:auto;display:block}
+.hjalte{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+.hjalte h1{font-size:clamp(46px,7.4vw,92px);line-height:1.14}
+.hjalte .ord{padding-block:24px 72px}
+.hjalte p{font-size:clamp(18px,1.7vw,21px);font-weight:500;max-width:32em;margin:22px 0 28px}
+.hjalte .knapp{background:#000;color:var(--gul)}.hjalte .knapp:hover{background:#26231a}
+.hjalte .andra{margin-left:20px;font-weight:700;display:inline-flex;min-height:52px;align-items:center;text-underline-offset:4px}
+.scen{position:relative;width:min(100%,360px);margin:auto;height:600px}
+.scen .lur{position:absolute;top:24px;left:0}
+.notis{position:absolute;z-index:1;top:62px;left:-34px;right:-34px;background:#fff;border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.35;box-shadow:0 14px 30px #0006;animation:ner .7s .5s cubic-bezier(.2,1.3,.4,1) backwards}
+.notis img{width:44px;height:44px;border-radius:11px}.notis b{display:block}
+@keyframes ner{from{transform:translateY(-190px)}}
+@media(max-width:820px){.hjalte{grid-template-columns:minmax(0,1fr);gap:0}.hjalte .ord{padding-block:16px 28px}#topp nav{gap:18px;padding-top:24px}#topp nav .stor{display:none}
+.scen{width:min(74vw,300px);height:400px}.scen .lur{top:8px}.notis{left:-28px;right:-28px;top:40px}.hjalte .andra{margin-left:16px}}
+</style>
+<header id="topp" class="paket"><div class="mitt">
+<nav aria-label="Meny"><a class="namn" href="#topp" aria-label="Packtown"><svg viewBox="0 0 860 200" aria-hidden="true"><path d="M536.31 20h24.08v160h-24.08z" fill="#e3170a"/><path d="M0 198.21V1.79H50.01Q65.71 1.79 74.9 9.04Q84.1 16.29 88.08 29.69Q92.05 43.08 92.05 61.61Q92.05 79.46 88.72 92.69Q85.39 105.92 76.84 113.17Q68.29 120.42 52.59 120.42H37.21V198.21ZM37.21 85.16H39.36Q49.9 85.16 52.26 79.02Q54.63 72.88 54.63 60.94Q54.63 49.78 52.32 43.69Q50.01 37.61 41.4 37.61H37.21ZM95.6 198.21 113.89 1.79H178.09L196.05 198.21H160.24L157.55 166.52H134.75L132.38 198.21ZM137.44 135.16H154.64L146.36 35.27H144.64ZM251.75 200Q231.21 200 218.68 186.72Q206.15 173.44 206.15 149.55V58.93Q206.15 30.36 217.07 15.18Q227.99 0 252.61 0Q266.05 0 276.54 5.13Q287.02 10.27 293.05 20.48Q299.07 30.69 299.07 46.21V80.13H261.43V51.12Q261.43 42.3 259.28 39.23Q257.13 36.16 252.61 36.16Q247.34 36.16 245.51 40.12Q243.69 44.08 243.69 50.67V149Q243.69 157.14 246 160.49Q248.31 163.84 252.61 163.84Q257.45 163.84 259.44 159.71Q261.43 155.58 261.43 149V113.62H299.5V150.78Q299.5 176.67 286.92 188.34Q274.34 200 251.75 200ZM312.08 198.21V1.79H349.51V80.47L367.14 1.79H405.21L384.03 91.74L409.62 198.21H370.37L349.72 103.12V198.21ZM432.31 198.21V39.51H409.84V1.79H492.64V39.51H470.17V198.21ZM548.35 200Q525.66 200 513.67 185.77Q501.68 171.54 501.68 144.64V51.34Q501.68 26.12 513.56 13.06Q525.44 0 548.35 0Q571.25 0 583.14 13.06Q595.02 26.12 595.02 51.34V144.64Q595.02 171.54 583.03 185.77Q571.04 200 548.35 200ZM548.67 163.84Q557.27 163.84 557.27 146.54V50.67Q557.27 36.16 548.89 36.16Q539.42 36.16 539.42 51V146.76Q539.42 155.92 541.57 159.88Q543.72 163.84 548.67 163.84ZM625.13 198.21 604.81 1.79H641.8L652.23 125.78L662.88 1.79H698.15L708.26 125.78L718.37 1.79H755.79L735.15 198.21H689.76L680.3 103.68L671.27 198.21ZM767.09 198.21V1.79H806.01L823.44 95.87V1.79H860V198.21H823.01L804.08 100V198.21Z" fill="#000"/></svg></a><a class="stor" href="#sa-funkar-den">Så funkar den</a><a class="stor" href="#nara">Nära dig</a><a class="stor" href="#butiker">Butiker</a><a class="stor" href="#fragor">Frågor</a><a href="#testa">Testa appen</a></nav>
+<div class="hjalte">
+<div class="ord"><h1>Det plingar när Pokémonkorten fylls på</h1>
+<p>Packtown kollar 62 svenska butiker åt dig och skickar en notis när något kommer in. Gratis, för Android.</p>
+<a class="knapp" href="#testa">Bli testare</a><a class="andra" href="#nara">Se butiker nära dig</a></div>
+<figure class="scen"><div class="notis"><img src="img/ikon.webp" width="96" height="96" alt=""><div><b>RGB Kingz har fyllt på</b>Scarlet &amp; Violet: Violet ex Booster Pack (Japansk), 49 kr</div></div>
+<img class="lur" src="img/hem.webp" width="600" height="1333" alt="Startskärmen i Packtown med den senaste påfyllningen överst"></figure>
+</div></div></header>
+
+<style>
+#live{padding-top:64px}
+#live h2{font-size:clamp(28px,3.4vw,38px)}
+#live .tid{color:var(--dov);margin:6px 0 16px}
+#live li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;padding:14px 0;border-top:1px solid var(--linje)}
+#live time{color:var(--dov)}#live b{font:400 24px/1.1 Anton,sans-serif;color:var(--gul);white-space:nowrap}
+#live small{display:block;font-size:15px;color:var(--dov)}
+@media(max-width:600px){#live li{grid-template-columns:minmax(0,1fr) auto}#live time{grid-column:1/-1;font-size:15px}}
+</style>
+<section id="live" class="mitt" hidden><h2>Senast påfyllt</h2><p class="tid" id="livetid"></p><ul id="livelista"></ul></section>
+
+<style>
+#sa-funkar-den{padding-block:88px 96px}
+#sa-funkar-den>p{color:var(--dov);max-width:38em;margin-top:14px}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:44px}
+.tre h3{font-size:30px;color:var(--gul);margin:26px 0 8px}
+.bildruta{height:470px;overflow:hidden;border-bottom:4px solid var(--gul)}
+.bildruta .lur{max-width:310px;margin:auto}
+.bildruta.ned .lur{margin-top:0}
+@media(max-width:900px){.tre{grid-template-columns:minmax(0,1fr);gap:52px}.bildruta{height:420px}}
+</style>
+<section id="sa-funkar-den" class="mitt pa-svart"><h2>Sluta springa runt och leta</h2>
+<p>Bilderna kommer direkt ur appen den 26 december 2026. Priser och lager ändras hela tiden.</p>
+<div class="tre">
+<article><div class="bildruta"><img class="lur" src="img/ort.webp" width="600" height="1333" loading="lazy" alt="Välj stad: Göteborg, Stockholm, Malmö och fler"></div><h3>Välj din ort</h3><p>Det finns 311 orter att välja på. Du får larm från butiker i närheten, och från nätbutiker om du vill.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/jakt.webp" width="600" height="1333" loading="lazy" alt="Min jakt: du jagar Prismatic Evolutions"></div><h3>Jaga det du saknar</h3><p>Lägg till ett set eller en vara, med ett högsta pris om du vill. Då får du ett extra tydligt larm. På natten är det tyst om du inte väljer något annat.</p></article>
+<article><div class="bildruta"><img class="lur" src="img/pris.webp" width="600" height="1333" loading="lazy" alt="Destined Rivals Booster, prisjämförelse mellan butiker"></div><h3>Jämför priset</h3><p>Se samma vara hos alla butiker som har den, billigast först. Frakten är inte inräknad.</p></article>
+</div></section>
+
+<style>
+#nara{background:var(--yta);padding-block:88px}
+.karta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:64px;align-items:center}
+#nara label{display:block;font-weight:700;margin:30px 0 8px}
+#ort{width:100%;max-width:420px;min-height:56px;padding:0 18px;font:700 19px Rob,sans-serif;color:#fff;background:#000;border:2px solid var(--linje);border-radius:12px}
+#ort:focus{border-color:var(--gul);outline:0}
+#ortsvar{color:var(--dov);margin:14px 0 6px;min-height:1.6em}
+#narlista li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;align-items:baseline;padding:13px 0;border-top:1px solid var(--linje)}
+#narlista b{font:400 26px/1 Anton,sans-serif;color:var(--gul);text-align:right;white-space:nowrap}
+#narlista a{font-weight:700;text-underline-offset:3px}#narlista small{display:block;color:var(--dov);font-size:15px}
+.not{color:var(--dov);font-size:15px;margin-top:20px;max-width:40em}
+#sverige{width:100%;height:auto;display:block}
+#sverige text{font:700 .3px Rob,sans-serif;fill:#fff;paint-order:stroke;stroke:#1b1a17;stroke-width:.14px;stroke-linejoin:round}
+@media(max-width:900px){.karta{grid-template-columns:minmax(0,1fr);gap:36px}#sverige{max-width:320px;margin:auto}}
+</style>
+<section id="nara"><div class="mitt karta"><div>
+<h2>Vilken butik ligger närmast dig?</h2>
+<p style="margin-top:14px;max-width:36em">54 Åhléns-varuhus och 18 kortbutiker finns på kartan. I appen ser du också öppettider, väg dit och vad varje Åhléns har i hyllan.</p>
+<label for="ort">Skriv din ort</label><input id="ort" list="orter" value="Göteborg" autocomplete="off" spellcheck="false"><datalist id="orter"></datalist>
+<p id="ortsvar" aria-live="polite"></p><ol id="narlista"></ol>
+<p class="not">Avståndet är fågelvägen från ortens centrum. Kortbutikerna visar bara sitt lager på nätet, inte vad som står i hyllan. Kartdata © OpenStreetMaps bidragsgivare.</p>
+</div><svg id="sverige" role="img" aria-label="Sverige med butikerna som gula prickar"></svg></div></section>
+
+<style>
+#butiker{--x:18%;--y:50%;padding-block:84px 92px}
+#butiker .rubrik{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px 64px;align-items:end;margin-bottom:34px}
+#butiker .rubrik p{font-weight:500}
+#butiker ul{display:flex;flex-wrap:wrap;gap:4px 26px}
+#butiker li a{font:400 clamp(21px,2.5vw,31px)/1.45 Anton,sans-serif;text-decoration:none;display:block}
+#butiker li a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+@media(max-width:820px){#butiker .rubrik{grid-template-columns:minmax(0,1fr)}#butiker ul{gap:4px 18px}#butiker li a{line-height:44px}}
+</style>
+<section id="butiker" class="paket"><div class="mitt"><div class="rubrik"><h2>62 svenska butiker i samma app</h2><p>Packtown är fristående och samarbetar inte med butikerna. Saknar du någon? <a href="mailto:egmtindustries@gmail.com">Skriv till oss</a>, så ser vi om det går att lägga till den.</p></div>
+<ul><li><a href="https://aquitaz.se/collections/pokemon-trading-card-game">Aquitaz</a></li><li><a href="https://auroradex.se/">AuroraDex</a></li><li><a href="https://bangerpack.se/pokemon">Bangerpack</a></li><li><a href="https://blindbox.se/">Blindbox</a></li><li><a href="https://cardmountain.se/">Card Mountain</a></li><li><a href="https://cardgame.se/engelska-pokmon-produkter">Cardgame</a></li><li><a href="https://cardiocards.se/">Cardio Cards</a></li><li><a href="https://cardlevels.se/">Cardlevels</a></li><li><a href="https://www.cardsbymalcolm.se/">Cards by Malcolm</a></li><li><a href="https://cardshopsweden.se/">Cardshop Sweden</a></li><li><a href="https://cardvalley.se/kategorier/pokemon-sealed-produkter">Cardvalley</a></li><li><a href="https://collected.se/">Collected</a></li><li><a href="https://www.collectorscompass.se/pokemon">Collectors Compass</a></li><li><a href="https://www.coolcard.se/category/pokmon">Coolcard</a></li><li><a href="https://dragonslair.se/collections/pokemon-booster-pack">Dragon&#x27;s Lair</a></li><li><a href="https://evokort.se/">EvoKort</a></li><li><a href="https://hobbykort.se/">Hobbykort</a></li><li><a href="https://holuxa.se/kategori/pokemon-tcg">Holuxa</a></li><li><a href="https://kantovault.se/">Kantovault</a></li><li><a href="https://www.kortarkivet.se/">Kortarkivet</a></li><li><a href="https://kortbutiken-shop.se/">Kortbutiken</a></li><li><a href="https://lastpackmagic.se/">Last Pack Magic</a></li><li><a href="https://www.lekia.se/leksaker/samlarkort">Lekia</a></li><li><a href="https://majkipoke.se/">MajkiPoké</a></li><li><a href="https://manatorsk.com/collections/main-menu-pokemon">Manatorsk</a></li><li><a href="https://www.maxgaming.se/sv/hem-fritid/samlarkortsspel/pokemon">MaxGaming</a></li><li><a href="https://miniaturemetropolis.se/">Miniature Metropolis</a></li><li><a href="https://monmon.se/kategori/pokemon-tcg">MonMon</a></li><li><a href="https://mtgbutiken.quickbutik.com/pokemon">MTGbutiken</a></li><li><a href="https://mysteryshack.se/products/pokemon">Mystery Shack</a></li><li><a href="https://nordicsportscards.se/collections/pokemon">NordicSportsCards</a></li><li><a href="https://offcenter.se/">OffCenter</a></li><li><a href="https://packsonpacks.se/kategori/sealed">PacksOnPacks</a></li><li><a href="https://pcgtrade.se/">PCGtrade</a></li><li><a href="https://pocketvault.se/">Pocketvault</a></li><li><a href="https://pokecollect.se/">Pokecollect</a></li><li><a href="https://pokemurre.se/">Pokemurre</a></li><li><a href="https://www.poketalk.se/">PokeTalk</a></li><li><a href="https://pokexclusive.se/">Pokexclusive</a></li><li><a href="https://rahtech.se/">RaHTech</a></li><li><a href="https://rgbkingz.com/collections/pokemon">RGB Kingz</a></li><li><a href="https://www.goblinen.com/collections/pokemon">Röda Goblinen</a></li><li><a href="https://www.samlargrottan.se/category/pokemon">Samlargrottan</a></li><li><a href="https://www.samlarhobby.se/">Samlarhobby</a></li><li><a href="https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game">SF Bokhandeln</a></li><li><a href="https://www.shinycards.se/pokemon/82-alla-produkter">Shinycards</a></li><li><a href="https://snapkeep.se/">Snapkeep</a></li><li><a href="https://spelgalaxen.se/collections/pokemon">Spelgalaxen</a></li><li><a href="https://spelparken.se/">Spelparken</a></li><li><a href="https://speltrollet.se/collections/pokemon">Speltrollet</a></li><li><a href="https://sweetnest.se/">SweetNest</a></li><li><a href="https://www.swepoke.se/pokemon">Swepoke</a></li><li><a href="https://tcgdirect.se/">TCG Direct</a></li><li><a href="https://tcgpicks.com/">TCG Picks</a></li><li><a href="https://tcgvault.se/">TCG Vault</a></li><li><a href="https://tcgcardhouse.se/">Tcgcardhouse</a></li><li><a href="https://tcgstore.se/">Tcgstore</a></li><li><a href="https://toyspace.se/varumarken/pokemon/">ToySpace</a></li><li><a href="https://tspvault.se/">TSP Vault</a></li><li><a href="https://westcoastvault.se/">Westcoast Vault</a></li><li><a href="https://www.worldofboardgames.com/pokemon_tcg">World of Board Games</a></li><li><a href="https://www.ahlens.se/varumarken/pokemon">Åhléns</a></li></ul></div></section>
+
+<style>
+#testa{padding-block:92px}
+.testare{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;align-items:start}
+#testa ol{counter-reset:s;margin-top:34px}
+#testa ol li{counter-increment:s;display:grid;grid-template-columns:64px minmax(0,1fr);padding:22px 0;border-top:1px solid var(--linje)}
+#testa ol li::before{content:counter(s);font:400 46px/1 Anton,sans-serif;color:var(--gul)}
+#testa h3{font-size:26px;margin-bottom:6px}#testa ol .knapp{margin-top:14px}
+#testa .krav{color:var(--dov);margin-top:12px;max-width:38em}
+.qr{background:#fff;color:#000;border-radius:16px;padding:22px;text-align:center;font-weight:700;line-height:1.35}.qr svg{display:block;width:100%;height:auto;margin-bottom:14px}
+@media(max-width:900px){.testare{grid-template-columns:minmax(0,1fr)}.qr{display:none}#testa ol li{grid-template-columns:48px minmax(0,1fr)}}
+</style>
+<section id="testa" class="mitt"><div class="testare"><div><h2>Var med och testa</h2>
+<p class="krav" style="color:#fff">Appen är inte släppt för alla än. Google vill att minst 12 personer testar den i 14 dagar först, så varje testare gör stor skillnad.</p>
+<ol>
+<li><div><h3>Gå med i testgruppen</h3><p>Logga in med samma Google-konto som i telefonen och tryck på Gå med i gruppen.</p><a class="knapp" href="https://groups.google.com/g/packtown-testare">Öppna testgruppen</a></div></li>
+<li><div><h3>Tacka ja och installera</h3><p>Efter det kommer du till Google Play och kan ladda ner appen. Säger sidan att appen inte finns, vänta några minuter och prova igen. Har du en äldre Packtown i telefonen, ta bort den först.</p><a class="knapp" href="https://play.google.com/apps/testing/com.egmt.packtown">Hämta appen</a></div></li>
+<li><div><h3>Ha kvar appen i 14 dagar</h3><p>Använd den som vanligt och säg till om något är konstigt.</p></div></li>
+</ol>
+<p class="krav">Du behöver en Android-telefon, finnas i Sverige och ha fyllt 18 år. Det är gratis.</p></div>
+<div class="qr"><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR-kod till testgruppen"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM10 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM16 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM28 13h1v1h-1zM1 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM2 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM21 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM26 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM27 20h1v1h-1zM28 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM23 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1z"/></svg>Skanna med telefonen för att komma till testgruppen</div></div></section>
+
+<style>
+#fragor{padding-block:0 92px}
+#fragor h2{margin-bottom:26px}
+details{border-top:1px solid var(--linje)}
+summary{cursor:pointer;font-weight:700;font-size:19px;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:12px;height:12px;border:solid var(--gul);border-width:0 3px 3px 0;transform:rotate(45deg);margin:5px 6px 0}
+details[open]>summary::after{transform:rotate(225deg);margin-top:11px}
+details>p,.policy{max-width:44em;padding-bottom:20px;color:#e6e2d6}
+.policy h3{font-size:23px;margin:26px 0 8px;color:#fff}.policy p,.policy ul{margin-bottom:12px}.policy li{padding-left:18px;position:relative;margin-bottom:8px}.policy li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;background:var(--gul)}
+</style>
+<section id="fragor" class="mitt"><h2>Vanliga frågor</h2>
+<details open><summary>Kostar appen något?</summary><p>Nej, den är gratis och du behöver inget konto. Längre fram kan den få annonser. Då frågar den om ditt samtycke först.</p></details>
+<details><summary>Finns den till iPhone?</summary><p>Inte än. Just nu finns Packtown bara för Android.</p></details>
+<details><summary>Hur snabbt kommer larmet?</summary><p>Butikerna kollas flera gånger i timmen, dygnet runt. När något har fyllts på skickas notisen direkt efter kollen. Populära varor kan ändå hinna ta slut.</p></details>
+<details><summary>Stämmer priset och lagret?</summary><p>Uppgifterna läses från butikernas egna sidor, men de kan ha ändrats sedan senaste kollen. Kolla alltid hos butiken innan du åker dit eller beställer.</p></details>
+<details><summary>Kan jag se vad som finns i hyllan i alla butiker?</summary><p>Nej. Bara Åhléns visar vad varje varuhus har. För de andra ser du vad de säljer på nätet.</p></details>
+<details><summary>Jag driver en av butikerna. Vem pratar jag med?</summary><p>Skriv till <a href="mailto:egmtindustries@gmail.com">egmtindustries@gmail.com</a>, både om något är fel och om du vill att butiken läggs till eller tas bort.</p></details>
+<details id="integritet"><summary>Integritetspolicy</summary><div class="policy"><p>Gäller från den 26 december 2026. Appen Packtown ges ut på Google Play av EGMT.</p><p>Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt telefonnummer. Vi säljer inga uppgifter.</p><h3>Det som stannar i telefonen</h3><p>Vad du jagar, vilka varutyper du valt och dina inställningar sparas bara i din telefon. De försvinner när du tar bort appen.</p><p><b>Din plats</b> används bara om du själv trycker på Använd min plats i fliken Nära och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med butikens adress, och där gäller Googles egen policy.</p><h3>Det som skickas från telefonen</h3><ul><li><b>Direktnotiser.</b> Appen använder Firebase Cloud Messaging från Google. Google får ett slumpat id för appen i din telefon, uppgifter om telefonens modell och Android-version, vilken ort du valt och om du vill ha larm från nätbutiker. Det behövs för att rätt telefoner ska få rätt larm. Vi ser inte vilka som får dem. Byter du ort avregistreras den gamla.</li><li><b>Larm och lager</b> hämtas från GitHub. <b>Produktbilder</b> hämtas direkt från butikerna. De ser då din IP-adress, som vid vilket webbesök som helst.</li><li><b>Länkar till butiker</b> öppnas i din webbläsare. Där gäller butikens egen policy. Länkar som ger oss ersättning är märkta "Annonslänk".</li></ul><p>Allt skickas krypterat.</p><h3>Annonser</h3><p>Vissa versioner av appen visar annonser från Google AdMob. Finns det annonser gäller det här:</p><ul><li>Du får en fråga om samtycke innan någon annons hämtas. Du kan ändra ditt svar under <b>Min jakt, Annonsval</b>.</li><li>Google och dess annonspartner kan få din IP-adress (som visar ungefär var du är), telefonens annons-id, hur du använder annonserna och teknisk information om hur appen fungerar. Det används för att visa och mäta annonser och för att stoppa fusk.</li><li>Läs mer om <a href="https://policies.google.com/technologies/partner-sites">hur Google använder information</a>.</li></ul><h3>Rättslig grund</h3><p>Notiserna skickas för att ge dig tjänsten du valt. Annonser bygger på ditt samtycke där lagen kräver det.</p><h3>Dina rättigheter</h3><p>Du har rätt att fråga vilka uppgifter som finns om dig, få dem rättade eller raderade och klaga hos Integritetsskyddsmyndigheten (imy.se). Vi har inget register över användare. Stäng av notiserna eller ta bort appen, så skickas inget mer.</p><h3>Barn</h3><p>Packtown riktar sig till vuxna samlare, inte till barn.</p><h3>Kontakt</h3><p>Skriv till e-postadressen som står på Packtowns sida i Google Play. Du kan också <a href="https://github.com/WissamRipple/Packdrop/issues">skriva här på GitHub</a>, men tänk på att alla kan läsa det.</p><p>Ändras policyn uppdateras den här sidan och datumet högst upp.</p></div></details>
+</section>
+
+<style>
+footer{border-top:1px solid var(--linje);padding-block:40px 56px;color:var(--dov);font-size:15px}
+footer .mitt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 56px;align-items:start}
+footer .namn{color:#fff;display:flex;align-items:center;text-decoration:none}footer p+p{margin-top:10px}
+@media(max-width:700px){footer .mitt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer><div class="mitt"><a class="namn" href="#topp" aria-label="Packtown"><svg viewBox="0 0 860 200" aria-hidden="true"><path d="M536.31 20h24.08v160h-24.08z" fill="#e3170a"/><path d="M0 198.21V1.79H50.01Q65.71 1.79 74.9 9.04Q84.1 16.29 88.08 29.69Q92.05 43.08 92.05 61.61Q92.05 79.46 88.72 92.69Q85.39 105.92 76.84 113.17Q68.29 120.42 52.59 120.42H37.21V198.21ZM37.21 85.16H39.36Q49.9 85.16 52.26 79.02Q54.63 72.88 54.63 60.94Q54.63 49.78 52.32 43.69Q50.01 37.61 41.4 37.61H37.21ZM95.6 198.21 113.89 1.79H178.09L196.05 198.21H160.24L157.55 166.52H134.75L132.38 198.21ZM137.44 135.16H154.64L146.36 35.27H144.64ZM251.75 200Q231.21 200 218.68 186.72Q206.15 173.44 206.15 149.55V58.93Q206.15 30.36 217.07 15.18Q227.99 0 252.61 0Q266.05 0 276.54 5.13Q287.02 10.27 293.05 20.48Q299.07 30.69 299.07 46.21V80.13H261.43V51.12Q261.43 42.3 259.28 39.23Q257.13 36.16 252.61 36.16Q247.34 36.16 245.51 40.12Q243.69 44.08 243.69 50.67V149Q243.69 157.14 246 160.49Q248.31 163.84 252.61 163.84Q257.45 163.84 259.44 159.71Q261.43 155.58 261.43 149V113.62H299.5V150.78Q299.5 176.67 286.92 188.34Q274.34 200 251.75 200ZM312.08 198.21V1.79H349.51V80.47L367.14 1.79H405.21L384.03 91.74L409.62 198.21H370.37L349.72 103.12V198.21ZM432.31 198.21V39.51H409.84V1.79H492.64V39.51H470.17V198.21ZM548.35 200Q525.66 200 513.67 185.77Q501.68 171.54 501.68 144.64V51.34Q501.68 26.12 513.56 13.06Q525.44 0 548.35 0Q571.25 0 583.14 13.06Q595.02 26.12 595.02 51.34V144.64Q595.02 171.54 583.03 185.77Q571.04 200 548.35 200ZM548.67 163.84Q557.27 163.84 557.27 146.54V50.67Q557.27 36.16 548.89 36.16Q539.42 36.16 539.42 51V146.76Q539.42 155.92 541.57 159.88Q543.72 163.84 548.67 163.84ZM625.13 198.21 604.81 1.79H641.8L652.23 125.78L662.88 1.79H698.15L708.26 125.78L718.37 1.79H755.79L735.15 198.21H689.76L680.3 103.68L671.27 198.21ZM767.09 198.21V1.79H806.01L823.44 95.87V1.79H860V198.21H823.01L804.08 100V198.21Z" fill="#ffd500"/></svg></a><div>
+<p>Packtown ges ut av EGMT. Kontakt: <a href="mailto:egmtindustries@gmail.com">egmtindustries@gmail.com</a></p>
+<p>Packtown är en fristående app. Den är inte gjord av, godkänd av eller kopplad till Nintendo, Creatures, GAME FREAK eller The Pokémon Company. Pokémon är deras varumärke. Butikernas namn tillhör butikerna.</p>
+<p><a href="#integritet">Integritetspolicy</a></p></div></div></footer>
+
+<script>
+{
+// Butik, ort eller varuhus, adress, latitud, longitud, butikens sida
+const PLATSER=[["Åhléns","Bollnäs","Långgatan 22, 821 43 Bollnäs",61.3485,16.3964,"https://www.ahlens.se/varuhus/bollnas"],
+["Åhléns","Eskilstuna","Kungsgatan 29, 632 20 Eskilstuna",59.3714,16.5106,"https://www.ahlens.se/varuhus/eskilstuna"],
+["Åhléns","Falun","Holmgatan 16, 791 71 Falun",60.6053,15.6339,"https://www.ahlens.se/varuhus/falun"],
+["Åhléns","Gävle","Drottninggatan 16, 801 35 Gävle",60.6743,17.143,"https://www.ahlens.se/varuhus/gavle"],
+["Åhléns","Göteborg City","Nordstan, Östra Hamngatan 18, 411 05 Göteborg",57.7088,11.968,"https://www.ahlens.se/varuhus/goteborg-city-nordstan"],
+["Åhléns","Göteborg Kungsgatan","Kungsgatan 35, 411 15 Göteborg",57.7042,11.9652,"https://www.ahlens.se/varuhus/goteborg-kungsgatan"],
+["Åhléns","Göteborg Partille","Allum, Nils Henrikssons väg 3, 433 35 Partille",57.7365,12.1046,"https://www.ahlens.se/varuhus/goteborg-partille"],
+["Åhléns","Göteborg Västra Frölunda","Frölunda torg, 421 42 Göteborg",57.6509,11.9133,"https://www.ahlens.se/varuhus/goteborg-vastra-frolunda"],
+["Åhléns","Halmstad","Brogatan 12-14, 302 42 Halmstad",56.6746,12.8564,"https://www.ahlens.se/varuhus/halmstad"],
+["Åhléns","Helsingborg Väla","Väla Centrum, 260 36 Ödåkra",56.0914,12.7598,"https://www.ahlens.se/varuhus/helsingborg-vala"],
+["Åhléns","Jönköping","Östra Storgatan 34, 550 21 Jönköping",57.782,14.1749,"https://www.ahlens.se/varuhus/jonkoping"],
+["Åhléns","Jönköping Asecs","Bataljonsgatan 5, 553 05 Jönköping",57.7755,14.2043,"https://www.ahlens.se/varuhus/jonkoping-asecs"],
+["Åhléns","Kalmar","Norra Långgatan 27, 392 32 Kalmar",56.6646,16.3643,"https://www.ahlens.se/varuhus/kalmar"],
+["Åhléns","Karlskrona","Ronnebygatan 34-36, 371 13 Karlskrona",56.1624,15.5882,"https://www.ahlens.se/varuhus/karlskrona"],
+["Åhléns","Karlstad","Järnvägsgatan 3, 652 25 Karlstad",59.3792,13.499,"https://www.ahlens.se/varuhus/karlstad"],
+["Åhléns","Katrineholm","Köpmangatan 18, 641 30 Katrineholm",58.9955,16.2068,"https://www.ahlens.se/varuhus/katrineholm"],
+["Åhléns","Kristianstad","Östra Storgatan 63, 291 31 Kristianstad",56.0293,14.1577,"https://www.ahlens.se/varuhus/kristianstad"],
+["Åhléns","Lidköping","Sveagatan 23, 531 31 Lidköping",58.5034,13.1538,"https://www.ahlens.se/varuhus/lidkoping"],
+["Åhléns","Linköping","Storgatan 11-13, 582 23 Linköping",58.4114,15.627,"https://www.ahlens.se/varuhus/linkoping"],
+["Åhléns","Luleå","Storgatan 41, 972 31 Luleå",65.5844,22.1525,"https://www.ahlens.se/varuhus/lulea"],
+["Åhléns","Lund","Stortorget 4, 222 23 Lund",55.7028,13.1924,"https://www.ahlens.se/varuhus/lund"],
+["Åhléns","Malmö City","Södergatan 17, 211 34 Malmö",55.6039,13.0011,"https://www.ahlens.se/varuhus/malmo-city"],
+["Åhléns","Mora","Kyrkogatan 19, 792 30 Mora",61.0048,14.5383,"https://www.ahlens.se/varuhus/mora"],
+["Åhléns","Norrköping","Prästgatan 22, 602 32 Norrköping",58.5879,16.1906,"https://www.ahlens.se/varuhus/norrkoping"],
+["Åhléns","Norrköping Ingelsta","Koppargatan 20, 602 23 Norrköping",58.6183,16.157,"https://www.ahlens.se/varuhus/norrkoping-ingelsta"],
+["Åhléns","Norrtälje","Tullportsgatan 16, 761 30 Norrtälje",59.7572,18.6999,"https://www.ahlens.se/varuhus/norrtalje"],
+["Åhléns","Nyköping","Västra Storgatan 13, 611 30 Nyköping",58.752,17.0038,"https://www.ahlens.se/varuhus/nykoping"],
+["Åhléns","Piteå","Storgatan 46, 941 32 Piteå",65.3163,21.4821,"https://www.ahlens.se/varuhus/pitea"],
+["Åhléns","Skellefteå","Nygatan 46, 931 31 Skellefteå",64.7502,20.9537,"https://www.ahlens.se/varuhus/skelleftea"],
+["Åhléns","Skövde","Hertig Johans Torg 4, 541 30 Skövde",58.39,13.845,"https://www.ahlens.se/varuhus/skovde"],
+["Åhléns","Stockholm Bromma","Ulvsundavägen 185, 168 67 Bromma",59.355,17.9569,"https://www.ahlens.se/varuhus/stockholm-bromma"],
+["Åhléns","Stockholm City","Klarabergsgatan 50, 101 29 Stockholm",59.3323,18.0615,"https://www.ahlens.se/varuhus/stockholm-city"],
+["Åhléns","Stockholm Danderyds Centrum","Danderyds Centrum, 182 31 Danderyd",59.3984,18.0364,"https://www.ahlens.se/varuhus/stockholm-danderyds-centrum"],
+["Åhléns","Stockholm Farsta","Farsta Plan 29, 123 47 Farsta",59.2434,18.0922,"https://www.ahlens.se/varuhus/stockholm-farsta"],
+["Åhléns","Stockholm Fridhemsplan","Drottningholmsvägen 18, 112 42 Stockholm",59.3321,18.0274,"https://www.ahlens.se/varuhus/stockholm-fridhemsplan"],
+["Åhléns","Stockholm Mall of Scandinavia","Stjärntorget 2, 169 79 Solna",59.3712,18.0037,"https://www.ahlens.se/varuhus/stockholm-mall-of-scandinavia"],
+["Åhléns","Stockholm Odenplan","Odengatan 71-73, 113 22 Stockholm",59.3426,18.0505,"https://www.ahlens.se/varuhus/stockholm-odenplan"],
+["Åhléns","Stockholm Sickla","Sickla Galleria, Simbagatan 16, 131 34 Nacka",59.3057,18.1244,"https://www.ahlens.se/varuhus/stockholm-sickla"],
+["Åhléns","Stockholm Skanstull","Ringvägen 100, 118 60 Stockholm",59.3075,18.0764,"https://www.ahlens.se/varuhus/stockholm-skanstull"],
+["Åhléns","Stockholm Skärholmen","Byholmsgången 2, 127 48 Skärholmen",59.275,17.9072,"https://www.ahlens.se/varuhus/stockholm-skarholmen"],
+["Åhléns","Stockholm Täby","Täbytorg 2, 183 34 Täby",59.4452,18.0701,"https://www.ahlens.se/varuhus/stockholm-taby"],
+["Åhléns","Stockholm Vällingby","Pajalagatan 43, 162 65 Vällingby",59.363,17.8734,"https://www.ahlens.se/varuhus/stockholm-vallingby"],
+["Åhléns","Stockholm Östermalmstorg","Östermalmstorg 1-3, 102 43 Stockholm",59.3364,18.079,"https://www.ahlens.se/varuhus/stockholm-ostermalmstorg"],
+["Åhléns","Sundsvall","Storgatan 30-32, 852 30 Sundsvall",62.3914,17.3062,"https://www.ahlens.se/varuhus/sundsvall"],
+["Åhléns","Trollhättan","Kungsgatan 30, 461 30 Trollhättan",58.2846,12.2905,"https://www.ahlens.se/varuhus/trollhattan"],
+["Åhléns","Umeå","Kungsgatan 56-58, 903 26 Umeå",63.8255,20.2643,"https://www.ahlens.se/varuhus/umea"],
+["Åhléns","Uppsala City","Stora Torget 5, 753 20 Uppsala",59.8584,17.6402,"https://www.ahlens.se/varuhus/uppsala"],
+["Åhléns","Uppsala Gränbystaden","Gränby Centrum, 754 60 Uppsala",59.8763,17.674,"https://www.ahlens.se/varuhus/granbystaden-uppsala"],
+["Åhléns","Visby","Östervägen 6, 621 45 Visby",57.6377,18.3,"https://www.ahlens.se/varuhus/visby"],
+["Åhléns","Västerås","Vasagatan 25, 722 15 Västerås",59.6121,16.5436,"https://www.ahlens.se/varuhus/vasteras"],
+["Åhléns","Växjö","Storgatan 13, 352 30 Växjö",56.8787,14.8059,"https://www.ahlens.se/varuhus/vaxjo"],
+["Åhléns","Ängelholm","Storgatan 40, 262 32 Ängelholm",56.2438,12.8627,"https://www.ahlens.se/varuhus/angelholm"],
+["Åhléns","Örebro","Våghustorget, 702 11 Örebro",59.2697,15.2129,"https://www.ahlens.se/varuhus/orebro"],
+["Åhléns","Östersund","Prästgatan 35, 831 31 Östersund",63.1775,14.6371,"https://www.ahlens.se/varuhus/ostersund"],
+["Coolcard","Göteborg","Åvägen 42, 412 51 Göteborg",57.6981,11.993,"https://www.coolcard.se/page/om-oss-besok-oss"],
+["Coolcard","Stockholm","Tyska Brinken 22, 111 27 Stockholm",59.3242,18.0713,"https://www.coolcard.se/page/om-oss-besok-oss"],
+["Coolcard","Karlstad","Östra Torggatan 2, 652 24 Karlstad",59.3785,13.5044,"https://www.coolcard.se/page/om-oss-besok-oss"],
+["Mystery Shack","Göteborg","Odinsgatan 26, 411 03 Göteborg",57.7093,11.9819,"https://mysteryshack.se/sidor/hitta-till-oss"],
+["TCG Picks","Göteborg","Vasagatan 46, 411 37 Göteborg",57.6998,11.9719,"https://tcgpicks.com/hitta-oss"],
+["Dragon's Lair","Stockholm","Kungsholmstorg 8, Stockholm",59.3279,18.0429,"https://dragonslair.se/pages/vara-butiker"],
+["Speltrollet","Stockholm","Virkesvägen 9H, Stockholm",59.3018,18.0939,"https://speltrollet.se/pages/spelbutiken-pa-virkesvagen-9h"],
+["Swepoke","Malmö","Lantmannagatan 57, 214 48 Malmö",55.5819,13.0193,"https://www.swepoke.se/sidor/store"],
+["Spelgalaxen","Malmö","Södra Förstadsgatan 41, 211 43 Malmö",55.5948,13.0019,"https://spelgalaxen.se/pages/kontakta-oss"],
+["MTGbutiken","Örebro","Nygatan 41, Örebro",59.2699,15.2152,"https://mtgbutiken.quickbutik.com/var-butik"],
+["World of Board Games","Umeå","Björnvägen 11, 906 40 Umeå",63.8479,20.3126,"https://www.worldofboardgames.com/butiken.php"],
+["Röda Goblinen","Västerås","Sigurdsgatan 35 C, Västerås",59.608,16.5566,"https://www.goblinen.com/pages/hitta-till-oss-i-nya-butiken"],
+["RGB Kingz","Helsingborg","Fågelsångsgatan 29, 252 20 Helsingborg",56.0503,12.6915,"https://rgbkingz.com/pages/kontakt"],
+["Kortarkivet","Halmstad","Svartalundvägen 1, 302 35 Halmstad",56.6761,12.823,"https://www.kortarkivet.se/pages/kontakta-oss"],
+["SF Bokhandeln","Göteborg","Kungsgatan 21, Göteborg",57.7038,11.9628,"https://www.sfbok.se/sv/butiker/goteborg"],
+["SF Bokhandeln","Stockholm","Västerlånggatan 48, Stockholm",59.324,18.0706,"https://www.sfbok.se/sv/butiker/stockholm"],
+["SF Bokhandeln","Malmö","Södra Förstadsgatan 26, Malmö",55.5986,13.0013,"https://www.sfbok.se/sv/butiker/malmo"],
+["SF Bokhandeln","Linköping","Nygatan 20, Linköping",58.4102,15.6275,"https://www.sfbok.se/sv/butiker/linkoping"]];
+// Ort: latitud, longitud
+const ORTER={"Nyköping":[58.755,17.012],"Helsingborg":[56.044,12.704],"Valdemarsvik":[58.204,16.604],"Linköping":[58.41,15.625],"Ludvika":[60.15,15.181],"Vansbro":[60.51,14.226],"Malung":[60.686,13.715],"Växjö":[56.879,14.809],"Skövde":[58.39,13.846],"Karlskoga":[59.329,14.518],"Degerfors":[59.236,14.43],"Uppsala":[59.859,17.639],"Hagfors":[60.032,13.7],"Askersund":[58.885,14.918],"Stockholm":[59.325,18.071],"Göteborg":[57.707,11.967],"Karlstad":[59.381,13.503],"Ljungby":[56.833,13.936],"Mora":[61.009,14.544],"Sveg":[62.036,14.36],"Kopparberg":[59.875,14.99],"Hällefors":[59.784,14.522],"Lysekil":[58.277,11.443],"Trollhättan":[58.283,12.291],"Vetlanda":[57.426,15.087],"Vimmerby":[57.665,15.856],"Nässjö":[57.653,14.698],"Eksjö":[57.667,14.974],"Västervik":[57.759,16.639],"Malmö":[55.606,13.0],"Storfors":[59.532,14.273],"Munkfors":[59.834,13.548],"Visby":[57.638,18.298],"Lund":[55.703,13.193],"Simrishamn":[55.557,14.35],"Ystad":[55.43,13.82],"Kristianstad":[56.029,14.157],"Osby":[56.383,13.993],"Karlshamn":[56.17,14.863],"Herrljunga":[58.078,13.026],"Lidköping":[58.504,13.158],"Norrköping":[58.591,16.19],"Gävle":[60.675,17.147],"Umeå":[63.826,20.263],"Västerås":[59.611,16.546],"Katrineholm":[58.996,16.206],"Hudiksvall":[61.728,17.106],"Bollnäs":[61.351,16.397],"Östersund":[63.179,14.636],"Luleå":[65.583,22.146],"Örnsköldsvik":[63.289,18.716],"Härnösand":[62.632,17.938],"Haparanda":[65.836,24.136],"Örebro":[59.275,15.215],"Ängelholm":[56.243,12.862],"Töreboda":[58.708,14.124],"Vårgårda":[58.032,12.809],"Kinna":[57.508,12.697],"Oskarshamn":[57.263,16.444],"Norrtälje":[59.759,18.704],"Mellerud":[58.699,12.454],"Åmål":[59.055,12.706],"Säffle":[59.133,12.925],"Eskilstuna":[59.372,16.505],"Avesta":[60.147,16.183],"Ulricehamn":[57.791,13.413],"Kalix":[65.859,23.14],"Övertorneå":[66.39,23.655],"Karlsborg":[58.536,14.505],"Ed":[58.913,11.934],"Jokkmokk":[66.606,19.838],"Arjeplog":[66.052,17.892],"Arvidsjaur":[65.595,19.17],"Sunne":[59.84,13.135],"Munkedal":[58.467,11.673],"Tanumshede":[58.722,11.332],"Kungshamn":[58.361,11.251],"Henån":[58.236,11.679],"Kramfors":[62.931,17.784],"Sollefteå":[63.168,17.265],"Arvika":[59.654,12.592],"Fagersta":[60.004,15.791],"Skinnskatteberg":[59.83,15.688],"Storuman":[65.095,17.118],"Vilhelmina":[64.626,16.654],"Dorotea":[64.262,16.408],"Strömsund":[63.852,15.558],"Svenstavik":[62.767,14.432],"Årjäng":[59.393,12.134],"Bengtsfors":[59.031,12.223],"Värnamo":[57.185,14.041],"Varberg":[57.106,12.25],"Hyltebruk":[57.0,13.24],"Strömstad":[58.938,11.174],"Norberg":[60.068,15.921],"Gullspång":[58.985,14.096],"Borgholm":[56.879,16.656],"Gällivare":[67.135,20.66],"Överkalix":[66.327,22.844],"Gislaved":[57.302,13.539],"Arboga":[59.394,15.84],"Bräcke":[62.752,15.42],"Vindeln":[64.202,19.72],"Älvsbyn":[65.675,20.997],"Gnesta":[59.045,17.309],"Hammarstrand":[63.109,16.356],"Olofström":[56.279,14.533],"Hofors":[60.545,16.286],"Bergsjö":[61.984,17.058],"Älvdalen":[61.23,14.037],"Lycksele":[64.596,18.678],"Norsjö":[64.913,19.48],"Malå":[65.186,18.747],"Sorsele":[65.533,17.537],"Åsele":[64.16,17.356],"Bjurholm":[63.932,19.219],"Robertsfors":[64.193,20.854],"Nordmaling":[63.57,19.5],"Nynäshamn":[58.906,17.947],"Tierp":[60.343,17.517],"Östhammar":[60.259,18.374],"Charlottenberg":[59.884,12.305],"Markaryd":[56.46,13.592],"Åseda":[57.169,15.352],"Tingsryd":[56.528,14.977],"Sävsjö":[57.402,14.667],"Gnosjö":[57.357,13.735],"Tranås":[58.034,14.976],"Aneby":[57.838,14.81],"Trosa":[58.897,17.548],"Hultsfred":[57.49,15.843],"Tomelilla":[55.544,13.954],"Ödeshög":[58.232,14.655],"Hedemora":[60.279,15.987],"Emmaboda":[56.631,15.541],"Svenljunga":[57.496,13.111],"Tranemo":[57.485,13.352],"Kisa":[57.988,15.623],"Mönsterås":[57.043,16.445],"Högsby":[57.165,16.026],"Torsås":[56.412,16.003],"Jönköping":[57.783,14.166],"Smedjebacken":[60.141,15.415],"Heby":[59.942,16.858],"Boxholm":[58.198,15.057],"Österbymo":[57.825,15.275],"Ljusdal":[61.829,16.095],"Åre":[63.401,13.082],"Sundsvall":[62.391,17.307],"Torsby":[60.136,13.007],"Motala":[58.542,15.041],"Filipstad":[59.714,14.168],"Älmhult":[56.551,14.139],"Falun":[60.607,15.632],"Skellefteå":[64.752,20.959],"Ånge":[62.524,15.66],"Piteå":[65.313,21.49],"Halmstad":[56.674,12.857],"Karlskrona":[56.162,15.587],"Kalmar":[56.663,16.366],"Borås":[57.721,12.941],"Pajala":[67.209,23.365],"Vadstena":[58.449,14.892],"Lessebo":[56.75,15.271],"Laxå":[58.985,14.619],"Färgelanda":[58.57,11.999],"Kiruna":[67.85,20.306],"Landvetter":[57.689,12.219],"Nykvarn":[59.177,17.431],"Söderköping":[58.482,16.322],"Lilla Edet":[58.135,12.128],"Höganäs":[56.201,12.552],"Tidaholm":[58.18,13.96],"Fjugesta":[59.173,14.871],"Vara":[58.261,12.956],"Kristinehamn":[59.311,14.112],"Nora":[59.519,15.039],"Skara":[58.385,13.44],"Orsa":[61.12,14.622],"Lindesberg":[59.593,15.226],"Borlänge":[60.486,15.423],"Vänersborg":[58.381,12.323],"Uddevalla":[58.349,11.938],"Kumla":[59.127,15.144],"Ronneby":[56.21,15.276],"Nybro":[56.745,15.906],"Mariestad":[58.709,13.823],"Trelleborg":[55.376,13.146],"Hallsberg":[59.066,15.109],"Flen":[59.057,16.589],"Enköping":[59.636,17.078],"Söderhamn":[61.3,17.061],"Edsbyn":[61.377,15.818],"Sandviken":[60.622,16.776],"Färjestaden":[56.652,16.472],"Landskrona":[55.87,12.83],"Lomma":[55.675,13.071],"Båstad":[56.427,12.861],"Sölvesborg":[56.051,14.587],"Åhus":[55.924,14.296],"Bromölla":[56.076,14.468],"Alingsås":[57.93,12.533],"Vingåker":[59.043,15.872],"Götene":[58.528,13.492],"Jakobsberg":[59.423,17.837],"Hjo":[58.301,14.288],"Boden":[65.828,21.696],"Forshaga":[59.529,13.483],"Mjölby":[58.325,15.131],"Skärhamn":[57.991,11.55],"Kungälv":[57.871,11.98],"Grästorp":[58.333,12.679],"Nossebro":[58.188,12.719],"Lidingö":[59.364,18.132],"Kil":[59.502,13.318],"Grums":[59.352,13.106],"Sala":[59.92,16.606],"Märsta":[59.625,17.852],"Habo":[57.909,14.074],"Mullsjö":[57.917,13.88],"Täby":[59.437,18.056],"Södertälje":[59.196,17.627],"Kungsbacka":[57.489,12.079],"Mölndal":[57.656,12.015],"Falkenberg":[56.905,12.491],"Knivsta":[59.728,17.788],"Tibro":[58.425,14.163],"Lerum":[57.77,12.27],"Mölnlycke":[57.658,12.114],"Sollentuna":[59.429,17.95],"Danderyd":[59.404,18.036],"Oxelösund":[58.67,17.104],"Rättvik":[60.884,15.123],"Leksand":[60.733,14.997],"Mörbylånga":[56.525,16.38],"Surahammar":[59.707,16.222],"Tumba":[59.201,17.834],"Vallentuna":[59.533,18.076],"Åkersberga":[59.482,18.294],"Staffanstorp":[55.643,13.211],"Solna":[59.361,18.001],"Sundbyberg":[59.363,17.968],"Arlöv":[55.638,13.078],"Vellinge":[55.471,13.02],"Södra Sandby":[55.717,13.347],"Sjöbo":[55.635,13.703],"Upplands Väsby":[59.517,17.916],"Ekerö":[59.29,17.813],"Vännäs":[63.906,19.751],"Strängnäs":[59.376,17.027],"Skoghall":[59.324,13.47],"Ockelbo":[60.889,16.717],"Timrå":[62.489,17.327],"Öckerö":[57.709,11.656],"Krokom":[63.326,14.449],"Kungsör":[59.425,16.095],"Valbo":[60.645,17.012],"Svedala":[55.515,13.238],"Köping":[59.514,15.997],"Broby":[56.255,14.078],"Vaxholm":[59.404,18.331],"Alvesta":[56.9,14.555],"Åtvidaberg":[58.201,16.002],"Brunflo":[63.081,14.827],"Kista":[59.403,17.944],"Vaggeryd":[57.498,14.148],"Bålsta":[59.568,17.529],"Eslöv":[55.837,13.304],"Höör":[55.933,13.545],"Hässleholm":[56.158,13.765],"Åstorp":[56.135,12.946],"Klippan":[56.134,13.133],"Perstorp":[56.138,13.395],"Örkelljunga":[56.284,13.278],"Hörby":[55.851,13.66],"Kävlinge":[55.791,13.107],"Skurup":[55.484,13.502],"Bjuv":[56.084,12.917],"Säter":[60.347,15.749],"Sävar":[63.902,20.552],"Skutskär":[60.635,17.409],"Kungsängen":[59.479,17.751],"Laholm":[56.513,13.043],"Partille":[57.741,12.11],"Huskvarna":[57.792,14.274],"Gagnef":[60.592,15.076],"Hallstahammar":[59.614,16.229],"Finspång":[58.708,15.776],"Bollebygd":[57.669,12.571],"Torslanda":[57.724,11.765],"Salem":[59.202,17.765],"Svalöv":[55.914,13.107],"Gränna":[58.025,14.467],"Nacka":[59.31,18.168],"Gammelstad":[65.646,22.029],"Holmsund":[63.708,20.373],"Storvreta":[59.959,17.706],"Hallstavik":[60.052,18.597],"Tyresö":[59.239,18.307],"Kilafors":[61.229,16.567],"Matfors":[62.347,17.02],"Gustavsberg":[59.326,18.389],"Haninge":[59.168,18.137],"Ursviken":[64.708,21.177],"Falköping":[58.17,13.554],"Höllviken":[55.414,12.963],"Nödinge":[57.895,12.054],"Öjebyn":[65.343,21.402],"Huddinge":[59.229,17.975],"Torshälla":[59.419,16.475],"Stenungsund":[58.073,11.823]};
+const $=i=>document.getElementById(i),el=(t,x,f,k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(k)e.className=k;f&&f.append(e);return e};
+const saker=u=>/^https:\/\//.test(u||'')?u:null;
+
+/* Kartan: orterna ritar landet, butikerna lyser gult */
+const NS='http://www.w3.org/2000/svg',svg=$('sverige'),K=Math.cos(62*Math.PI/180);
+const px=lo=>(lo-10.6)*K,py=la=>(68.2-la);
+svg.setAttribute('viewBox','0 0 6.7 13.05');
+const s=(t,a,f=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);f.append(e);return e};
+for(const[la,lo]of Object.values(ORTER))s('circle',{cx:px(lo),cy:py(la),r:.055,fill:'#6d6857'});
+for(const p of PLATSER)s('circle',{cx:px(p[4]),cy:py(p[3]),r:.1,fill:'#ffd500'});
+const streck=s('g',{stroke:'#fff','stroke-width':.035}),du=s('circle',{r:.15,fill:'#e3170a',stroke:'#fff','stroke-width':.05});
+const text=s('text',{});
+
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const langt=k=>k<1?Math.max(100,Math.round(k*10)*100)+' m':k<10?k.toFixed(1).replace('.',',')+' km':Math.round(k)+' km';
+const namnen=Object.keys(ORTER).sort((a,b)=>a.localeCompare(b,'sv'));
+for(const n of namnen)el('option',null,$('orter')).value=n;
+const visa=()=>{const q=$('ort').value.trim().toLowerCase(),n=namnen.find(x=>x.toLowerCase()===q)||(q.length>2&&namnen.find(x=>x.toLowerCase().startsWith(q)));
+ if(!n){$('ortsvar').textContent=q?'Hittar inte den orten. Prova en större ort i närheten.':'Skriv en ort så visas de närmaste butikerna.';$('narlista').textContent='';streck.textContent='';du.setAttribute('r',0);text.textContent='';return}
+ const[la,lo]=ORTER[n],l=PLATSER.map(p=>[km(la,lo,p[3],p[4]),p]).sort((a,b)=>a[0]-b[0]).slice(0,5);
+ $('ortsvar').textContent='Närmast '+n;$('narlista').textContent='';streck.textContent='';
+ for(const[k,p]of l){const li=el('li',null,$('narlista'));el('b',langt(k),li);const d=el('div',null,li),a=el('a',p[0]+' '+p[1],d);a.href=saker(p[5])||'#nara';el('small',p[2],d);s('line',{x1:px(lo),y1:py(la),x2:px(p[4]),y2:py(p[3])},streck)}
+ du.setAttribute('r',.15);du.setAttribute('cx',px(lo));du.setAttribute('cy',py(la));
+ const h=px(lo)>3.6;text.textContent=n;text.setAttribute('x',px(lo)+(h?-.28:.28));text.setAttribute('y',py(la)-.2);text.setAttribute('text-anchor',h?'end':'start')};
+$('ort').addEventListener('input',visa);$('ort').addEventListener('focus',e=>e.target.select());visa();
+
+/* Länk till policyn ska öppna den */
+const oppna=()=>{if(location.hash==='#integritet')$('integritet').open=true};addEventListener('hashchange',oppna);oppna();
+for(const a of document.querySelectorAll('a[href="#integritet"]'))a.addEventListener('click',()=>$('integritet').open=true);
+
+/* Riktiga påfyllningar. Går de inte att hämta, eller är de gamla, visas ingenting. */
+fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/larm.json').then(r=>r.json()).then(d=>{
+ const nu=Date.now(),rader=[];
+ if(nu-d.kollat>2*36e5)return;
+ for(const x of d.larm||[]){if(nu-x.tid>864e5)continue;for(const v of(x.varor||[]).slice(0,2))rader.push([x,v]);if(rader.length>=5)break}
+ if(!rader.length)return;
+ const sedan=t=>{const m=Math.max(1,Math.round((nu-t)/6e4));return m<60?m+' min sedan':Math.round(m/60)+' tim sedan'};
+ for(const[x,v]of rader.slice(0,5)){const li=el('li',null,$('livelista'));el('time',sedan(x.tid),li);const m=el('div',null,li),u=saker(v.url),a=el(u?'a':'span',v.namn,m);if(u)a.href=u;el('small',x.butik,m);el('b',v.pris||'',li)}
+ $('livetid').textContent='Butikerna kollades '+sedan(d.kollat)+'.';$('live').hidden=false}).catch(()=>{});
+}
+</script>
+</body>
+</html>
