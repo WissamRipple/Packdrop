@@ -168,7 +168,10 @@ final class Larm {
         JSONArray butiker = cache.optJSONArray("butiker"), mina = new JSONArray();
         for (int i = 0; butiker != null && i < butiker.length(); i++)
             if (galler(butiker.getJSONObject(i), orter, nat(c))) mina.put(butiker.getJSONObject(i));
-        return new JSONObject().put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("nat", nat(c))
+        // Varuhusens öppettider gäller hela landet, för fliken Nära.
+        JSONObject oppet = null;
+        for (int i = 0; butiker != null && i < butiker.length() && oppet == null; i++) oppet = butiker.getJSONObject(i).optJSONObject("oppet");
+        return new JSONObject().put("oppet", oppet).put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("nat", nat(c))
                 .put("nyVersion", !BuildConfig.PLAY && minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }
 

@@ -1,12 +1,14 @@
 # Integritetspolicy för Packtown
 
-Gäller från den 25 december 2026. Appen Packtown ges ut på Google Play av EGMT.
+Gäller från den 26 december 2026. Appen Packtown ges ut på Google Play av EGMT.
 
-Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress, ditt telefonnummer eller telefonens plats. Vi säljer inga uppgifter.
+Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt telefonnummer. Vi säljer inga uppgifter.
 
 ## Det som stannar i telefonen
 
 Vad du jagar, vilka varutyper du valt och dina inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
+
+**Din plats** används bara om du själv trycker på Använd min plats i fliken Nära och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med butikens adress, och där gäller Googles egen policy.
 
 ## Det som skickas från telefonen
 

@@ -21,6 +21,14 @@ class Lasa(unittest.TestCase):
             "/product/b": ("SV8.5 - Prismatic Evolutions Surprise Box", "1 899 kr", False)})
         self.assertEqual(v["/product/a"]["url"], "https://www.coolcard.se/product/a")
 
+    def test_varuhus_och_tider(self):
+        rad = lambda u, hus, l, fa=False: {"url": u, "namn": "Booster", "pris": "89 kr", "lager": l, "fa": fa, "hus": hus, "stad": hus.split()[0]}
+        h, = vakt.i_lager(B["ahlens"], {1: rad("a", "Göteborg City", True, True), 2: rad("a", "Göteborg Kungsgatan", True), 3: rad("a", "Mora", False)})
+        self.assertEqual((h["hus"], h["stader"]), ({"Göteborg City": 1, "Göteborg Kungsgatan": 2}, ["Göteborg"]))
+        sida = ("<h3>Åhléns Mora</h3><h3>Åhléns Mora</h3><p>Öppet idag: 10:00 - 16:00</p><b>Adress och kontaktuppgifter</b><p>Kyrkogatan 19</p>"
+                "<h3>Åhléns Göteborg City</h3><h3>Åhléns Göteborg City</h3><p>Stängt idag</p><b>Adress och kontaktuppgifter</b>")
+        self.assertEqual(vakt.oppettider(lambda u: sida), {"Mora": "10:00-16:00", "Göteborg City": "stängt"})
+
     def test_lekia(self):
         # Köpknappen syns även när webben är slut eller varan bara kan förbokas. Bara "Online N st" räknas.
         kort = lambda s, n, l: (f"<div><a href='/leksaker/samlarkort/{s}'><img src='/b.jpg'></a><a href='/leksaker/samlarkort/{s}'><p>{n}</p></a>"

@@ -6,7 +6,9 @@ eller när en ny vara dyker upp.
 """
 import hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
@@ -296,11 +298,21 @@ def per_varuhus(b, varor, hamta, vila):
         text, kr = BeautifulSoup(sida, "html.parser").get_text(" ", strip=True), fakta(sida)[0]
         v = {**v, "pris": kronor(kr) if kr else "" if v.get("flera") else v["pris"], "flera": False}
         for hus, lager in VARUHUS.findall(text):
-            ut[f"{k}|{hus}"] = {**v, "hus": hus, "stad": hus.split()[0], "lager": not lager.lower().startswith("slut")}
+            hus = hus.split(" Åhléns ")[0]  # namnet står ibland två gånger på sidan
+            ut[f"{k}|{hus}"] = {**v, "hus": hus, "stad": hus.split()[0], "lager": not lager.lower().startswith("slut"), "fa": lager.lower().startswith("få")}
         time.sleep(vila)
     if varor and not ut:
         runt = text.find("Åhléns ")
         raise Fel(f"hittade inget lager per varuhus ({len(text)} tecken, {text.count('i lager')} 'i lager': {text[max(runt, 0):][:200]!r})")
+    return ut
+
+
+def oppettider(hamta):
+    """Dagens öppettider för varje varuhus, från Åhléns egen lista: {"Göteborg Kungsgatan": "10:00-17:00"} eller "stängt"."""
+    text = BeautifulSoup(hamta("https://www.ahlens.se/varuhus"), "html.parser").get_text(" ", strip=True)
+    ut = {}
+    for hus, tid in re.findall(r"Åhléns ([A-ZÅÄÖ][^|]{2,45}?) Åhléns \1 (Öppet idag: ?\d\d:\d\d ?- ?\d\d:\d\d|Stängt[^A-ZÅÄÖ]{0,20}) Adress", text):
+        ut[hus] = "stängt" if tid.startswith("Stängt") else re.sub(r"[^\d:-]", "", tid.split(":", 1)[1])
     return ut
 
 
@@ -399,6 +411,8 @@ def i_lager(b, varor):
                                        "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
         if v.get("stad") and v["stad"] not in rad["stader"]:
             rad["stader"].append(v["stad"])
+        if v.get("hus"):  # 1 = få kvar, 2 = i lager
+            rad.setdefault("hus", {})[v["hus"]] = 1 if v.get("fa") else 2
     return list(ut.values())
 
 
@@ -466,6 +480,15 @@ def main(mapp):
         if b["typ"] == "ahlens":
             stader = sorted({v["stad"] for v in varor.values()})
             status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if v["stad"] == s and v["lager"]}) for s in stader})
+            # Öppettiderna hämtas var tredje timme på dagen. Nattetid kan butikens sida visa gårdagens.
+            gamla, dag = forr.get(b["namn"], {}).get("oppet") or {}, datetime.now(ZoneInfo("Europe/Stockholm"))
+            if gamla.get("dag") != f"{dag:%Y-%m-%d}" or nu - gamla.get("hamtat", 0) > 3 * 3600:
+                try:
+                    gamla = {"dag": f"{dag:%Y-%m-%d}", "hamtat": int(nu), "hus": oppettider(hamta)} if dag.hour >= 5 else {}
+                except Exception as e:
+                    print(f"Öppettiderna gick inte att läsa: {e}")
+                    gamla = gamla if gamla.get("dag") == f"{dag:%Y-%m-%d}" else {}
+            status["oppet"] = gamla
         if larm:
             ut["larm"][:0] = gor_larm(b, larm, nu)
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "

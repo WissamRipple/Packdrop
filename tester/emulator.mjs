@@ -26,6 +26,16 @@ try{
   await js("document.querySelector('#hylla .vara').click()");await sleep(2500);pic('2d-vara');
   ok(await js("!document.querySelector('#blad').hidden&&document.querySelectorAll('#blad .hos a').length>1"),'priser jämförs mellan butiker');
   adb('shell','input','keyevent','BACK');await sleep(800);ok(await js("document.querySelector('#blad').hidden&&!document.querySelector('#hem').hidden"),'bakåt stänger varan');
+  // Nära: först utan plats, sedan med. Platsen sätts till Kungsbacka.
+  await js("document.querySelector('[data-f=nara]').click()");await sleep(1200);pic('2e-nara');
+  ok(await js("document.querySelectorAll('#narlista .butik').length>=10&&document.querySelector('#franvar').textContent.includes('centrala Göteborg')"),'butiker nära visas utan att platsen delas');
+  adb('shell','pm','grant',P,'android.permission.ACCESS_COARSE_LOCATION');adb('shell','pm','grant',P,'android.permission.ACCESS_FINE_LOCATION');
+  try{adb('shell','settings','put','secure','location_mode','3')}catch{}
+  const fix=()=>adb('emu','geo','fix','12.077','57.487');fix();await js("document.querySelector('#platsknapp').click()");
+  const plats=await until(()=>{fix();return js("/Från din/.test(document.querySelector('#franvar').textContent)")},40000);await sleep(800);pic('2f-nara');
+  ok(plats,'telefonens plats används: '+await js("document.querySelector('#franvar').textContent+' | '+[...document.querySelectorAll('#narlista .butik')].slice(0,3).map(b=>b.textContent).join(' / ')"));
+  await js("document.querySelector('#narlista .butik').click()");await sleep(900);pic('2g-butik');ok(await js("!document.querySelector('#blad').hidden&&!!document.querySelector('#blad a').href"),'butiken öppnas med väg dit');
+  adb('shell','input','keyevent','BACK');await sleep(700);
   await js("document.querySelector('[data-f=jakt]').click()");await js("document.querySelector('#forslag button').click()");await sleep(800);
   ok(await js("document.querySelectorAll('.jakt').length===1&&JSON.parse(Telefon.lage()).jakt[0][0]==='@'"),'en jakt sparas i telefonen');pic('2b-jakt');
   await js("document.querySelector('#testa').click()");

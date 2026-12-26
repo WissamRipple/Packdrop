@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Insets;
+import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,6 +28,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final int PLATS = 2;
     private WebView web;
     private Annons annons;
 
@@ -93,7 +95,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int req, String[] p, int[] r) { rita(); }
+    public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+        if (req != PLATS) rita();
+        else if (Plats.far(this)) Plats.hamta(this, this::visaPlats);
+        else visaPlats(null);
+    }
+
+    /** Platsen går bara till sidan i appen. Den sparas inte och skickas ingenstans. */
+    private void visaPlats(Location l) {
+        if (isDestroyed()) return;
+        web.evaluateJavascript(l == null ? "window.nyPlats&&nyPlats(0,0," + !Plats.far(this) + ")"
+                : "window.nyPlats&&nyPlats(" + l.getLatitude() + "," + l.getLongitude() + ",false," + Math.round(l.getAccuracy()) + ")", null);
+    }
 
     @SuppressWarnings("deprecation")
     @Override
@@ -151,6 +164,26 @@ public class MainActivity extends Activity {
         public void valjTyper(String typer) {
             Larm.minne(MainActivity.this).edit().putString("typer", typer).apply();
             rita();
+        }
+
+        @JavascriptInterface
+        public boolean harPlats() { return Plats.far(MainActivity.this); }
+
+        @JavascriptInterface
+        public void plats() {
+            runOnUiThread(() -> {
+                if (Plats.far(MainActivity.this)) Plats.hamta(MainActivity.this, MainActivity.this::visaPlats);
+                else requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, PLATS);
+            });
+        }
+
+        /** Har man sagt nej två gånger frågar Android inte mer. Då är det inställningarna som gäller. */
+        @JavascriptInterface
+        public void platsInstallning() {
+            runOnUiThread(() -> {
+                if (Plats.far(MainActivity.this) || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)) plats();
+                else startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)));
+            });
         }
 
         @JavascriptInterface
