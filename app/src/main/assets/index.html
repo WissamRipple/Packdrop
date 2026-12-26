@@ -21,7 +21,7 @@ svg{display:block}a{color:inherit;text-decoration:none}
 
 #topp{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 20px;min-height:60px}
 .logga{font-size:27px;display:flex;align-items:center;gap:10px}
-.logga svg{width:34px;height:34px}
+.logga svg{height:27px;width:auto}
 #namn{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;padding:0 14px;border:2px solid var(--linje);border-radius:12px}
 #namn::after{content:"";border:5px solid transparent;border-top:6px solid var(--gul);margin-top:6px}
 #pa{display:block;width:100%;background:var(--rod);color:#fff;font-weight:700;padding:16px 20px}
@@ -156,7 +156,7 @@ nav [aria-current=page]{color:var(--gul)}
 
 #val .gulyta{padding:16px 20px 34px}
 #val .stadbild{height:236px;margin:0 -20px 14px}
-#val .stadbild>svg{width:170px;height:170px;margin:30px auto 0}
+#val .stadbild>svg{width:auto;height:212px;margin:14px auto 0}
 #val .yta{animation:res .5s cubic-bezier(.2,1.3,.4,1) backwards}#val .v{animation-delay:.08s}#val .h{animation-delay:.16s}
 @keyframes res{from{transform:translateY(130%)}}
 #val h1{font-size:clamp(38px,11.5vw,56px)}
@@ -288,9 +288,10 @@ const nyckelnamn=n=>{const[set,,form,...rest]=n.split('|');return`${set} ${FORM[
 const jaktnamn=vad=>{if(vad[0]==='@')return vad.slice(1);if(vad[0]!=='=')return vad;const n=vad.slice(1);return nyckelnamn(n)+', '+(SPRAK[n.split('|')[1]]||'').toLowerCase()};
 
 const tal=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-const kryss=(x,y,w,h,t)=>{const s=w/t,a=s*.45;let d=`M${x} ${y+a}`;for(let i=0;i<t;i++)d+=`L${x+s*(i+.5)} ${y}L${x+s*(i+1)} ${y+a}`;return d+`V${y+h}H${x}z`};
-const markeSvg=f=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${kryss(8,36,26,45,4)}${kryss(37,14,26,67,4)}${kryss(66,44,26,37,4)}M4 85h92v8H4z" fill="${f}"/><path d="M50 29l9 17-9 17-9-17z" fill="#e3170a"/></svg>`;
-for(const e of document.querySelectorAll('[data-marke]'))e.innerHTML=markeSvg(e.dataset.marke)+'Packtown';
+// Loggan: svart boosterpaket med namnet i gult, samma som på TikTok. Ordbilden används där namnet står på en rad.
+const PASE='<svg viewBox="196 116 688 848" aria-hidden="true"><path d="M210 148.8L232 129L254 148.8L276 129L298 148.8L320 129L342 148.8L364 129L386 148.8L408 129L430 148.8L452 129L474 148.8L496 129L518 148.8L540 129L562 148.8L584 129L606 148.8L628 129L650 148.8L672 129L694 148.8L716 129L738 148.8L760 129L782 148.8L804 129L826 148.8L848 129L870 148.8Q881.88 540 870 931.2L848 951L826 931.2L804 951L782 931.2L760 951L738 931.2L716 951L694 931.2L672 951L650 931.2L628 951L606 931.2L584 951L562 931.2L540 951L518 931.2L496 951L474 931.2L452 951L430 931.2L408 951L386 931.2L364 951L342 931.2L320 951L298 931.2L276 951L254 931.2L232 951L210 931.2Q198.12 540 210 148.8z" fill="#0b0a08"/><path d="M404 578h52v222h-52z" fill="#e3170a"/><path d="M254 529.48V252.52H323.83Q345.75 252.52 358.59 262.75Q371.43 272.98 376.99 291.86Q382.55 310.74 382.55 336.87Q382.55 362.04 377.89 380.69Q373.24 399.34 361.3 409.57Q349.36 419.8 327.43 419.8H305.96V529.48ZM305.96 370.07H308.96Q323.68 370.07 326.98 361.42Q330.29 352.76 330.29 335.92Q330.29 320.19 327.06 311.61Q323.83 303.03 311.82 303.03H305.96ZM387.5 529.48 413.03 252.52H502.68L527.76 529.48H477.75L474 484.79H442.16L438.86 529.48ZM445.92 440.57H469.95L458.38 299.73H455.98ZM605.55 532Q576.87 532 559.37 513.27Q541.88 494.55 541.88 460.87V333.09Q541.88 292.8 557.12 271.4Q572.36 250 606.75 250Q625.52 250 640.16 257.24Q654.81 264.48 663.22 278.88Q671.62 293.28 671.62 315.15V362.99H619.06V322.07Q619.06 309.64 616.06 305.31Q613.06 300.99 606.75 300.99Q599.39 300.99 596.84 306.57Q594.29 312.16 594.29 321.44V460.08Q594.29 471.57 597.52 476.29Q600.74 481.01 606.75 481.01Q613.51 481.01 616.29 475.19Q619.06 469.37 619.06 460.08V410.2H672.23V462.6Q672.23 499.11 654.66 515.56Q637.09 532 605.55 532ZM689.8 529.48V252.52H742.05V363.46L766.68 252.52H819.84L790.26 379.35L826 529.48H771.19L742.35 395.41V529.48ZM282.56 827.48V603.71H254V550.52H359.22V603.71H330.66V827.48ZM430 830Q401.17 830 385.93 809.94Q370.7 789.87 370.7 751.95V620.39Q370.7 584.82 385.8 566.41Q400.9 548 430 548Q459.11 548 474.21 566.41Q489.3 584.82 489.3 620.39V751.95Q489.3 789.87 474.07 809.94Q458.83 830 430 830ZM430.41 779.01Q441.34 779.01 441.34 754.62V619.44Q441.34 598.99 430.68 598.99Q418.66 598.99 418.66 619.92V754.94Q418.66 767.84 421.39 773.43Q424.12 779.01 430.41 779.01ZM527.57 827.48 501.74 550.52H548.75L562 725.35L575.53 550.52H620.35L633.19 725.35L646.04 550.52H693.59L667.36 827.48H609.69L597.67 694.19L586.19 827.48ZM707.94 827.48V550.52H757.4L779.54 683.18V550.52H826V827.48H778.99L754.94 689V827.48Z" fill="#ffd500"/><path d="M210 189h660v4h-660zM210 887h660v4h-660z" fill="#8f7a10"/></svg>';
+const ordbild=f=>`<svg viewBox="0 0 860 200" role="img" aria-label="Packtown"><path d="M536.31 20h24.08v160h-24.08z" fill="#e3170a"/><path d="M0 198.21V1.79H50.01Q65.71 1.79 74.9 9.04Q84.1 16.29 88.08 29.69Q92.05 43.08 92.05 61.61Q92.05 79.46 88.72 92.69Q85.39 105.92 76.84 113.17Q68.29 120.42 52.59 120.42H37.21V198.21ZM37.21 85.16H39.36Q49.9 85.16 52.26 79.02Q54.63 72.88 54.63 60.94Q54.63 49.78 52.32 43.69Q50.01 37.61 41.4 37.61H37.21ZM95.6 198.21 113.89 1.79H178.09L196.05 198.21H160.24L157.55 166.52H134.75L132.38 198.21ZM137.44 135.16H154.64L146.36 35.27H144.64ZM251.75 200Q231.21 200 218.68 186.72Q206.15 173.44 206.15 149.55V58.93Q206.15 30.36 217.07 15.18Q227.99 0 252.61 0Q266.05 0 276.54 5.13Q287.02 10.27 293.05 20.48Q299.07 30.69 299.07 46.21V80.13H261.43V51.12Q261.43 42.3 259.28 39.23Q257.13 36.16 252.61 36.16Q247.34 36.16 245.51 40.12Q243.69 44.08 243.69 50.67V149Q243.69 157.14 246 160.49Q248.31 163.84 252.61 163.84Q257.45 163.84 259.44 159.71Q261.43 155.58 261.43 149V113.62H299.5V150.78Q299.5 176.67 286.92 188.34Q274.34 200 251.75 200ZM312.08 198.21V1.79H349.51V80.47L367.14 1.79H405.21L384.03 91.74L409.62 198.21H370.37L349.72 103.12V198.21ZM432.31 198.21V39.51H409.84V1.79H492.64V39.51H470.17V198.21ZM548.35 200Q525.66 200 513.67 185.77Q501.68 171.54 501.68 144.64V51.34Q501.68 26.12 513.56 13.06Q525.44 0 548.35 0Q571.25 0 583.14 13.06Q595.02 26.12 595.02 51.34V144.64Q595.02 171.54 583.03 185.77Q571.04 200 548.35 200ZM548.67 163.84Q557.27 163.84 557.27 146.54V50.67Q557.27 36.16 548.89 36.16Q539.42 36.16 539.42 51V146.76Q539.42 155.92 541.57 159.88Q543.72 163.84 548.67 163.84ZM625.13 198.21 604.81 1.79H641.8L652.23 125.78L662.88 1.79H698.15L708.26 125.78L718.37 1.79H755.79L735.15 198.21H689.76L680.3 103.68L671.27 198.21ZM767.09 198.21V1.79H806.01L823.44 95.87V1.79H860V198.21H823.01L804.08 100V198.21Z" fill="${f}"/></svg>`;
+for(const e of document.querySelectorAll('[data-marke]'))e.innerHTML=ordbild(e.dataset.marke);
 // Bara butikernas riktiga produktbilder. Laddar inte en bild provas nästa butiks bild på samma vara, annars står namnet där.
 const bilder=x=>[...new Set((x?.alla||[x]).map(v=>v?.bild).filter(b=>/^https:/.test(b||'')))].sort((a,b)=>/shopify/.test(b)-/shopify/.test(a));
 const TEXT={etb:'ETB',display:'Booster box',booster:'Booster',ovrigt:'Box'};
@@ -316,7 +317,7 @@ const T=window.Telefon||(()=>{
     valjOrt(s,o){stat.orter=o.split('|');stat.stad=s;rita()},valjTyper:satt('typer'),valjNat:satt('nat'),valjJaktBara:satt('jaktBara'),valjTyst:satt('tyst'),valjJakt(j){stat.jakt=JSON.parse(j);rita()},tillat(){},plats(){setTimeout(()=>nyPlats(57.6996,11.9560),600)},uppdatera(){setTimeout(()=>nyaVaror(),900)},
     dela(t){sagTill('Så här blir tipset',t)},testa(){sagTill('Coolcard har fyllt på','Destined Rivals Elite Trainer Box')}};
 })();
-let notisTid;const sagTill=(rubrik,text)=>{const n=$('notis');n.innerHTML=markeSvg('#000');const d=el('div','',n);el('b',rubrik,d);el('span',text,d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(notisTid);notisTid=setTimeout(()=>n.hidden=true,4500)};
+let notisTid;const sagTill=(rubrik,text)=>{const n=$('notis');n.innerHTML=PASE;const d=el('div','',n);el('b',rubrik,d);el('span',text,d);n.hidden=true;n.offsetWidth;n.hidden=false;clearTimeout(notisTid);notisTid=setTimeout(()=>n.hidden=true,4500)};
 
 const klocka=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
 const nar=t=>{const min=Math.max(0,Math.round((Date.now()-t)/6e4));if(min<60)return min<1?'nyss':min+' min sedan';
@@ -533,7 +534,7 @@ window.rita=()=>{
 };
 window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
 // Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.
-let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));if(l.length<3){f.innerHTML=markeSvg('#000');return}valklar=true;hog(f,l[0],l.slice(1))};
+let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));const l1=f.previousElementSibling;l1.hidden=l.length<3;if(l1.hidden){f.innerHTML=PASE;return}valklar=true;hog(f,l[0],l.slice(1))};
 window.bakat=()=>{if(oppen)return stang(),true;if(byter)byter=false;else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
 const visaStader=()=>{const q=enkel($('sok').value).trim(),u=$('stader');u.textContent='';
   const alla=[...STADER,...Object.keys(NARA),...OVRIGA],traff=q?alla.filter(s=>enkel(s).includes(q)).sort((a,b)=>enkel(b).startsWith(q)-enkel(a).startsWith(q)||a.localeCompare(b,'sv')).slice(0,30):STORA;
