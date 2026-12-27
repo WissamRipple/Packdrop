@@ -1,5 +1,5 @@
 name: leta
-on: { push: { branches: [leta] } }
+on: { push: { branches: [leta2] } }
 permissions: { contents: write }
 jobs:
   leta:
@@ -11,4 +11,4 @@ jobs:
           pip install -q beautifulsoup4==4.13.4; mkdir -p ut
           python leta.py 2>ut/fel.txt || true
           cd ut; git init -qb s; git add .; git -c user.name=x -c user.email=x@x commit -qm svar
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/WissamRipple/Packdrop.git" s:leta-svar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/WissamRipple/Packdrop.git" s:leta-svar2
