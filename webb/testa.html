@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Testa Packtown: så får du appen</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffd500">
+<meta name="description" content="Bli testare av Packtown, appen som plingar när samlarkort fylls på i svenska butiker. Tre steg, gratis, för Android."><link rel="canonical" href="https://packtown.se/testa/">
+<meta property="og:title" content="Testa Packtown"><meta property="og:description" content="Appen som plingar när samlarkort fylls på i svenska butiker. Tre steg, gratis, för Android."><meta property="og:url" content="https://packtown.se/testa/"><meta property="og:image" content="https://packtown.se/img/ikon-512.png"><meta property="og:locale" content="sv_SE">
+<link rel="icon" type="image/png" href="/img/ikon.png"><link rel="apple-touch-icon" href="/img/ikon.png">
+<style>
+@font-face{font-family:Anton;src:url(/anton.woff);font-display:swap}@font-face{font-family:Rob;src:url(/roboto.woff);font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}:root{color-scheme:dark;--gul:#ffd500;--linje:#3a3832;--dov:#bdb8aa;--krus:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 50% 0/22px 12px repeat-x}
+body{margin:0;background:#000;color:#fff;font:18px/1.5 Rob,Roboto,Arial,sans-serif}h1,h2,h3,p,ol,ul{margin:0;padding:0}h1,h2,h3{font-family:Anton,"Arial Narrow",sans-serif;font-weight:400;line-height:1.14;text-wrap:balance}ol,ul{list-style:none}a{color:inherit}
+.mitt{max-width:1000px;margin:auto;padding-inline:22px}
+header{background:repeating-conic-gradient(from 6deg at 80% 40%,#ffc000 0 8deg,var(--gul) 8deg 16deg);color:#000;position:relative;padding-block:30px 42px}header::before,header::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--krus)}header::before{top:0}header::after{bottom:0;transform:scaleY(-1)}
+header a{display:inline-flex;min-height:44px;align-items:center}header svg{height:32px;width:auto;display:block}h1{font-size:clamp(44px,11vw,76px);margin:18px 0 8px}header p{font-weight:500;font-size:19px;max-width:32em}
+.knapp{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;min-height:60px;padding:8px 20px;border:2px solid var(--gul);border-radius:14px;background:var(--gul);color:#000;font:700 19px/1.2 Rob,Roboto,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer;margin-top:16px}.ihalig{background:none;color:var(--gul);min-height:54px;font-size:17px;margin-top:12px}
+.varna{background:var(--gul);color:#000;border-radius:16px;padding:20px;margin-top:28px}.varna h2{font-size:27px;margin-bottom:6px}.varna .knapp{background:#000;color:var(--gul);border-color:#000}.varna .ihalig{background:none;color:#000}
+.delad{display:grid;gap:64px;padding-block:14px 60px}
+ol li{display:grid;grid-template-columns:46px minmax(0,1fr);padding:30px 0;border-bottom:1px solid var(--linje)}ol .nr{font:400 42px/1 Anton,sans-serif;color:var(--gul)}ol h2{font-size:29px;margin-bottom:6px}ol p{color:#e6e2d6;max-width:34em}ol p b{color:#fff}
+.klar .nr{font-size:0}.klar .nr::after{content:"";display:block;width:13px;height:24px;margin:2px 0 0 8px;border:solid var(--gul);border-width:0 5px 5px 0;transform:rotate(45deg)}
+.eller{margin-top:14px;font-size:16px;color:var(--dov)!important}
+.krav{color:var(--dov);font-size:16px;margin-top:26px;max-width:36em}
+.hjalp{padding-block:0 56px}.hjalp h2{font-size:34px;margin-bottom:14px}details{border-top:1px solid var(--linje)}details:last-of-type{border-bottom:1px solid var(--linje)}
+summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:18px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--gul);border-width:0 3px 3px 0;transform:rotate(45deg);margin:6px 6px 0}details[open]>summary::after{transform:rotate(225deg);margin-top:12px}
+details p{padding-bottom:18px;color:#e6e2d6;max-width:40em}
+.qr{display:none}.bjud{padding-block:20px 70px}.bjud h2{font-size:34px;margin-bottom:6px}.bjud p{color:#e6e2d6}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}header a:focus-visible,.varna :focus-visible{outline-color:#000}
+@media(min-width:900px){.delad{grid-template-columns:minmax(0,1fr) 270px;align-items:start}.qr{display:block;position:sticky;top:30px;margin-top:34px;background:#fff;color:#000;border-radius:16px;padding:22px;text-align:center;font-weight:700;line-height:1.35}.qr svg{display:block;width:100%;height:auto;margin-bottom:14px}}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div class="mitt"><a href="/" aria-label="Packtown, startsidan">@ORDSVART@</a><h1>Testa Packtown</h1><p>Appen som plingar när samlarkort fylls på. Tre steg, sedan har du den i telefonen. Gratis, för Android.</p></div></header>
+<div class="mitt">
+<div class="varna" id="iphone" hidden><h2>Appen finns inte till iPhone än</h2><p>Men du kan se allt som finns i lager här på hemsidan. Känner du någon med Android? Skicka länken vidare.</p><a class="knapp" href="/">Se vad som finns i lager</a></div>
+<div class="varna" id="inne" hidden><h2>Öppna sidan i Chrome först</h2><p>Du är inne i en annan app nu, och där känner Google inte igen dig. Då syns inte knappen för att gå med.</p><a class="knapp" id="krom" href="https://packtown.se/testa/">Öppna i Chrome</a><button class="knapp ihalig" id="kopiera" type="button">Kopiera länken</button></div>
+<div class="delad" id="stegen"><main><ol>
+<li data-steg="1"><span class="nr">1</span><div><h2>Gå med i testgruppen</h2><p>Välj <b>samma Google-konto som i Play Butik</b>. Tryck sedan på <b>Gå med i grupp</b>, och en gång till i rutan som kommer upp. Kom tillbaka hit efteråt.</p>
+<a class="knapp" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fgroups.google.com%2Fg%2Fpacktown-testare%2Fabout&amp;hl=sv">Gå med i gruppen</a>
+<p class="eller">Vill Google att du loggar in, eller syns ingen knapp? Gå med via mejl i stället: skicka det tomma mejlet och svara på mejlet du får tillbaka.</p>
+<a class="knapp ihalig" href="mailto:packtown-testare+subscribe@googlegroups.com?subject=G%C3%A5%20med">Gå med via mejl</a></div></li>
+<li data-steg="2"><span class="nr">2</span><div><h2>Tacka ja till testet</h2><p>Välj samma konto igen och tryck på <b>Bli testare</b>. Knappen kan heta <b>Become a tester</b>.</p>
+<a class="knapp" href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fplay.google.com%2Fapps%2Ftesting%2Fcom.egmt.packtown&amp;hl=sv">Bli testare</a></div></li>
+<li data-steg="3"><span class="nr">3</span><div><h2>Installera appen</h2><p>Nu finns Packtown i Play Butik. Ha den kvar i minst 14 dagar, det är det Google räknar.</p>
+<a class="knapp" href="https://play.google.com/store/apps/details?id=com.egmt.packtown">Öppna Play Butik</a></div></li>
+</ol><p class="krav">Du behöver en telefon med Android 8 eller nyare och ha fyllt 18 år. Butikerna i appen är svenska.</p></main>
+<div class="qr">@QR@Skanna med telefonen, så öppnas den här sidan där</div></div>
+<section class="hjalp" id="hjalp"><h2>Står det något av det här?</h2>
+<details><summary>Appen är inte tillgänglig för det här kontot</summary><p>Då är kontot inte med i testgruppen. Gör steg 1 med samma konto. Har du nyss gått med behöver Google ibland en stund, så vänta lite och prova steg 2 igen.</p></details>
+<details><summary>Det gick inte att hitta appen eller webbadressen</summary><p>Play Butik är inne med ett annat Google-konto än det du testar med, eller så är steg 2 inte gjort. Tryck på din bild uppe till höger i Play Butik och byt till samma konto.</p></details>
+<details><summary>Appen installerades inte</summary><p>Du har troligen den första testversionen av Packtown i telefonen, den som hämtades utanför Play Butik. Ta bort den och installera sedan från Play Butik. Dina val i appen får du göra om.</p></details>
+<details><summary>Appen är inte tillgänglig i ditt land</summary><p>Ditt Google-konto hör till ett annat land än Sverige. Testet öppnas för alla länder nu, men Google behöver godkänna ändringen först. Prova igen om någon dag.</p></details>
+<details><summary>Kontakta ägare och ansvariga</summary><p>Då är du inte inloggad på Google i webbläsaren. Tryck på Logga in uppe till höger, eller använd knappen Gå med via mejl i steg 1.</p></details>
+<details><summary>Enheten är inte kompatibel</summary><p>Appen behöver Android 8 eller nyare. Den finns inte till iPhone, iPad eller Huawei-telefoner utan Play Butik.</p></details>
+<a class="knapp ihalig" id="fast" href="mailto:@MEJL@">Fastnat ändå? Skriv till oss</a></section>
+<section class="bjud"><h2>Bjud in en kompis</h2><p>Google vill att minst 12 personer testar i 14 dagar innan appen får släppas. Varje testare gör skillnad.</p><button class="knapp" id="dela" type="button">Dela länken</button></section>
+</div>
+<script>
+(()=>{const $=i=>document.getElementById(i),U='https://packtown.se/testa/',a=navigator.userAgent;
+const ios=/iPhone|iPad|iPod/.test(a),android=/Android/.test(a),inne=/Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|LinkedInApp|Pinterest|; wv\)/i.test(a);
+$('iphone').hidden=!ios;$('stegen').hidden=$('hjalp').hidden=ios;$('inne').hidden=!(android&&inne);
+if(android)$('krom').href='intent://packtown.se/testa/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(U)+';end';
+const kopiera=async b=>{let ok=true;try{await navigator.clipboard.writeText(U)}catch{const t=document.createElement('textarea');t.value=U;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}const f=b.textContent;b.textContent=ok?'Länken är kopierad':U;setTimeout(()=>b.textContent=f,4000)};
+$('kopiera').onclick=e=>kopiera(e.currentTarget);
+$('dela').onclick=async e=>{const b=e.currentTarget;if(navigator.share)try{return await navigator.share({title:'Testa Packtown',text:'Hjälp till att testa Packtown, appen som plingar när samlarkort fylls på i svenska butiker.',url:U})}catch(x){if(x.name==='AbortError')return}kopiera(b)};
+// Bocken visar vilka steg man varit inne på. Den ligger bara i den egna telefonen.
+let k=[];try{k=JSON.parse(localStorage.testa||'[]')}catch{}
+const visa=()=>document.querySelectorAll('[data-steg]').forEach(l=>l.classList.toggle('klar',k.includes(l.dataset.steg)));visa();
+document.querySelectorAll('[data-steg] a').forEach(l=>l.addEventListener('click',()=>{const s=l.closest('[data-steg]').dataset.steg;if(!k.includes(s))k.push(s);try{localStorage.testa=JSON.stringify(k)}catch{}setTimeout(visa,600)}));
+$('fast').href='mailto:@MEJL@?subject='+encodeURIComponent('Kan inte installera Packtown')+'&body='+encodeURIComponent('Vilket steg fastnade du på (1, 2 eller 3)?\n\n\nVad står det på skärmen? Skicka gärna en skärmbild.\n\n\nTelefon: '+(a.match(/Android [\d.]+/)||[''])[0]+'\n')})();
+</script><script src="/rakna.js" defer></script></body></html>

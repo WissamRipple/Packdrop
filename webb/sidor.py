@@ -40,14 +40,14 @@ def sida(path,titel,besk,h1,sett_,mer,spel='',korg=False,forbok=False,automat=''
 <div id="verktyg" hidden><div class="rad" id="spel"></div><div class="rad" id="valen"><select id="typ" aria-label="Typ av vara"></select><select id="sprak" aria-label="Språk"></select><select id="ordning" aria-label="Ordning"><option value="butiker">Populärast</option><option value="kr">Lägst pris</option><option value="dyr">Högst pris</option><option value="rabatt">Mest rabatt</option></select></div><p id="antal" aria-live="polite"></p></div>
 <div id="lista" class="rutnat"></div><button id="fler" type="button" hidden></button>
 <noscript><p class="tom">Sidan behöver JavaScript för att hämta lagret.</p></noscript></section></main>
-<section class="larm"><div class="mitt"><div><h2>Få en notis när det fylls på</h2><p>Appen Packtown säger till så fort {'<b>'+esc(sett_)+'</b> ' if sett_ else esc(SPEL[spel])+' ' if spel else 'kortet du jagar '}kommer in hos en svensk butik. Gratis, för Android.</p></div><a class="knapp" href="/appen/#testa">Bli testare</a></div></section>
+<section class="larm"><div class="mitt"><div><h2>Få en notis när det fylls på</h2><p>Appen Packtown säger till så fort {'<b>'+esc(sett_)+'</b> ' if sett_ else esc(SPEL[spel])+' ' if spel else 'kortet du jagar '}kommer in hos en svensk butik. Gratis, för Android.</p></div><a class="knapp" href="/testa/">Bli testare</a></div></section>
 <section class="mitt fakta" style="padding-bottom:56px">{mer}</section>
 {RARE}<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till butikerna eller till någon som gör samlarkort, som The Pokémon Company, Bandai, Bushiroad eller Wizards of the Coast. <a href="/appen/#integritet">Integritetspolicy</a></p></div></footer>
 <dialog id="blad" aria-labelledby="bladnamn"></dialog><div id="sagt" role="status" hidden></div>
 {BOSSE}<script src="/korg.js"></script>{'<script src="/forboka.js"></script>' if forbok else ''}{'<script src="/automater.js"></script>' if automat else ''}<script src="/lager/lager.js"></script><script src="/maskot.js" defer></script><script src="/rakna.js" defer></script></body></html>
 ''')
 GAMLA='''<script>/* Allt om appen bor på /appen/. Gamla länkar som packtown.se/#testa ska fortsätta fungera. */
-{const gammal=()=>{if(/^#(testa|nara|fragor|integritet|spana|butiker|film|sa-funkar-den|rarefinds)$/.test(location.hash))location.replace('/appen/'+location.hash)};gammal();addEventListener('hashchange',gammal)}</script>
+{const gammal=()=>{if(location.hash==='#testa')return location.replace('/testa/');if(/^#(nara|fragor|integritet|spana|butiker|film|sa-funkar-den|rarefinds)$/.test(location.hash))location.replace('/appen/'+location.hash)};gammal();addEventListener('hashchange',gammal)}</script>
 '''
 BOSSE='''<script>{let i=0;const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' tim'};
 window.BOSSE={ytor:'#sokform,h1,h2:not(.korgen h2,.fbok h2,.amat h2),.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
@@ -87,6 +87,6 @@ _m=re.search(r"'MEJL':'([^']+)'",open('bygg.py',encoding='utf-8').read()).group(
 for f in('maskot.js','rakna.js','korg.js','forboka.js','automater.js'): shutil.copy(f,f'{UT}/{f}')
 open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
 idag=datetime.date.today().isoformat()
-open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','appen/','forboka/','automater/','korgen/']+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
+open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','appen/','forboka/','automater/','testa/','korgen/']+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
 open(f'{UT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://packtown.se/sitemap.xml\n')
 json.dump([[s,slug(s)] for s in sett],open('sett.json','w'),ensure_ascii=False)

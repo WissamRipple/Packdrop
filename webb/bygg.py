@@ -12,7 +12,7 @@ sort=sorted(b,key=lambda x:[alf.find(c) if c in alf else -1 for c in x['namn'].l
 esc=html.escape
 but=''.join(f'<li><a href="{esc(x.get("hem") or x["url"])}">{esc(x["namn"])}</a></li>' for x in sort)
 q=json.load(open('/home/claude/reklam/qr.json'));n=len(q)
-qr=f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" role="img" aria-label="QR-kod till testgruppen"><path d="'+''.join(f'M{x} {y}h1v1h-1z' for y in range(n) for x in range(n) if q[y][x])+'"/></svg>'
+qr=f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" role="img" aria-label="QR-kod till packtown.se/testa"><path d="'+''.join(f'M{x} {y}h1v1h-1z' for y in range(n) for x in range(n) if q[y][x])+'"/></svg>'
 def inl(t):
     t=esc(t,quote=False);t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t);return re.sub(r'\[(.+?)\]\((.+?)\)',r'<a href="\2">\1</a>',t)
 pol='';lista=False
@@ -34,4 +34,7 @@ s=s.replace('<title>Packtown: samlarkort i lager i svenska butiker</title>','<ti
 s=re.sub(r'<script type="application/ld\+json">.*?</script>\n?','',s,flags=re.S)
 os.makedirs('ut/appen',exist_ok=True);open('ut/appen/index.html','w',encoding='utf-8').write(s)
 open('ut/sok.xml','w',encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/"><ShortName>Packtown</ShortName><Description>Sök samlarkort i svenska butiker</Description><InputEncoding>UTF-8</InputEncoding><Image width="32" height="32" type="image/png">https://packtown.se/img/ikon.png</Image><Url type="text/html" template="https://packtown.se/?sok={searchTerms}"/></OpenSearchDescription>\n')
+t=open('testa.html',encoding='utf-8').read()
+for k,v in {'QR':qr,'ORDSVART':m('#000'),'MEJL':'egmtindustries@gmail.com'}.items(): t=t.replace(f'@{k}@',v)
+assert not re.search(r'@[A-ZÅÄÖ]+@',t);os.makedirs('ut/testa',exist_ok=True);open('ut/testa/index.html','w',encoding='utf-8').write(t)
 print(len(b),len(pl),len(ort),len(s))
