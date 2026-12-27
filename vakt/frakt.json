@@ -4,7 +4,6 @@
 "AuroraDex": {"steg": [[0, null], [2999, 0]], "kalla": "https://auroradex.se/policies/shipping-policy", "prov": ["Fri frakt över 2 999 kr i Sverige"]},
 "Bangerpack": {"steg": [[0, 59]], "kalla": "https://bangerpack.se/sidor/vanliga-fragor", "prov": ["59 kr till ombud med DSV"], "brev": 29},
 "Blindbox": {"steg": [[0, null], [2995, 0]], "kalla": "https://blindbox.se/", "prov": ["FRI FRAKT I SVERIGE FRÅN 2 995 KR"]},
-"CDON": {"steg": [[0, null], [299, 0]], "kalla": "https://cdon.se/", "prov": ["Fri Frakt över 299 kr"]},
 "Card Club": {"steg": [[0, 89], [3000, 0]], "kalla": "https://cardclub.se/policies/shipping-policy", "prov": ["Spårbar frakt inom Sverige från 89 kr", "Fri frakt i Sverige från 3 000 kr"], "minst": true},
 "Card Mountain": {"steg": [[0, 65], [3999, 0]], "kalla": "https://cardmountain.se/policies/shipping-policy", "prov": ["PostNord Varubrev & Paket: 65 kr", "Gratis frakt inom Sverige från 3999 kr"]},
 "CardHub Sweden": {"steg": [[0, 69], [2999, 0]], "kalla": "https://cardhubsweden.se/policies/shipping-policy", "prov": ["Standardleverans inom Sverige kostar 69 kr", "fri standardleverans vid beställningar på 2 999 kr eller mer"]},

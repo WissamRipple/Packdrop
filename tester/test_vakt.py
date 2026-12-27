@@ -83,6 +83,11 @@ class AndraSpel(unittest.TestCase):
         self.assertEqual([x["namn"] for x in vakt.i_lager(b, dict(enumerate([rad("Mega Brave Booster Box", "89 kr"), rad("Mega Brave Booster Box", "899 kr"), rad("Mega Brave Booster Pack", "39 kr"), rad("One Piece OP-16 Booster Box", "99 kr", spel="onepiece")])))],
                          ["Mega Brave Booster Box", "Mega Brave Booster Pack"])
 
+    def test_borttagen_butik(self):
+        """CDON togs bort 27 december. Inget av den får ligga kvar någonstans."""
+        for f in ("butiker.json", "spelbutiker.json", "frakt.json"):
+            self.assertNotIn("cdon", (Path(vakt.__file__).with_name(f)).read_text("utf-8").lower())
+
     def test_tyst_lista(self):
         """När listan inte säger något om lagret får varan inte visas förrän dess egen sida är läst."""
         rad = lambda n: {"namn": f"Booster {n}", "pris": "89 kr", "lager": True, "flera": False, "url": f"https://x.se/{n}"}
