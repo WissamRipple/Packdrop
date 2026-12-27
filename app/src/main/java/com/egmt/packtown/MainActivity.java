@@ -328,6 +328,14 @@ public class MainActivity extends Activity {
             } catch (ActivityNotFoundException ignored) { }
         }
 
+        /** Från fliken Automater: frågorna står redan i mejlet, så att det går att lägga in automaten. */
+        @JavascriptInterface
+        public void tipsaAutomat() {
+            try {
+                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:egmtindustries@gmail.com?subject=" + Uri.encode("Tips om en kortautomat") + "&body=" + Uri.encode("Var står automaten? (butik, gata och ort)\n\n\nVad heter den eller vem äger den, om du vet?\n\n"))));
+            } catch (ActivityNotFoundException ignored) { }
+        }
+
         /** Öppnar ett mejl till oss. Version och telefon skrivs med synligt, så att den som skriver kan ta bort det. */
         @JavascriptInterface
         public void tyck() {

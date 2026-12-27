@@ -208,7 +208,7 @@ nav [aria-current=page]{color:var(--gul)}
 .lankrad{border-bottom:1px solid var(--linje)}.lankrad::after{content:none!important}.lankrad svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--gul);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 /* Spana */
-nav div{grid-template-columns:repeat(5,minmax(0,1fr))}nav .fem{grid-template-columns:repeat(6,minmax(0,1fr))}nav .fem button{font-size:12.5px}#forbok{padding:4px 20px 30px;--kant:20px}@media(max-width:350px){nav .fem button{font-size:11.5px}}
+nav div{grid-template-columns:repeat(5,minmax(0,1fr))}nav div{display:flex;justify-content:space-between;padding:0 4px}nav button{flex:1 1 auto;padding:0 2px;white-space:nowrap;font-size:13px}nav .fem button{font-size:12.5px}#automater{padding:4px 20px 30px;--kant:20px;--akant:70px}#forbok{padding:4px 20px 30px;--kant:20px}@media(max-width:374px){nav .fem button{font-size:12px;padding:0}nav div{padding:0 2px}}
 #spanakort{padding:30px 20px 30px}#spanakort h1{font-size:clamp(33px,9.500vw,46px);margin:12px 0 6px;text-wrap:balance}#spanakort>p{font-weight:600}
 #spanakort .rad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .tipsa{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:center;width:calc(100% - 40px);margin:20px 20px 0;padding:16px;background:var(--rod);border-radius:16px}
@@ -276,6 +276,7 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}nav .fem{grid-template-col
     <div id="hylla" class="rutnat"></div><button id="merhylla" class="lank" hidden>Visa fler</button>
   </div>
   <div id="f-forboka" hidden><h2>Förboka</h2><div id="forbok"></div></div>
+  <div id="f-automater" hidden><h2>Kortautomater</h2><div id="automater"></div></div>
   <div id="f-korg" hidden><h2>Korgen</h2><div id="korg"></div></div>
   <div id="f-jakt" hidden><div class="delad">
     <div>
@@ -305,13 +306,14 @@ nav div{grid-template-columns:repeat(5,minmax(0,1fr))}nav .fem{grid-template-col
     <button data-f="spana" id="n-spana" hidden><svg viewBox="0 0 24 24"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></svg>Spana</button>
     <button data-f="forboka"><svg viewBox="0 0 24 24"><path d="M4 6.500h16V21H4zM4 11h16M8 3.500v5M16 3.500v5"/><path d="M12 13.500v5M9.500 16h5"/></svg>Förboka</button>
     <button data-f="nara"><svg viewBox="0 0 24 24"><path d="M12 21.5s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z"/><path d="M12 6.500l2.2 3-2.2 3-2.2-3z"/></svg>Nära</button>
+    <button data-f="automater"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 16h14M15.500 3v13"/><path d="M8 6.500h4M8 10h4M8 13h4M9 18.500h6"/></svg>Automat</button>
     <button data-f="lager"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Hitta</button>
     <button data-f="jakt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Min jakt</button>
   </div></nav>
 </div></main>
 <div id="skugga" hidden></div><section id="blad" role="dialog" aria-modal="true" aria-labelledby="bladnamn" hidden></section>
 <div id="notis" role="status" hidden></div>
-<script src="korg.js"></script><script src="forboka.js"></script><script>{
+<script src="korg.js"></script><script src="forboka.js"></script><script src="automater.js"></script><script>{
 // Butiker som ligger i staden. Åhléns finns i alla i STADER.
 const FINNS={'TCG Picks':['Göteborg'],'MDcards':['Gävle'],'Kortlabbet i Alvesta':['Alvesta'],'Lek och Busa':['Askersund'],'GameShop':['Stockholm'],'Coolcard':['Göteborg','Stockholm','Karlstad'],'Mystery Shack':['Göteborg'],'SF Bokhandeln':['Göteborg','Stockholm','Malmö','Linköping'],"Dragon's Lair":['Stockholm'],'Speltrollet':['Stockholm'],'Swepoke':['Malmö'],'Spelgalaxen':['Malmö'],'MTGbutiken':['Örebro'],'World of Board Games':['Umeå'],'Röda Goblinen':['Västerås'],'RGB Kingz':['Helsingborg'],'Kortarkivet':['Halmstad'],'Webhallen':['Göteborg','Stockholm','Uppsala'],'NetGrade':['Stockholm'],'Alara Games':['Trollhättan'],'Dynasty Vault':['Borås'],'Lekia':['Gävle','Valbo','Söderhamn','Hudiksvall']};
 const STORA=['Göteborg','Stockholm','Malmö','Uppsala','Linköping','Örebro','Karlstad','Umeå'];
@@ -587,9 +589,9 @@ const vagen=b=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURICo
 const enVara=v=>viaUrl.get(v.url)||{alla:[v],v,kr:v.kr||0,max:v.kr||0,mitt:v.kr||0,butiker:1,typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||'',namn:v.namn,bild:v.bild};
 const hyllvaror=(b,far,antal)=>{const w=el('div','',far,'varor');for(const{v,fa}of b.hyllan.slice(0,antal)){const a=el('button','',w,'vara');bildruta(v,a);const m=el('div','',a);el('b',v.namn,m);el('span',fa?'Få kvar':'I lager',m);el('div',v.pris||'',a,'siffra');a.onclick=()=>visaBlad(enVara(v))}
   if(b.hyllan.length>antal)el('button',`Och ${st(b.hyllan.length-antal,'vara','varor')} till`,w,'lank').onclick=()=>visaButik(b)};
-const fragaPlats=()=>{if(platslage==='hamtar')return;platslage='hamtar';ritaNara();T.plats?T.plats():nyPlats()};
+const fragaPlats=()=>{if(platslage==='hamtar')return;platslage='hamtar';if(flik==='automater')AUTOMAT.rita();else ritaNara();T.plats?T.plats():nyPlats()};
 // Lite noggrannhet räcker långt, men då ska det inte se exakt ut.
-window.nyPlats=(la,lo,nej,meter)=>{if(la&&lo){plats=[la,lo];ungefar=meter>400;platslage=''}else platslage=nej?'nej':'miss';if(flik==='nara')ritaNara();else rita()};
+window.nyPlats=(la,lo,nej,meter)=>{if(la&&lo){plats=[la,lo];ungefar=meter>400;platslage=''}else platslage=nej?'nej':'miss';if(flik==='nara')ritaNara();else if(flik==='automater')AUTOMAT.rita();else rita()};
 const ritaNara=()=>{const alla=naraButiker(),k=$('narkort'),f=$('franvar'),p=$('platsknapp'),har=alla.filter(b=>b.hyllan.length),b=har[0];
   f.textContent='';f.append(platslage==='hamtar'?'Letar efter din plats':plats?(ungefar?'Från din ungefärliga plats':'Från din plats'):platslage==='nej'?utgang()?'Appen får inte se din plats. Räknat från ':'Appen får inte se din plats':platslage==='miss'?utgang()?'Hittade inte din plats. Räknat från ':'Hittade inte din plats':'Räknat från ');if(!utgang()&&platslage==='')f.textContent='Vi behöver veta ungefär var du är';else if(!plats&&platslage!=='hamtar'&&utgang())el('b','centrala '+L.stad,f);
   p.textContent=platslage==='nej'?'Inställningar':plats?'Uppdatera':'Använd min plats';p.disabled=platslage==='hamtar';p.className='knapp'+(plats?' ihalig':'');p.onclick=()=>platslage==='nej'&&T.platsInstallning?T.platsInstallning():fragaPlats();
@@ -698,6 +700,13 @@ let forbokTid=0;
 const ritaForboka=()=>{if(forbokTid){if(Date.now()-forbokTid>3e5){forbokTid=Date.now();FORBOK.ladda()}return FORBOK.rita()}forbokTid=Date.now();
   FORBOK.starta({rot:()=>flik==='forboka'?$('forbok'):null,spel:SPEL,lank,bild:(v,far)=>{far.classList.add('yta');foto({alla:[v],set:v.set,typ:v.typ},far)},
     hamta:async()=>{const r=await fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/data/forbok.json');if(!r.ok)throw r.status;return r.json()}})};
+// Automater: samma lista och karta som på hemsidan. Utan din plats räknas avståndet från orten du valt.
+let automatTid=0;
+const ritaAutomater=()=>{if(automatTid){if(Date.now()-automatTid>6e5){automatTid=Date.now();AUTOMAT.ladda()}return AUTOMAT.rita()}automatTid=Date.now();
+  AUTOMAT.starta({rot:()=>flik==='automater'?$('automater'):null,lank,tipsa:()=>T.tipsaAutomat?T.tipsaAutomat():T.tyck(),
+    plats:()=>({ll:utgang(),exakt:!!plats,cirka:!plats||ungefar,namn:plats?'dig':'centrala '+L.stad,letar:platslage==='hamtar',fel:platslage==='nej'?'Appen får inte se din plats. Tryck igen för att öppna inställningarna.':platslage==='miss'?'Hittade inte din plats just nu. Prova igen om en stund.':''}),
+    fraga:()=>platslage==='nej'&&T.platsInstallning?T.platsInstallning():fragaPlats(),
+    hamta:async()=>{const r=await fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/automater/automater.json');if(!r.ok)throw r.status;return r.json()}})};
 const korgantal=()=>{const n=KORG.antal(),e=$('korgantal');e.textContent=n;e.hidden=!n;$('korgknapp').setAttribute('aria-label',n?`Korgen, ${n} varor`:'Korgen')};KORG.lyssna(korgantal);korgantal();$('korgknapp').onclick=()=>till(flik==='korg'?'drops':'korg');
 const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='';
   const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
@@ -765,9 +774,9 @@ window.rita=()=>{
   $('namn').textContent=L.stad;$('pa').hidden=L.notiser;
   $('n-spana').hidden=!L.spana;document.querySelector('nav div').classList.toggle('fem',!!L.spana);if(flik==='spana'&&!L.spana)flik='drops';
   $('sokrad').hidden=flik!=='drops'&&flik!=='lager';document.body.classList.toggle('soker',flik==='lager'&&sokord().length>0);
-  for(const f of['drops','spana','forboka','nara','lager','jakt','korg'])$('f-'+f).hidden=f!==flik;$('korgknapp').setAttribute('aria-pressed',(flik==='korg')+'');
+  for(const f of['drops','spana','forboka','nara','automater','lager','jakt','korg'])$('f-'+f).hidden=f!==flik;$('korgknapp').setAttribute('aria-pressed',(flik==='korg')+'');
   for(const b of document.querySelectorAll('nav button'))b.dataset.f===flik?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  ({drops:ritaDrops,spana:ritaSpana,nara:ritaNara,lager:ritaLager,jakt:ritaJakt,korg:ritaKorg,forboka:ritaForboka})[flik]();
+  ({drops:ritaDrops,spana:ritaSpana,nara:ritaNara,lager:ritaLager,jakt:ritaJakt,korg:ritaKorg,forboka:ritaForboka,automater:ritaAutomater})[flik]();
 };
 window.nyaVaror=()=>{try{varor=JSON.parse(T.varor())}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
 // Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.

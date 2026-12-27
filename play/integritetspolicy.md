@@ -8,7 +8,7 @@ Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt
 
 Vad du jagar, vilka varutyper du valt och dina andra inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
 
-**Din plats** används bara om du själv trycker på Använd min plats i fliken Nära eller vill tipsa i fliken Spana, och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna, och om du står i den butik du vill tipsa om. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med butikens adress, och där gäller Googles egen policy.
+**Din plats** används bara om du själv trycker på Använd min plats i fliken Nära eller Närmast mig i fliken Automater, eller vill tipsa i fliken Spana, och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna och automaterna, och om du står i den butik du vill tipsa om. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med adressen, och där gäller Googles egen policy.
 
 ## Det som skickas från telefonen
 
