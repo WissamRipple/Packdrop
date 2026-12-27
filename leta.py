@@ -1,8 +1,13 @@
-import json,time,urllib.request,urllib.parse
+import json,re,sys,time
+sys.path.insert(0,'vakt');import vakt
 ut={}
-for q in('Torggatan 3, Alvesta','Torggatan 3, 342 30 Alvesta','Södra Förstadsgatan 26, Malmö','Nygatan 20, Linköping'):
-    r=urllib.request.Request('https://nominatim.openstreetmap.org/search?format=json&limit=2&countrycodes=se&q='+urllib.parse.quote(q),headers={'User-Agent':'Packtown/1.0 (https://packtown.se)'})
-    try:ut[q]=[[x['display_name'][:120],x['lat'],x['lon']] for x in json.loads(urllib.request.urlopen(r,timeout=30).read())]
-    except Exception as e:ut[q]=str(e)
-    time.sleep(1.5)
-json.dump(ut,open('ut/adr.json','w'),ensure_ascii=False,indent=1)
+for d in('nerdbutiken.se','gamedungeon.se','hobbyprofessorn.se'):
+    k=[]
+    try:
+        for s in range(1,8):
+            c=json.loads(vakt.hamta(f'https://{d}/collections.json?limit=250&page={s}'))['collections']
+            if not c:break
+            k+=[[x['handle'],x['title'],x.get('products_count')] for x in c];time.sleep(1)
+    except Exception as e:k.append(str(e)[:90])
+    ut[d]=k
+json.dump(ut,open('ut/kol.json','w'),ensure_ascii=False,indent=0)

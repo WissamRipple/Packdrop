@@ -5,6 +5,7 @@ Första gången en butik kollas sparas bara läget. Därefter blir det larm när
 eller när en ny vara dyker upp.
 """
 import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -35,7 +36,7 @@ PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
-FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
+FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
@@ -49,6 +50,9 @@ def typ(namn):
     return "booster"
 
 
+ROBOTKOLL = re.compile(r"<title[^>]*>\s*(ett ögonblick|just a moment|attention required|access denied)", re.I)
+
+
 class Fel(Exception):
     pass
 
@@ -58,7 +62,12 @@ def hamta(url, data=None, huvud={}):
     # Vakten körs från en dator i USA. Utan kakan visar en del butiker dollar eller priser utan moms.
     q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK", **huvud}, data=data)
     with urllib.request.urlopen(q, timeout=30) as s:
-        return s.read().decode("utf-8", "replace")
+        svar = s.read().decode("utf-8", "replace")
+    if ROBOTKOLL.search(svar[:4000]):
+        fel = Fel("butiken visar en robotkontroll, vi låter den vara i sex timmar")
+        fel.code, fel.vila = 403, 6 * 3600
+        raise fel
+    return svar
 
 
 _DELAT, _LAS = {}, threading.Lock()
@@ -394,7 +403,7 @@ def varor_sf(text, b, andra=False, tvinga=""):
     Har butiken "hus" läses hyllorna: en rad per vara och butik."""
     data, ut = "".join(json.loads(f'"{m}"') for m in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', text, re.S)), {}
     lankar = {m[1]: m[0] for m in re.findall(r'href="(/sv/spel/samlarkortspel-tcg-ccg/(?:[^/"]+/)?(\d+)/[^"?#]+)"', text)}
-    bilder = {m[1]: urllib.parse.unquote(m[0]) for m in re.findall(r'url=(https%3A%2F%2Fstscifibokhandeln[^"&]+%2F(\d+)\.(?:jpg|png|webp))', text)}
+    bilder = {m[1]: urllib.parse.unquote(m[0]) for m in re.findall(r'url=(https%3A%2F%2Fstscifibokhandeln[^"&]+%2F(\d+)\.\w+)', text)}
     for m in re.finditer(r'\{"displayName":"(?:[^"\\]|\\.)*","slug"', data):
         try:
             p, _ = json.JSONDecoder().raw_decode(data[m.start():])
@@ -532,8 +541,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
     """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt. Butiker som ber oss sakta ner har en egen vila.
     I andra samlas varorna från andra kortspel, när hela butiken läses. Har butiken "spel" är det bara de andra spelen som läses."""
     alla, klar, text, sedda = {}, "", "", set()
-    ovrigt = b.get("andra", {}) if andra is not None else {}  # hyllor med andra spel som läses i samma följd, hos butiker som inte tål två läsningar samtidigt
-    for kol, adress, sida in ((k, b["url"].replace("{kol}", k), s) for k in (*b.get("kollektioner", [""]), *ovrigt) for s in range(1, b["sidor"] + 1)):
+    for kol, adress, sida in ((k, b["url"].replace("{kol}", k), s) for k in b.get("kollektioner", [""]) for s in range(1, b["sidor"] + 1)):
         if adress == klar:
             continue
         try:
@@ -566,18 +574,15 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         elif b["typ"].startswith("webhallen"):
             tomt = not json.loads(text).get("products")
             nya = varor_webhallen(text, b, bool(b.get("spel")), b["kollektioner"][kol] if b.get("spel") else "")
-        elif b.get("spel") or kol in ovrigt:
+        elif b.get("spel"):
             hyllan = varor_html(text, b)
             tomt = not set(hyllan) - sedda  # en sida med bara tillbehör är inte den sista
             sedda |= set(hyllan)
             nya = {}
             for k, v in hyllan.items():
-                g = spel.vilket(v["namn"]) or ((ovrigt or b["kollektioner"])[kol] if not spel._ANNAT.search(v["namn"]) else "")
+                g = spel.vilket(v["namn"]) or (b["kollektioner"][kol] if not spel._ANNAT.search(v["namn"]) else "")
                 if g and spel.duger(v["namn"]):
                     nya[k] = {**v, "spel": g}
-            if kol in ovrigt:
-                andra.update(nya)
-                nya = {}
         else:
             nya = varor_html(text, b)
             tomt = not set(nya) - set(alla)
@@ -615,19 +620,19 @@ def jamfor(gammalt, varor, nu, lita=False):
     larm = []
     for k, v in varor.items():
         if v["lager"] is None:
-            if k in lage:
-                lage[k] = {**lage[k], "borta": 0}
+            # Vi vet inte om den finns. När svaret väl kommer är det ingen påfyllning, så det får inte larma.
+            lage[k] = {**lage.get(k, {"lager": None, "larmat": 0}), "borta": 0}
             continue
         p = lage.get(k, {"lager": False, "larmat": 0, "borta": 0})
         larmat = p["larmat"]
-        if v["lager"] and not p["lager"] and not forsta and nu - larmat >= PAUS:
+        if v["lager"] and p["lager"] is False and not forsta and nu - larmat >= PAUS:
             larm.append(v)
             larmat = nu
         lage[k] = {"lager": v["lager"], "larmat": larmat, "borta": 0}
     for k in set(lage) - set(varor):
         p = lage[k]
         borta = min(p["borta"] + 1, BORTA)
-        lage[k] = {**p, "borta": borta, "lager": p["lager"] and borta < BORTA}
+        lage[k] = {**p, "borta": borta, "lager": False if borta >= BORTA else p["lager"]}
     return lage, larm
 
 
@@ -698,7 +703,7 @@ def las_spelhyllor(butiker, priser, vila, hamta=hamta):
             return varor
         except Exception as e:
             if getattr(e, "code", 0) in (403, 429):
-                vila[id] = int(time.time()) + 3600
+                vila[id] = int(time.time()) + getattr(e, "vila", 3600)
             return e
     with ThreadPoolExecutor(max(1, len(egna))) as p:
         return [*zip(egna, p.map(prova, egna))]
@@ -777,7 +782,7 @@ def main(mapp):
                 raise Fel("får vara i fred en stund, den bad oss vänta")
             if b.get("bara_spel"):  # säljer inte Pokémon, hyllorna läses med de andra spelen
                 return {}
-            hela = bool(b.get("andra")) or b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
+            hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
             varor = skanna(b, delad(b, hamta), andra=sida)
             if sida:
@@ -787,7 +792,7 @@ def main(mapp):
             return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
             if getattr(e, "code", 0) in (403, 429):
-                vila[b["id"]] = int(time.time()) + 3600
+                vila[b["id"]] = int(time.time()) + getattr(e, "vila", 3600)
             return e
     with ThreadPoolExecutor(len(butiker)) as p:  # olika butiker samtidigt, men en sida i taget hos var och en
         svar = list(p.map(prova, butiker))
@@ -841,6 +846,10 @@ def main(mapp):
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
     lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()])
+    antal = Counter(v["butik"] for v in las("spelvaror.json", []))
+    for s in ut["butiker"]:  # siffran i butikslistan gäller alla kortspel, annars ser en Magicbutik tom ut
+        if s["ok"] and s["lager"] >= 0:
+            s["lager"] += antal[s["namn"]]
     sortera.marke(hylla)
     for l in ut["larm"]:
         for v in l["varor"]:
