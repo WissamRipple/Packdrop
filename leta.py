@@ -1,27 +1,30 @@
-import json,re,sys,time,urllib.parse
+# Läser nya och ändrade butiker som vakten gör det, och jämför med varje varas egen sida.
+import json,sys,time,random,collections,traceback
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,'vakt');import vakt
-from bs4 import BeautifulSoup
-T={'kortlabbet':['https://www.kortlabbet.se/category/pokemon-engelska','https://www.kortlabbet.se/category/pokemon-japanska'],
-'holovault':['https://holovault.se/pokemonkort/booster-packs/','https://holovault.se/produkt/chaos-rising-boosterpaket-engelsk/','https://holovault.se/'],
-'pokekid':['https://pokekid.se/boxar','https://pokekid.se/sidor/om-pokekid'],
-'ellie':['https://elliecollectables.se/'],'hako':['https://hakotcg.se/'],'holofever':['https://holofever.se/','https://holofever.se/p/ascended-heroes-elite-trainer-box'],
-'gameshop':['https://gameshop.se/product/kortspel/1667828/one-piece-the-time-of-battle-booster/','https://gameshop.se/attribute/brand/pokemon/'],
-'mindstage':['https://mindstage.se/product-category/cardgames/pokemon/'],'4nerds':['https://4nerds.se/produkt-kategori/pokemon-tcg/'],'aaspel':['https://aaspel.se/kategori/tcg/pokemon-booster-boxes','https://aaspel.se/kategori/tcg/magic'],
-'spelbutiken':['https://spelbutiken.se/','https://spelbutiken.se/leksaker/samlarkort/'],'boardgamer':['https://boardgamer.se/'],'leksaksborgen':['https://www.leksaksborgen.se/sv/articles/2.169.39101/pokemon-japanska-pokemon-m1l-mega-brave-booster-box-pokemon'],
-'gaminghub':['https://gaminghub.se/category/pokemon','https://gaminghub.se/'],'magicmick':['https://magicmick.se/'],'kortstugan':['https://kortstugan.se/'],
-'hobby':['https://hobbybutiken.com/collections.json?limit=250'],'lekobusa':['https://lekobusa.se/'],'lekextra':['https://lekextra.se/'],'candyplanet':['https://www.candyplanet.se/'],'arcadedreams':['https://arcadedreams.se/shop/pokemon'],'3spel':['https://www.3spel.se/kategori/kortspel-2/'],'cdon':['https://cdon.se/robots.txt','https://cdon.se/leksaker/samlarkort/pokemonkort/']}
-def en(kv):
-    k,L=kv;ut=[]
-    for u in L:
-        try:h=vakt.hamta(u)
-        except Exception as e:ut.append([u,str(e)[:100]]);continue
-        if u.endswith('250'):
-            ut.append([u,[[c['handle'],c['title'],c.get('products_count')] for c in json.loads(h)['collections'] if re.search('pok|tcg|one|magic|lorcana|kort|yu',c['handle'])]]);continue
-        S=BeautifulSoup(h,'html.parser');ln=sorted({urllib.parse.urlsplit(urllib.parse.urljoin(u,a['href'])).path for a in S.find_all('a',href=True)})
-        ld=[x.string[:700] for x in S.find_all('script',type='application/ld+json') if x.string and 'Offer' in x.string][:2]
-        for x in S(['script','style','svg']):x.decompose()
-        t=re.sub(r'\s+',' ',S.get_text(' '))
-        ut.append([u,len(h),t[:1500],'...'+t[-900:],ln[:70],ld,[t[max(0,m.start()-60):m.end()+60] for m in re.finditer(r'(?i)org\.? ?n(r|ummer)|leveranstid|importvara|beställningsvara|i lager|slutsåld|slut i lager|kommer snart|öppnar',t)][:10]]);time.sleep(1)
-    return k,ut
-with ThreadPoolExecutor(22) as p:json.dump(dict(p.map(en,T.items())),open('ut/titta.json','w'),ensure_ascii=False,indent=0)
+sys.path.insert(0,'vakt');import vakt,spel
+B={x['id']:x for x in json.load(open('vakt/butiker.json'))};SP=json.load(open('vakt/spelbutiker.json'))
+vill=set(open('vill.txt').read().split())
+jobb=[(i+'',B[i]) for i in B if i in vill]+[(x['id']+'~spel',{**B[x['id']],**x,'spel':True}) for x in SP if x['id']+'~spel' in vill or x['id'] in vill]
+def en(j):
+    id,b=j;r={'id':id,'namn':b['namn'],'typ':b['typ']};t=time.time()
+    try:
+        a={};hela=b['typ'] in('shopify','woo') and b.get('bara') and '/collections/' not in b['url'] and not b.get('spel')
+        v=vakt.skanna(b,andra=a if hela else None)
+        r['s1']=round(time.time()-t)
+        if b['typ'] in('html','lista'):r['minne']=len(vakt.redda_priser(v,{},vakt.hamta,time.time(),timmar=b.get('koll',24),lita=True))
+        l=vakt.i_lager(b,{**v,**a})
+        r.update(varor=len(v),andra=len(a),lager=len(l),inget=sum(x['lager'] is None for x in v.values()),slut=[x['namn'][:60] for x in v.values() if x['lager'] is False][:6],namn_=[f"{x.get('spel','pok')[:5]}|{x['typ'][:4]}|{x['namn'][:75]}|{x['pris']}|{'B' if x['bild'] else 'utan bild'}" for x in l])
+        fel=[];ratt=0;okl=0
+        for x in random.sample(l,min(10,len(l))):
+            try:
+                kr,finns=vakt.fakta(vakt.hamta(x['url']))
+                if kr is None:kr,finns=vakt.varans_sida(x,vakt.hamta)
+            except Exception as e:okl+=1;fel.append('oklart '+str(e)[:60]+x['url'][-50:]);continue
+            if (kr and x['pris'] and abs(kr-vakt.tal(x['pris']))>=1) or finns is False:fel.append([x['namn'][:50],x['pris'],kr,finns,x['url']])
+            elif kr and x['pris']:ratt+=1
+            else:okl+=1
+            time.sleep(.8)
+        r.update(ratt=ratt,oklart=okl,fel=fel)
+    except Exception as e:r['stopp']=str(e)[:300]
+    r['tid']=round(time.time()-t);return r
+with ThreadPoolExecutor(45) as p:json.dump(list(p.map(en,jobb)),open('ut/prov.json','w'),ensure_ascii=False,indent=0)

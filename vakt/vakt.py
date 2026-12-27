@@ -18,7 +18,7 @@ import sortera, spel
 BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle|"
                  r"starter set|card set|coin set|(card )?file set|center set|luxury set|fun pack|expansion pack|gem pack|samlingsbox|japansk[at]? paket", re.I)
-UTAN = re.compile(r"^\W*boosters?\W*$|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
+UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
                   r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
@@ -124,7 +124,7 @@ def varor_html(html, b):
         lankar = [x.get_text(" ", strip=True) for x in kort.find_all("a", href=True) if nyckel(x) == k]
         bild = kort.find("img", alt=True)
         namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or max(lankar, key=len, default="")
-        namn = re.sub(r"\s+(ordinarie )?pris\s+\d.*$", "", namn, flags=re.I)  # Wix lägger priset i länken
+        namn = re.sub(r"\s+(ordinarie )?pris\s+\d.*$|\s+\|\s+[A-Z0-9-]{5,}$", "", namn, flags=re.I)  # Wix lägger priset i länken, andra sitt artikelnummer
         if b.get("slugnamn") or not namn:
             namn = k.strip("/").rsplit("/", 1)[-1].replace("-", " ").title()
             namn = re.sub(r"\s+(Pok)?\d{5,}\b.*$", "", namn)  # artikelnumret
@@ -239,6 +239,8 @@ def bekrafta(b, varor, hamta, vila=1):
     """Sista kontrollen före ett larm. Det som är slut på varans egen sida tas bort, och sidans pris gäller."""
     ut = []
     for v in varor[:25]:
+        if felmarkt(v):
+            continue
         try:
             kr, finns = varans_sida(v, hamta)
             if b["typ"] == "shopify" and finns and fakta(hamta(v["url"]))[1] is False:
@@ -253,7 +255,7 @@ def bekrafta(b, varor, hamta, vila=1):
     return ut
 
 
-def redda_priser(varor, minne, hamta, nu, vila=1, timmar=24, lita=False):
+def redda_priser(varor, minne, hamta, nu, vila=1, timmar=24, lita=False, tyst=False):
     """Priserna från vanliga butikssidor bekräftas på varans egen sida innan de visas. Svaret gäller ett dygn, så länge
     priset i listan är detsamma. Saknar sidan uppgifter får listans pris gälla, om det bara stod ett. Annars visas inget pris."""
     nytt, hamtade = {}, 0
@@ -268,12 +270,16 @@ def redda_priser(varor, minne, hamta, nu, vila=1, timmar=24, lita=False):
         if not (gammal and gammal[0] == v["pris"] and nu - gammal[2] < (1 if gammal[3:4] == [False] else timmar) * 3600):
             if hamtade >= 70:  # resten tas nästa gång
                 v["pris"] = ""
+                if tyst:  # listan säger inte om den finns. Då vet vi inget förrän sidan är läst
+                    v["lager"] = None
                 continue
             hamtade, hade = hamtade + 1, bool(v.get("bild"))
             try:
                 kr, finns = varans_sida(v, hamta)
             except Exception:
                 v["pris"] = ""
+                if tyst:
+                    v["lager"] = None
                 continue
             gammal = [v["pris"], kronor(kr) if kr else "" if v["flera"] else v["pris"], nu, finns, *([v["bild"]] if v.get("bild") and not hade else [])]
             time.sleep(vila)
@@ -489,7 +495,7 @@ def oppettider_webhallen(b, hamta, dag):
 
 
 def skanna(b, hamta=hamta, vila=1.5, andra=None):
-    """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt.
+    """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt. Butiker som ber oss sakta ner har en egen vila.
     I andra samlas varorna från andra kortspel, när hela butiken läses. Har butiken "spel" är det bara de andra spelen som läses."""
     alla, klar, text, sedda = {}, "", "", set()
     for kol, adress, sida in ((k, b["url"].replace("{kol}", k), s) for k in b.get("kollektioner", [""]) for s in range(1, b["sidor"] + 1)):
@@ -538,7 +544,9 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             klar = adress
             continue
         alla.update(nya)
-        time.sleep(vila)
+        if b["typ"] in ("shopify", "woo") and len(json.loads(text)["products"] if b["typ"] == "shopify" else json.loads(text)) < (200 if b["typ"] == "shopify" else 80):
+            klar = adress  # sidan var inte full, alltså den sista
+        time.sleep(b.get("vila", vila))
     if b["typ"] in ("shopify", "woo"):
         krav_kronor(b, alla, hamta)
     if not alla and b["typ"] == "lekiahus":
@@ -612,11 +620,16 @@ def ett_larm(b, varor, nu):
                        "pris": v["pris"], "url": lank(v["url"])} for v in varor[:25]]}
 
 
+def felmarkt(v):
+    """En hel booster box för under 150 kr är ett enda paket som butiken gett fel namn. Den visas inte, för den skulle se ut som ett fynd."""
+    return 0 < tal(v["pris"]) < 150 and (spel.typ(v["namn"]) if v.get("spel") else typ(v["namn"])) == "display"
+
+
 def i_lager(b, varor):
     """Butikens varor som går att köpa nu. Varuhusens rader slås ihop till en per vara, med städerna där den finns."""
     ut = {}
     for v in varor.values():
-        if v["lager"] is not True:
+        if v["lager"] is not True or felmarkt(v):
             continue
         rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": tal(v["pris"]),
                                        "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
@@ -640,7 +653,7 @@ def las_spelhyllor(butiker, priser, vila, hamta=hamta):
                 raise Fel("får vara i fred en stund, den bad oss vänta")
             varor = skanna(b, delad(b, hamta))
             if b["typ"] == "html":
-                priser[id] = redda_priser(varor, priser.get(id, {}), hamta, time.time(), timmar=b.get("koll", 24), lita=True)
+                priser[id] = redda_priser(varor, priser.get(id, {}), hamta, time.time(), timmar=b.get("koll", 24), lita=True, tyst=bool(b.get("tyst")))
             return varor
         except Exception as e:
             if getattr(e, "code", 0) in (403, 429):
@@ -721,13 +734,15 @@ def main(mapp):
         try:
             if b["id"] in vila:
                 raise Fel("får vara i fred en stund, den bad oss vänta")
+            if b.get("bara_spel"):  # säljer inte Pokémon, hyllorna läses med de andra spelen
+                return {}
             hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
             varor = skanna(b, delad(b, hamta), andra=sida)
             if sida:
                 andra[b["id"]] = sida
             if b["typ"] in ("html", "lista"):
-                priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time(), timmar=b.get("koll", 24), lita=b["typ"] == "html")
+                priser[b["id"]] = redda_priser(varor, priser.get(b["id"], {}), hamta, time.time(), timmar=b.get("koll", 24), lita=b["typ"] == "html", tyst=bool(b.get("tyst")))
             return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
             if getattr(e, "code", 0) in (403, 429):
