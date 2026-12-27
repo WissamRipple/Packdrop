@@ -7,6 +7,7 @@ eller när en ny vara dyker upp.
 import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -32,7 +33,7 @@ GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
-HUS = ("ahlens", "webhallenhus")  # butiker där vi ser lagret i varje varuhus
+HUS = ("ahlens", "webhallenhus", "lekiahus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -49,10 +50,10 @@ class Fel(Exception):
     pass
 
 
-def hamta(url):
+def hamta(url, data=None, huvud={}):
     url = urllib.parse.quote(url, safe="%/:?=&#+,;@!$'()*~[]")
     # Vakten körs från en dator i USA. Utan kakan visar en del butiker dollar eller priser utan moms.
-    q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK"})
+    q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK", **huvud}, data=data)
     with urllib.request.urlopen(q, timeout=30) as s:
         return s.read().decode("utf-8", "replace")
 
@@ -411,6 +412,54 @@ def oppettider(hamta):
     return ut
 
 
+def varor_nyheter(text, b):
+    """Butiker som inte visar lagret men skriver när korten kommit in, som Gekås. Ett inlägg blir en rad, i två veckor."""
+    ut = {}
+    for i in re.findall(r"<item>(.*?)</item>", text, re.S):
+        falt = lambda t: re.sub(r"<[^>]+>", " ", tecken.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", (re.findall(rf"<{t}>(.*?)</{t}>", i, re.S) or [""])[0], flags=re.S))).strip()
+        try:
+            ny = time.time() - parsedate_to_datetime(falt("pubDate")).timestamp() < 14 * 86400
+        except (TypeError, ValueError):
+            continue
+        if ny and (re.search(r"pok[eé]mon|samlarkort", falt("title"), re.I) or re.search(r"pok[eé]mon-?kort|samlarkort|booster", falt("description"), re.I)):
+            ut[falt("link")] = {"namn": falt("title"), "bild": "", "pris": "", "lager": True, "url": falt("link")}
+    if "<rss" not in text:
+        raise Fel("hittade inget flöde")
+    return ut
+
+
+LEKIA = "query GetStoresWithQuantity($articleNumber: String!, $quantity: Decimal!) { storesWithQuantity(articleNumber: $articleNumber, quantity: $quantity) { inStockQuantity storeName } }"
+
+
+def varor_lekiahus(text, b, hamta, vila=1.5):
+    """Lekia skriver på kortsidan i hur många butiker varje vara finns. Finns den i någon frågar vi vilka, och hur många."""
+    ut, text = {}, tecken.unescape(re.sub(r'\\u([0-9a-f]{4})', lambda m: chr(int(m[1], 16)), text.replace('\\"', '"')))
+    bitar = text.split('"__typename":"LekiaProductProduct"')
+    if len(bitar) < 2:
+        raise Fel(f"hittade inga varor hos Lekia, sidan kan ha gjorts om ({len(text)} tecken)")
+    for bit in bitar[:-1]:
+        bit = bit[bit.rfind('"articleNumber":"'):]
+        falt = lambda m: (re.findall(m, bit) or [""])[0]
+        nr, namn, url = falt(r'"articleNumber":"([^"]+)"'), falt(r'"name":"([^"]+)"'), falt(r'"url":"(/leksaker/[^"]+)"')
+        if not (nr and url) or not re.search(b.get("bara", "."), namn, re.I) or not MED.search(namn) or UTAN.search(namn) or SLUT.search(namn):
+            continue
+        # Kampanjpriset står för sig, och är tomt när det inte finns något.
+        kr, bild = tal(falt(r'"discountPriceIncludingVat":(\d[\d.]*)') or falt(r'"unitPriceIncludingVat":(\d[\d.]*)')), falt(r'"url":"(/storage/[^"]+)"')
+        antal = {}
+        if int(falt(r'"availableInStoresCount":(\d+)') or 0):
+            time.sleep(vila)
+            svar = json.loads(hamta("https://www.lekia.se/storefront.graphql", data=json.dumps({"operationName": "GetStoresWithQuantity", "variables": {"articleNumber": nr, "quantity": 1}, "query": LEKIA}).encode(),
+                                    huvud={"Content-Type": "application/json", "x-litium-storefront-context-url": "https://www.lekia.se" + url}))
+            antal = {x["storeName"]: x["inStockQuantity"] or 0 for x in svar["data"]["storesWithQuantity"]}
+            if not antal:
+                raise Fel("Lekia svarade inte med några butiker")
+        for butik, (hus, stad, *grann) in b["hus"].items():
+            n = antal.get(butik, 0)
+            ut[f"{url}|{hus}"] = {"namn": namn, "bild": "https://www.lekia.se" + bild if bild else "", "pris": kronor(kr) if kr else "", "url": "https://www.lekia.se" + url,
+                                  "hus": hus, "stad": stad, "grann": grann, "lager": n > 0, "fa": n <= 2}
+    return ut
+
+
 def oppettider_webhallen(b, hamta, dag):
     """Dagens tider för Webhallens butiker, med helgdagarna som butiken själv lagt in."""
     ut = {}
@@ -453,6 +502,10 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             nya = varor_woo(text, b, True, b["kollektioner"][kol]) if b.get("spel") else varor_woo(text, b)
             if andra is not None:
                 andra.update(varor_woo(text, b, True))
+        elif b["typ"] == "nyheter":
+            return varor_nyheter(text, b)
+        elif b["typ"] == "lekiahus":
+            tomt, nya = False, varor_lekiahus(text, b, hamta, vila)
         elif b["typ"].startswith("webhallen"):
             tomt = not json.loads(text).get("products")
             nya = varor_webhallen(text, b, bool(b.get("spel")), b["kollektioner"][kol] if b.get("spel") else "")
@@ -469,6 +522,8 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         time.sleep(vila)
     if b["typ"] in ("shopify", "woo"):
         krav_kronor(b, alla, hamta)
+    if not alla and b["typ"] == "lekiahus":
+        return {}  # inga kort i någon butik just nu
     if not alla:
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
         titel = (re.findall(r"<title[^>]*>([^<]{0,80})", text) or ["?"])[0].strip()
@@ -482,11 +537,12 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
     return per_varuhus(b, kort, hamta, vila) if b["typ"] == "ahlens" else kort
 
 
-def jamfor(gammalt, varor, nu):
+def jamfor(gammalt, varor, nu, lita=False):
     """Returnerar (nytt läge, varor att larma om). gammalt är None första gången."""
-    forsta, lage = not gammalt, dict(gammalt or {})
+    # Hos dem som kan ha helt tomma hyllor är ett tomt läge också ett läge, annars skulle första kortet aldrig larma.
+    forsta, lage = gammalt is None if lita else not gammalt, dict(gammalt or {})
     synliga = sum(1 for p in lage.values() if not p["borta"])
-    if synliga >= 6 and len(varor) < synliga / 2:
+    if synliga >= 6 and len(varor) < synliga / 2 and not lita:
         raise Fel(f"bara {len(varor)} varor mot {synliga} förra gången, hoppar över")
     larm = []
     for k, v in varor.items():
@@ -507,11 +563,16 @@ def jamfor(gammalt, varor, nu):
     return lage, larm
 
 
+def husnamn(hus):
+    """Butikens namn på raden "Göteborg Nordstan (Lekia)". Det inom parentes gör bara att två kedjor aldrig får samma namn."""
+    return re.sub(r" \([^)]*\)", "", hus)
+
+
 def gor_larm(b, varor, nu):
     """Ett larm per butik, eller ett per stad när butiken har lager i varje varuhus."""
     if b["typ"] not in HUS:
         return [ett_larm(b, varor, nu)]
-    if b["typ"] == "webhallenhus":  # en enda låda som kommit tillbaka är ingen påfyllning
+    if b["typ"] != "ahlens":  # en enda låda som kommit tillbaka är ingen påfyllning
         varor = [v for v in varor if not v["fa"]]
     ut = []
     for stad in sorted({v["stad"] for v in varor}):
@@ -519,12 +580,12 @@ def gor_larm(b, varor, nu):
         for v in har:
             unika.setdefault(v["url"], v)
         hus = ", ".join(sorted({v["hus"] for v in har}))
-        ut.append({**ett_larm({**b, "stader": [stad], "plats": f"{'I varuhuset' if b['typ'] == 'ahlens' else 'I butiken'}: {hus}"}, list(unika.values()), nu), "id": f"{b['id']}-{stad}-{int(nu)}"})
+        ut.append({**ett_larm({**b, "stader": sorted({stad, *(g for v in har for g in v.get("grann", []))}, key=lambda s: s != stad), "plats": f"{'I varuhuset' if b['typ'] == 'ahlens' else 'I butiken'}: {husnamn(hus)}"}, list(unika.values()), nu), "id": f"{b['id']}-{stad}-{int(nu)}"})
     return ut
 
 
 def ett_larm(b, varor, nu):
-    vad = "har lagt upp nytt" if b["typ"] == "lista" else "har fyllt på"
+    vad = {"lista": "har lagt upp nytt", "nyheter": "skriver om samlarkort"}.get(b["typ"], "har fyllt på")
     mall = b.get("annons", "")
     lank = lambda u: mall.replace("{url}", urllib.parse.quote(u, safe="")) if mall else u
     return {"id": f"{b['id']}-{int(nu)}", "tid": int(nu * 1000), "butik": b["namn"], "rubrik": f"{b['namn']} {vad}", "plats": b["plats"], "stader": b["stader"], "nat": b["nat"],
@@ -540,8 +601,9 @@ def i_lager(b, varor):
             continue
         rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": tal(v["pris"]),
                                        "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
-        if v.get("stad") and v["stad"] not in rad["stader"]:
-            rad["stader"].append(v["stad"])
+        for stad in (v["stad"], *v.get("grann", [])) if v.get("stad") else ():
+            if stad not in rad["stader"]:
+                rad["stader"].append(stad)
         if v.get("hus"):  # 1 = få kvar, 2 = i lager
             rad.setdefault("hus", {})[v["hus"]] = 1 if v.get("fa") else 2
     return list(ut.values())
@@ -656,7 +718,7 @@ def main(mapp):
         svar = list(p.map(prova, butiker))
     for b, varor in zip(butiker, svar):
         nu = time.time()
-        status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else b["plats"] or "Lagret i varje varuhus",
+        status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else "Visar inte lagret. Larmar när de skriver om kort" if b["typ"] == "nyheter" else b["plats"] or "Lagret i varje varuhus",
                   "stader": b["stader"] or forr.get(b["namn"], {}).get("stader", []), "nat": b["nat"], "url": b["hem"],
                   "lager": -1, "svarade": forr.get(b["namn"], {}).get("svarade", 0), "ok": False}
         ut["butiker"].append(status)
@@ -667,14 +729,14 @@ def main(mapp):
             # Gäller både butikens inställningar och koden här, även filtren kan släppa fram gammalt.
             laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
             id = b["id"] + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KOD).hexdigest()[:6]
-            ny, larm = jamfor(lager.get(id), varor, nu)
+            ny, larm = jamfor(lager.get(id), varor, nu, b["typ"] in ("lekiahus", "nyheter"))  # där försvinner många rader samtidigt
             lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
             print(f"::warning::{b['namn']}: {e}")
             if nu - status["svarade"] > GAMMALT:
                 hylla = [v for v in hylla if v["butik"] != b["namn"]]
             continue
-        if b["typ"] not in HUS:
+        if b["typ"] not in (*HUS, "nyheter"):
             saker = bekrafta(b, larm, hamta)
             for k, v in varor.items():  # det som inte gick att bekräfta räknas som slut och prövas igen nästa gång
                 if v in larm and v["url"] not in {s["url"] for s in saker}:
@@ -683,16 +745,17 @@ def main(mapp):
             larm = saker
         ok += 1
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
-        hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] != "lista" else [])
-        status.update(ok=True, svarade=int(nu), lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
+        hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] not in ("lista", "nyheter") else [])
+        status.update(ok=True, svarade=int(nu), lager=-1 if b["typ"] in ("lista", "nyheter") else sum(v["lager"] is True for v in varor.values()))
         if b["typ"] in HUS:
-            stader = sorted({v["stad"] for v in varor.values()})
-            status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if v["stad"] == s and v["lager"]}) for s in stader})
+            nara = lambda v: (v["stad"], *v.get("grann", []))
+            stader = sorted({s for v in varor.values() for s in nara(v)} or {s for h in b.get("hus", {}).values() if isinstance(h, list) for s in h[1:]})
+            status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if s in nara(v) and v["lager"]}) for s in stader})
             # Öppettiderna hämtas var tredje timme på dagen. Nattetid kan butikens sida visa gårdagens.
             gamla, dag = forr.get(b["namn"], {}).get("oppet") or {}, datetime.now(ZoneInfo("Europe/Stockholm"))
             if gamla.get("dag") != f"{dag:%Y-%m-%d}" or nu - gamla.get("hamtat", 0) > 3 * 3600:
                 try:
-                    gamla = {"dag": f"{dag:%Y-%m-%d}", "hamtat": int(nu), "hus": oppettider(hamta) if b["typ"] == "ahlens" else oppettider_webhallen(b, hamta, dag)} if dag.hour >= 5 else {}
+                    gamla = {"dag": f"{dag:%Y-%m-%d}", "hamtat": int(nu), "hus": oppettider(hamta) if b["typ"] == "ahlens" else oppettider_webhallen(b, hamta, dag) if b["typ"] == "webhallenhus" else {}} if dag.hour >= 5 else {}
                 except Exception as e:
                     print(f"Öppettiderna gick inte att läsa: {e}")
                     gamla = gamla if gamla.get("dag") == f"{dag:%Y-%m-%d}" else {}
