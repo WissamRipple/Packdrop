@@ -16,7 +16,7 @@ const ny=async apk=>{try{adb('uninstall',P)}catch{}adb('install','-r',apk);adb('
 try{
   if(existsSync('play.apk')){
     await ny('play.apk');ok(await tryck(/^Göteborg/),'Play-versionen startar och en stad går att välja');
-    ok(await until(()=>/Senaste drops/.test(skarm()),40000),'Play-versionen visar larmen');await sleep(5000);pic('5-play');
+    ok(await until(()=>/har fyllt på/.test(skarm()),40000),'Play-versionen visar larmen');await sleep(5000);pic('5-play');
     ok(!/Ny version av Packtown/.test(skarm()),'Play-versionen ber ingen ladda ner från nätet');
     const k=krasch();ok(!k.length,'Play-versionen kraschar inte'+(k.length?'\n'+k.join('\n'):''));
   }
