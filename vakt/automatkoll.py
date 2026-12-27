@@ -1,6 +1,6 @@
 """Underlag till månadskollen av kortautomaterna. Ändrar inget i listan, utan samlar bara det som behövs för att göra det.
 
-Skriver i <mapp>: sidor/<namn>.txt (texten på ägarnas sidor), andrat.txt (rader som tillkommit eller försvunnit sedan förra gången) och
+Skriver i <mapp>: sidor/<namn>.txt (texten på ägarnas sidor; HIKU är inte med, deras automater läses redan live av automater.py), andrat.txt (rader som tillkommit eller försvunnit sedan förra gången) och
 lage.json (läge på kartan för adresser som skickas in med ADRESSER="Storgatan 1, Kalmar | Torget 2, Umeå"). Körs: python automatkoll.py <mapp>
 """
 import html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.robotparser
@@ -8,7 +8,7 @@ from pathlib import Path
 
 BOT = "PacktownBot/1.0 (+https://packtown.se)"
 SIDOR = """https://lootboxen.se/ https://kortvalvetab.se/ https://cardhubsweden.se/pages/vara-automater https://pokespot.se/ https://pokespot.se/platser.php
-https://hiku.se/automater/ https://svenskatcg.se/hitta-automat https://elliecollectables.se/automat-i-arninge/ https://raredrop.se/ https://pakku.se/
+https://svenskatcg.se/hitta-automat https://elliecollectables.se/automat-i-arninge/ https://raredrop.se/ https://pakku.se/
 https://nordicsign.se/automater https://samlarvalvet.com/ https://gottidalarna.se/ https://ripstation.se/ https://acotcg.se/ https://cardspot.se/
 https://melinapokeworld.se/ https://arkencollect.se/om-oss https://www.vndy.se/nyheter/""".split()
 
@@ -29,6 +29,11 @@ def far(url):
 
 
 def rader(s):
+    if s.lstrip()[:1] in "[{":  # PokéSpot lämnar sina platser som data: en rad per plats
+        try:
+            return [json.dumps({k: v for k, v in x.items() if isinstance(v, (str, int, float, bool)) and len(str(v)) < 200}, ensure_ascii=False) for x in json.loads(s)][:300]
+        except (ValueError, AttributeError, TypeError):
+            pass
     s = re.sub(r"(?is)<(script|style|noscript|svg)\b.*?</\1>", " ", s)
     s = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?i)</?(p|div|li|h\d|br|tr|td|section|article|a|button)\b[^>]*>", "\n", s)))
     ut = []
