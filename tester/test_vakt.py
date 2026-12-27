@@ -172,6 +172,36 @@ class Lasa(unittest.TestCase):
         l, = vakt.gor_larm(B["ahlens"], larm, 2e6)
         self.assertEqual((l["stader"], l["nat"], l["plats"], [v["namn"] for v in l["varor"]]), (["Göteborg"], False, "I varuhuset: Göteborg Kungsgatan, Göteborg Partille", ["ME05 booster"]))
 
+    def test_webhallens_hyllor(self):
+        """En rad per vara och butik. En ensam låda som kommit tillbaka visas men larmar inte, och nätlagret räknas inte som hylla."""
+        def h(nord, frol, web=0, dag=1):
+            p = lambda nr, namn, st, trad="Leksaker/Samlarkortspel (TCG)/Pokémon", **k: {"id": nr, "name": namn, "categoryTree": trad, "stock": {"web": web, "displayCap": 50, "isTrue": True, **st}, "price": {"price": "699.00", "currency": "SEK"}, "release": {"timestamp": dag}, **k}
+            sida = json.dumps({"products": [p(1, "Pokemon ME3: Perfect Order Elite Trainer Box", {"27": nord, "34": frol}), p(2, "Pokemon Chaos Rising Booster Bundle", {"15": 9}), p(3, "Magic: Booster", {"27": 9}, "Leksaker/Samlarkortspel (TCG)/Magic")]})
+            return lambda u: sida if "page=1&" in u else '{"products":[]}'
+        b = B["webhallenbutik"]
+        v = vakt.skanna(b, h(1, 0, web=5), 0)
+        self.assertEqual(len(v), 2 * len(b["hus"]))
+        r, = [x for x in vakt.i_lager(b, v) if "ME3" in x["namn"]]
+        self.assertEqual((r["butik"], r["nat"], r["stader"], r["hus"], r["kr"]), ("Webhallen butik", False, ["Göteborg"], {"Göteborg Nordstan": 1}, 699))
+        self.assertFalse(vakt.i_lager(b, vakt.skanna(b, h(9, 9, dag=4e9), 0)))  # inte släppt än
+        web = vakt.skanna(B["webhallen"], h(9, 9, web=0), 0)
+        self.assertEqual({x["lager"] for x in web.values()}, {False})
+        lage, _ = vakt.jamfor(None, vakt.skanna(b, h(0, 0), 0), 1e6)
+        lage, larm = vakt.jamfor(lage, vakt.skanna(b, h(1, 0), 0), 2e6)
+        self.assertEqual(vakt.gor_larm(b, larm, 2e6), [])
+        _, larm = vakt.jamfor(lage, vakt.skanna(b, h(1, 12), 0), 2.1e6)
+        l, = vakt.gor_larm(b, larm, 2.1e6)
+        self.assertEqual((l["stader"], l["nat"], l["plats"], len(l["varor"])), (["Göteborg"], False, "I butiken: Göteborg Frölunda Torg", 1))
+        andra = {p[1] for p in json.loads(vakt.re.search(r"const PLATSER=(\[.*?\]);\n", (Path(vakt.__file__).parents[1] / "app/src/main/assets/index.html").read_text("utf-8"))[1]) if p[0] == "Åhléns"}
+        self.assertFalse(andra & set(b["hus"].values()), "samma namn som ett Åhléns, då visar äldre appar fel hylla")
+
+    def test_webhallens_tider(self):
+        from datetime import date
+        s = json.dumps({"stores": [{"id": 27, "abnormalOpenHours": [{"date": "2027-01-01", "opening": None, "closing": None}, {"date": "2026-12-31", "opening": "10:00", "closing": "16:00"}],
+            "regularOpenHours": [{"fromWeekday": 1, "toWeekday": 5, "opening": "10:00", "closing": "20:00"}, {"fromWeekday": 6, "toWeekday": None, "opening": "10:00", "closing": "18:00"}, {"fromWeekday": 7, "toWeekday": 7, "opening": "11:00", "closing": "17:00"}]}, {"id": 99, "regularOpenHours": []}]})
+        t = lambda *d: vakt.oppettider_webhallen(B["webhallenbutik"], lambda u: s, date(*d))
+        self.assertEqual([t(2026, 12, 27), t(2026, 12, 28), t(2027, 1, 2), t(2026, 12, 31), t(2027, 1, 1)], [{"Göteborg Nordstan": x} for x in ("11:00-17:00", "10:00-20:00", "10:00-18:00", "10:00-16:00", "stängt")])
+
     def test_tysta_butiker(self):
         k = lambda s, n, pr, l="": f"<div><a href='{s}'><h3>{n}</h3></a><p>{pr}</p><p>{l}</p></div>"
         html = "<nav><a href='/products/pokemon'>Pokemon</a><a href='/products/booster-boxar'>Booster Boxar</a></nav>" + k("/products/a", "Aura Seeker Booster box", "895 kr") + k("/products/b", "30th Booster Box Japanese", "", "Slutsåld")
@@ -247,7 +277,7 @@ class Jamfora(unittest.TestCase):
             (m / "larm.json").write_text(json.dumps({"larm": gammalt}))
             spara = vakt.skanna, vakt.hamta, vakt.__file__, vakt.time.sleep
             def kor(**l):
-                vakt.skanna = lambda b, **_: {k: {**x, "url": k} for k, x in v(**l).items()}
+                vakt.skanna = lambda b, *_, **__: {k: {**x, "url": k} for k, x in v(**l).items()}
                 with contextlib.redirect_stdout(io.StringIO()): vakt.main(m)
                 return [[x["namn"] for x in y["varor"]] for y in json.loads((m / "larm.json").read_text())["larm"]]
             try:
