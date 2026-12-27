@@ -772,7 +772,7 @@ def main(mapp):
     for l in ut["larm"]:
         l["varor"] = [v for v in l["varor"] if not UTAN.search(v["namn"])]
     kvar = {b["namn"] for b in butiker} | {"Packtown"}  # larm från butiker som tagits bort försvinner också
-    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA and l["butik"] in kvar]
+    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA and l.get("butik", "Packtown") in kvar]
     ut["butiker"] = []
     priser = las("priser.json", {})
     vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
