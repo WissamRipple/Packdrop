@@ -55,7 +55,7 @@ window.BOSSE={ytor:'#sokform,h1,h2,.larm,.vanner,footer',repliker:['Tjena! Bosse
  'Tryck på hjärtat på det du vill ha, så ligger det överst nästa gång.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}</script>
 '''
 shutil.rmtree(f'{UT}/lager',ignore_errors=True)
-ANTAL=len(json.load(open('/home/claude/packdrop/vakt/butiker.json',encoding='utf-8')))
+ANTAL=len([x for x in json.load(open('/home/claude/packdrop/vakt/butiker.json',encoding='utf-8')) if x['typ']!='webhallenhus'])
 sida('','Packtown: samlarkort i lager just nu i svenska butiker',f'Se bilder och priser på allt som finns i lager hos {ANTAL} svenska butiker. Pokémon, One Piece, Magic, Lorcana och fler. Se vad som precis fyllts på och vem som är billigast.','<span>Kolla Packtown</span> först','',
  f'<h2>Välj kortspel</h2><div class="rad">{spellankar()}</div><h2>Välj ett Pokémonset</h2><div class="rad">{lankar()}</div><h2>Så funkar Packtown</h2><p>Packtown läser {ANTAL} svenska butiker flera gånger i timmen, dygnet runt. Du ser bara det som går att köpa just nu, med butikernas egna bilder och priser. Tryck på en vara för att se vilka som har den och vem som är billigast.</p><p id="hemskarm" hidden><button type="button" class="knapp gul">Lägg Packtown på hemskärmen</button></p>')
 os.makedirs(f'{UT}/lager',exist_ok=True)
