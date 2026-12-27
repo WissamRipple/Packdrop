@@ -16,7 +16,7 @@ const SPEL={"pokemon": "Pokémon", "magic": "Magic", "onepiece": "One Piece", "w
 const STEG=48;
 let P=[],LARM=null,typ='',spel=ETT,sprak='',visat=STEG,FEL='',viaUrl=new Map(),viaId=new Map(),forra=0;
 // Webhallens nätlager och Webhallens hyllor är två rader i listan men en och samma butik.
-const kedja=b=>b.replace(/ butik$/,''),hyllan=v=>'I hyllan: '+(v.hus?Object.keys(v.hus):v.stader||[]).join(', ');
+const kedja=b=>b.replace(/ butik$/,''),hyllan=v=>{const h=(v.hus?Object.keys(v.hus).map(h=>h.replace(/ \([^)]*\)$/,'')):v.stader||[]);return'I hyllan: '+h.slice(0,8).join(', ')+(h.length>8?` och ${h.length-8} till`:'')};
 const minne=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const id=t=>{let a=3735928559,b=1103547991;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':m<2880?Math.round(m/60)+' tim':Math.round(m/1440)+' dagar'};
@@ -26,7 +26,7 @@ const rakna=varor=>{const g=new Map(),ut=[];viaUrl=new Map();
  viaId=new Map();
  // Det som går att beställa hem kommer först. Hyllorna i butik står för sig, för dit måste man ta sig.
  for(const p of ut){p.alla.sort((a,b)=>(a.nat===false)-(b.nat===false)||a.kr-b.kr);const hem=p.alla.filter(v=>v.nat!==false),k=(hem.length?hem:p.alla).map(v=>v.kr),m=k.length>>1;p.bara=!hem.length;p.kr=k[0];p.max=k.at(-1);p.mitt=k.length%2?k[m]:(k[m-1]+k[m])/2;p.butiker=new Set(p.alla.map(v=>kedja(v.butik))).size;
-  p.namn=p.alla.length>1&&p.nyckel.split('|').length<4?nyckelnamn(p.nyckel):p.alla[0].namn;p.sok=enkel(SPEL[p.spel]+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))+' '+v.butik).join(' '));p.rent=' '+p.sok.replace(/[^a-z0-9]+/g,' ')+' ';
+  p.namn=p.nyckel&&p.alla.length>1&&p.nyckel.split('|').length<4?nyckelnamn(p.nyckel):p.alla[0].namn;p.sok=enkel(SPEL[p.spel]+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))+' '+v.butik).join(' '));p.rent=' '+p.sok.replace(/[^a-z0-9]+/g,' ')+' ';
   p.bilder=[...new Set(p.alla.map(v=>v.bild).filter(saker))].sort((a,b)=>/shopify/.test(b)-/shopify/.test(a)).slice(0,4);p.rabatt=p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88?1-p.kr/p.mitt:0;p.id=id(p.alla[0].jfr?p.nyckel:p.alla[0].url);viaId.set(p.id,p)}
  return ut};
 
