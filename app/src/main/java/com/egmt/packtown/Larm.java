@@ -78,6 +78,10 @@ final class Larm {
             case "dragonball": return "Dragon Ball";
             case "gundam": return "Gundam";
             case "fab": return "Flesh and Blood";
+            case "palworld": return "Palworld";
+            case "naruto": return "Naruto";
+            case "cyberpunk": return "Cyberpunk";
+            case "ovriga": return "Fler kortspel";
             case "finalfantasy": return "Final Fantasy";
             case "unionarena": return "Union Arena";
             case "pokemon": return "Pokémon";
@@ -224,7 +228,13 @@ final class Larm {
             if (galler(butiker.getJSONObject(i), orter, nat(c))) mina.put(butiker.getJSONObject(i));
         // Varuhusens öppettider gäller hela landet, för fliken Nära.
         JSONObject oppet = null;
-        for (int i = 0; butiker != null && i < butiker.length() && oppet == null; i++) oppet = butiker.getJSONObject(i).optJSONObject("oppet");
+        for (int i = 0; butiker != null && i < butiker.length(); i++) {
+            JSONObject o = butiker.getJSONObject(i).optJSONObject("oppet"), hus = o == null ? null : o.optJSONObject("hus");
+            if (hus == null) continue;
+            int senare = oppet == null ? 1 : o.optString("dag").compareTo(oppet.optString("dag"));
+            if (senare > 0) oppet = new JSONObject().put("dag", o.optString("dag")).put("hus", new JSONObject());
+            for (java.util.Iterator<String> k = hus.keys(); senare >= 0 && k.hasNext(); ) { String h = k.next(); oppet.getJSONObject("hus").put(h, hus.get(h)); }
+        }
         return new JSONObject().put("oppet", oppet).put("stad", stad(c)).put("orter", new JSONArray(orter)).put("typer", typer(c)).put("spel", spel(c)).put("spana", Spana.finns()).put("tips", Spana.pa(c)).put("nat", nat(c))
                 .put("play", BuildConfig.PLAY).put("nyVersion", minne(c).getInt("version", 0) > BuildConfig.VERSION_CODE).put("jakt", jakt(c)).put("jaktBara", minne(c).getBoolean("jaktBara", false)).put("tyst", minne(c).getBoolean("tyst", true)).put("butiker", mina).put("notiser", tillatet(c)).put("kollat", cache.optLong("kollat")).put("larm", ut);
     }

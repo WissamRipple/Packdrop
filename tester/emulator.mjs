@@ -20,20 +20,26 @@ try{
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
   ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),30000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
+  // Bildväggen fylls på när man bläddrar, och hjärtat gör varan till en jakt.
+  await js("scrollTo(0,document.querySelector('#vaggdel').getBoundingClientRect().top+scrollY-10)");await sleep(2500);pic('2q-vagg');
+  for(let i=0;i<6;i++){await js('scrollBy(0,2400)');await sleep(300)}ok(await js("document.querySelectorAll('#vagg .kort').length>60"),'bildväggen fylls på: '+await js("document.querySelectorAll('#vagg .kort').length")+' varor');
+  await js("document.querySelector('#vagg .hjarta').click()");await sleep(700);ok(await js("JSON.parse(Telefon.lage()).jakt.length===1&&document.querySelector('#vagg .hjarta').getAttribute('aria-pressed')==='true'"),'hjärtat blir en jakt: '+await js("JSON.parse(Telefon.lage()).jakt[0]"));
+  await js("document.querySelector('#vagg .hjarta').click()");await sleep(700);ok(await js("JSON.parse(Telefon.lage()).jakt.length===0"),'hjärtat går att ta bort');
+  ok(await js("JSON.parse(Telefon.varor()).some(v=>v.butik==='SF Bokhandeln butik'&&Object.keys(v.hus||{}).some(h=>h.startsWith('Göteborg')))"),'hyllan hos SF Bokhandeln i Göteborg syns');
   // Sök från startskärmen med riktiga tryck. One Piece är inte valt, men ska hittas ändå. Sedan en felstavning.
   await js("scrollTo(0,0)");await sleep(500);
   {const m=JSON.parse(await js("(()=>{const r=document.querySelector('#sokvara').getBoundingClientRect();return JSON.stringify([(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio])})()")),topp=+(adb('shell','dumpsys','window').match(/type=statusBars[^\n]*?frame=\[0,0\]\[\d+,(\d+)\]/)||[])[1]||0;
   adb('shell','input','tap',String(Math.round(m[0])),String(Math.round(m[1]+topp)));await sleep(1500);if(!await js("document.activeElement.id==='sokvara'")){logg.push('OBS  trycket missade rutan, fokus sätts i stället');await js("document.querySelector('#sokvara').focus()")}
   adb('shell','input','text','op16');}
-  ok(await until(()=>js("[...document.querySelectorAll('#hylla .vara')].some(v=>/One Piece/.test(v.textContent))"),30000),'sökningen från start hittar även kortspel man inte följer: '+await js("document.querySelector('#antal').textContent"));
+  ok(await until(()=>js("[...document.querySelectorAll('#hylla .kort')].some(v=>/One Piece/.test(v.textContent))"),30000),'sökningen från start hittar även kortspel man inte följer: '+await js("document.querySelector('#antal').textContent"));
   ok(await js("document.activeElement.id==='sokvara'&&document.querySelector('#sokvara').value==='op16'"),'man kan skriva klart utan att rutan tappar taget');await sleep(1500);pic('2n-sok');
   adb('shell','input','keyevent','ENTER');await sleep(700);await js("(()=>{const f=document.querySelector('#sokvara');f.value='prismtic etb';f.dispatchEvent(new Event('input'))})()");await sleep(900);
-  ok(await js("/prismatic etb/.test(document.querySelector('#menade').textContent)&&document.querySelectorAll('#hylla .vara').length>0"),'felstavning rättas: '+await js("document.querySelector('#menade').textContent+' '+document.querySelector('#antal').textContent"));pic('2o-felstavat');
+  ok(await js("/prismatic etb/.test(document.querySelector('#menade').textContent)&&document.querySelectorAll('#hylla .kort').length>0"),'felstavning rättas: '+await js("document.querySelector('#menade').textContent+' '+document.querySelector('#antal').textContent"));pic('2o-felstavat');
   adb('shell','input','keyevent','BACK');await sleep(900);ok(await js("!document.querySelector('#f-drops').hidden&&document.querySelector('#sokvara').value===''"),'bakåt tömmer sökningen och visar start');
   ok(/com\.egmt\.packtown\/\.KollaJobb/.test(adb('shell','dumpsys','jobscheduler')),'bakgrundsjobbet är planerat');
   await js("scrollTo(0,0);document.querySelector('[data-f=lager]').click();document.querySelector('#ordning').value='butiker';document.querySelector('#ordning').onchange()");await sleep(2500);pic('2c-hitta');
-  ok(await js("document.querySelectorAll('#hylla .vara').length>20"),'varorna går att söka bland');
-  await js("document.querySelector('#hylla .vara').click()");await sleep(2500);pic('2d-vara');
+  ok(await js("document.querySelectorAll('#hylla .kort').length>20"),'varorna går att söka bland');
+  await js("document.querySelector('#hylla .kort .oppna').click()");await sleep(2500);pic('2d-vara');
   ok(await js("!document.querySelector('#blad').hidden&&document.querySelectorAll('#blad .hos a').length>1"),'priser jämförs mellan butiker');
   adb('shell','input','keyevent','BACK');await sleep(800);ok(await js("document.querySelector('#blad').hidden&&!document.querySelector('#hem').hidden"),'bakåt stänger varan');
   // Nära: först utan plats, sedan med. Platsen sätts till Kungsbacka.
@@ -53,7 +59,7 @@ try{
   await js("[...document.querySelectorAll('#spelval button')].find(b=>b.textContent==='One Piece').click()");
   ok(await until(()=>js("JSON.parse(Telefon.lage()).spel==='pokemon,onepiece'&&JSON.parse(Telefon.varor()).filter(v=>v.spel==='onepiece').length>50"),40000),'One Piece är valt och varorna är hämtade');
   await js("document.querySelector('[data-f=lager]').click();[...document.querySelectorAll('#lagerspel button')].find(b=>b.textContent==='One Piece').click()");await sleep(2500);pic('2i-onepiece');
-  ok(await js("document.querySelectorAll('#hylla .vara').length>20&&parseInt(document.querySelector('#antal').textContent)>50"),'One Piece visas för sig: '+await js("document.querySelector('#antal').textContent"));
+  ok(await js("document.querySelectorAll('#hylla .kort').length>20&&parseInt(document.querySelector('#antal').textContent)>50"),'One Piece visas för sig: '+await js("document.querySelector('#antal').textContent"));
   await js("document.querySelector('[data-f=jakt]').click()");
   ok(await until(()=>js("(()=>{const r=document.querySelector('#bosse button')?.getBoundingClientRect();return !!r&&document.querySelector('#bosse').style.visibility==='visible'&&r.top>=0&&r.bottom<innerHeight})()"),20000),'Bosse hoppar in');await sleep(900);pic('2m-bosse');
   await js("document.querySelector('#bosse button').click()");await sleep(1500);ok(await js("!document.querySelector('#bossesager').hidden"),'Bosse säger: '+await js("document.querySelector('#bossesager p')?.textContent"));
