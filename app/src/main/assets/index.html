@@ -793,7 +793,7 @@ besok();nyaVaror();nyaTips();{const f=T.startflik?.();if(f)till(f)}
 window.oppnaFlik=f=>till(f);setInterval(()=>{if(flik==='spana'&&!document.hidden&&!oppen)T.hamtaTips?.()},9e4);
 
 // ---- Bosse. Samma figur som på packtown.se, i egen fil. Han står bara på sådant som alltid finns på skärmen, och aldrig framför text eller knappar. ----
-window.BOSSE={z:1,bredd:50,golv:'#topp',ytor:'h1,#hem h2,#val h2,section.gulyta,#tipsa,#settrad,#narmast,.reglage,#sok,.fot,.om',
+window.BOSSE={z:1,bredd:50,golv:'#topp',ytor:'h1,#hem h2:not(.korgen h2),#val h2,section.gulyta,#tipsa,#settrad,#narmast,.reglage,#sok,.fot,.om',
   andrad:pa=>$('bosseval').setAttribute('aria-checked',pa),
   repliker:['Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.',
     ()=>{const x=L.larm.find(x=>x.varor.some(mitt)),v=x?.varor.find(mitt);return v?`${v.namn} fylldes på ${alder(x.tid)}. ${x.butik}.`:null},
