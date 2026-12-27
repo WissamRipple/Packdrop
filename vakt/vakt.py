@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-import sortera, spel
+import forbok, sortera, spel
 
 BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle|"
@@ -28,6 +28,7 @@ UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slum
                   r"prenumeration|bukett|skyddsfick|\bpet-|protective|protection|gelpenn|bitty ?pop|funko|\bfigure\b(?! collection)|light up|holder|\bstand\b|booster case|polaroid|\btote\b|\bmugg|\bglas\b|jersey|matlåd|\bno\.? ?\d{3}\b|carry case|"
                   r"la ?liga|\bfifa\b|hot wheels|adrenalyn|adrenxl|premier league|\buefa\b|\bnhl\b|formula 1|match attax|squishmallow|brainrot|\bvolym\b", re.I)
 SLUT = re.compile(r"slutsåld|utsål[dt]|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
+SLUTSALD = re.compile(r"slutsåld|utsål[dt]|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|fullbok", re.I)  # en förbokning som inte går att boka
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*(?:kr|sek)\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
@@ -162,7 +163,9 @@ def varor_html(html, b):
             continue
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k),
-                      "flera": len({tal(p) for p in priser}) > 1}
+                      "flera": len({tal(p) for p in priser}) > 1,
+                      "kop": lager is True or not SLUTSALD.search(text) and bool(re.search(r"\bköp\b|lägg i (varukorg|kundvagn)|\bboka\b|förhandsboka|förboka|förbeställ", text, re.I)),
+                      **({"fb": t} if (t := forbok.tecken(namn, "", text)) else {})}
     return hittade
 
 
@@ -362,6 +365,7 @@ def varor_woo(text, b, andra=False, tvinga=""):
             continue
         kr = int(pr.get("price") or 0) / 10 ** int(pr.get("currency_minor_unit") or 0)
         ut[urllib.parse.urlsplit(p["permalink"]).path] = {
+            "kop": bool(p.get("is_in_stock") and p.get("is_purchasable", True)), **({"fb": t} if (t := forbok.tecken(namn, grupp, tecken.unescape(p.get("short_description") or ""))) else {}),
             "namn": namn, "bild": next((i["src"] for i in p.get("images") or [] if str(i.get("src", "")).startswith("https://")), ""), "pris": kronor(kr) if kr else "",
             "lager": bool(p.get("is_in_stock") and p.get("is_purchasable", True) and not p.get("is_on_backorder")) and not SLUT.search(f"{namn} {(p.get('stock_availability') or {}).get('text', '')}"),
             "url": p["permalink"], **({"spel": g} if g else {})}
@@ -390,8 +394,8 @@ def varor_webhallen(text, b, andra=False, tvinga=""):
         lager, saljs = lager if isinstance(lager, dict) else {}, slapps < time.time() and not SLUT.search(namn)
         rad = {"namn": namn, "bild": p.get("image") or "", "pris": kronor(kr) if kr else "", "lager": (lager.get("web") or 0) > 0 and saljs,
                "url": f"https://www.webhallen.com/se/product/{p['id']}-{re.sub(r'[^A-Za-z0-9]+', '-', namn).strip('-')}", **({"spel": g} if g else {})}
-        if not b.get("hus"):
-            ut[f"/{p['id']}"] = rad
+        if not b.get("hus"):  # Webhallen skriver släppdagen. Bokar gör man bara som medlem, så varan visas som kommande
+            ut[f"/{p['id']}"] = {**rad, "kop": rad["lager"], **({"fb": [True, f"släpps {time.strftime('%Y-%m-%d', time.gmtime(slapps + 7200))}"]} if slapps > time.time() else {})}
         for nr, hus in b.get("hus", {}).items():
             antal = lager.get(nr) or 0
             ut[f"/{p['id']}|{hus}"] = {**rad, "hus": hus, "stad": hus.split()[0], "lager": antal > 0 and saljs, "fa": antal <= 2}
@@ -435,6 +439,7 @@ def rad_shopify(p, rot):
     return {**({"vid": val["id"]} if val.get("id") else {}),  # varans nummer, så att korgen kan fylla butikens egen varukorg
             "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "",
             "lager": bool(finns) and not SLUT.search(p["title"]),  # förköp räknas inte som i lager
+            "kop": bool(finns), **({"fb": t} if (t := forbok.tecken(p["title"], " ".join(p["tags"]) if isinstance(p.get("tags"), list) else p.get("tags") or "", p.get("body_html") or "")) else {}),
             "url": f"{rot}/products/{p['handle']}"}
 
 
@@ -711,7 +716,7 @@ def las_spelhyllor(butiker, priser, vila, hamta=hamta):
         return [*zip(egna, p.map(prova, egna))]
 
 
-def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta):
+def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta, bok=None):
     """One Piece, Weiss Schwarz och de andra. Eget läge och egna filer, spellarm.json och spelvaror.json, så att
     äldre appar inte ser dem. svar är [(butik, varor eller fel)]. Returnerar det nya läget."""
     ut, hylla = las("spellarm.json", {"larm": []}), las("spelvaror.json", [])
@@ -724,6 +729,8 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta):
                 raise varor
             laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
             nyckel = id + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KODEN).hexdigest()[:6]
+            if bok and b["typ"] not in HUS:
+                bok.dela(b, varor)
             ny, larm = jamfor(lager.get(nyckel), varor, nu)
         except Exception as e:
             print(f"::warning::{b['namn']}, andra spel: {e}")
@@ -776,6 +783,7 @@ def main(mapp):
     ut["butiker"] = []
     priser = las("priser.json", {})
     vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
+    bok = forbok.Bok(las("forbokminne.json", {}))
     andra, alla = {}, {b["id"]: b for b in butiker}
     hyllor = ThreadPoolExecutor(1).submit(las_spelhyllor, alla, priser, vila)
 
@@ -812,6 +820,8 @@ def main(mapp):
             # Gäller både butikens inställningar och koden här, även filtren kan släppa fram gammalt.
             laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
             id = b["id"] + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KOD).hexdigest()[:6]
+            if b["typ"] not in (*HUS, "nyheter"):
+                bok.dela(b, varor)  # det som inte släppts än är ingen lagervara
             ny, larm = jamfor(lager.get(id), varor, nu, b["typ"] in ("lekiahus", "nyheter"))  # där försvinner många rader samtidigt
             lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
@@ -848,7 +858,7 @@ def main(mapp):
         print(f"{b['namn']}: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, "
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
-    lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()])
+    lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()], bok=bok)
     antal = Counter(v["butik"] for v in las("spelvaror.json", []))
     for s in ut["butiker"]:  # siffran i butikslistan gäller alla kortspel, annars ser en Magicbutik tom ut
         if s["ok"] and s["lager"] >= 0:
@@ -861,6 +871,10 @@ def main(mapp):
         ut["kollat"] = int(time.time() * 1000)
     for f, d in (("lager.json", lager), ("larm.json", ut), ("varor.json", hylla), ("priser.json", priser), (VILFIL, vila)):
         (mapp / f).write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    try:
+        forbok.skriv(mapp, bok, butiker, hylla + las("spelvaror.json", []))
+    except Exception as e:  # förbokningarna får inte stoppa lagret
+        print(f"::warning::Förbokningarna: {type(e).__name__} {e}")
     return 0 if ok else 1
 
 
