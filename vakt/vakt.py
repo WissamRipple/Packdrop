@@ -430,8 +430,10 @@ def varor_sf(text, b, andra=False, tvinga=""):
 
 def rad_shopify(p, rot):
     finns = [v for v in p["variants"] if v.get("available")]
-    pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
-    return {"namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "",
+    val = min(finns or p["variants"], key=lambda v: float(v.get("price") or 0), default={})
+    pris = val.get("price")
+    return {**({"vid": val["id"]} if val.get("id") else {}),  # varans nummer, så att korgen kan fylla butikens egen varukorg
+            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "",
             "lager": bool(finns) and not SLUT.search(p["title"]),  # förköp räknas inte som i lager
             "url": f"{rot}/products/{p['handle']}"}
 
@@ -678,7 +680,7 @@ def i_lager(b, varor):
         if v["lager"] is not True or felmarkt(v):
             continue
         rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": tal(v["pris"]),
-                                       "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
+                                       "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons")), **({"vid": v["vid"]} if v.get("vid") and "/products/" in v["url"] else {})})
         for stad in (v["stad"], *v.get("grann", [])) if v.get("stad") else ():
             if stad not in rad["stader"]:
                 rad["stader"].append(stad)

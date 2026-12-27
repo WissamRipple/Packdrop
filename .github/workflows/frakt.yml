@@ -1,0 +1,21 @@
+name: Kolla frakten
+# Korgen räknar med frakten som butikerna skriver på sina egna sidor. En gång om dagen kollas att den står kvar.
+on:
+  schedule: [{ cron: '41 4 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['vakt/frakt.py', 'vakt/frakt.json', '.github/workflows/frakt.yml'] }
+permissions: { contents: write }
+concurrency: { group: frakt }
+jobs:
+  frakt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q beautifulsoup4==4.13.4
+          if git fetch -q --depth 1 origin frakt; then git worktree add -q -B frakt ut FETCH_HEAD; else git worktree add -q --orphan -b frakt ut; fi
+          python vakt/frakt.py ut
+          cd ut; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add frakt.json logg.txt
+          git commit -qm "Frakten" || exit 0
+          git push -q origin HEAD:frakt

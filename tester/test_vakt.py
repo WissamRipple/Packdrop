@@ -605,4 +605,44 @@ class Server(unittest.TestCase):
                 server.subprocess.run = kor
                 for n, f in spara.items(): setattr(server, n, f)
 
+class Frakt(unittest.TestCase):
+    B = {"A": {"steg": [[0, 59], [999, 0]], "kalla": "https://a.se/", "prov": ["Frakten kostar 59 kr"]}}
+
+    def test_priset_forsvinner_nar_orden_ar_borta(self):
+        import datetime
+        import frakt
+        d, bra, annan = datetime.date(2026, 12, 27), "<p>Frakten kostar&nbsp;59&nbsp;kr.</p>", "<p>Frakten kostar 79 kr</p>"
+        ut, logg = frakt.kolla(self.B, {}, lambda u: bra, d, 0)
+        self.assertEqual(ut["A"]["steg"], [[0, 59], [999, 0]])
+        self.assertEqual(logg, [])
+        ut, logg = frakt.kolla(self.B, ut, lambda u: annan, d, 0)
+        self.assertEqual(ut["A"]["steg"][0], [0, 59])
+        self.assertEqual(len(logg), 1)
+        ut, _ = frakt.kolla(self.B, ut, lambda u: annan, d, 0)
+        self.assertEqual(ut["A"]["steg"], [[0, None]])
+
+    def test_ny_butik_som_aldrig_stammt_visar_inget_pris(self):
+        import datetime
+        import frakt
+        ut, _ = frakt.kolla(self.B, {}, lambda u: "<p>Välkommen</p>", datetime.date(2026, 12, 27), 0)
+        self.assertEqual(ut["A"]["steg"], [[0, None]])
+
+    def test_kampanj_tar_slut(self):
+        import datetime
+        import frakt
+        b = {"A": {**self.B["A"], "tom": "2027-01-01", "sedan": [[0, 59]]}}
+        svar = lambda u: "Frakten kostar 59 kr"
+        self.assertEqual(frakt.kolla(b, {}, svar, datetime.date(2027, 1, 1), 0)[0]["A"]["steg"], [[0, 59], [999, 0]])
+        self.assertEqual(frakt.kolla(b, {}, svar, datetime.date(2027, 1, 2), 0)[0]["A"]["steg"], [[0, 59]])
+
+    def test_filen_ar_hel(self):
+        import json
+        from pathlib import Path
+        f = json.loads((Path(__file__).parent.parent / "vakt/frakt.json").read_text("utf-8"))
+        for namn, b in f.items():
+            self.assertTrue(b["kalla"].startswith("https://") and b["prov"], namn)
+            self.assertEqual(b["steg"][0][0], 0, namn)
+            self.assertEqual([s[0] for s in b["steg"]], sorted(s[0] for s in b["steg"]), namn)
+
+
 if __name__ == "__main__": unittest.main()
