@@ -80,6 +80,11 @@ class Dela(unittest.TestCase):
         _, r = self.kor([(BUT[0], {"a": rad("Into the Inkdark Booster Box", spel="lorcana", fb=fb), "b": rad("Into the Inkdark Prerelease Pack", spel="lorcana", fb=fb)})])
         self.assertEqual({x["namn"]: x["datum"] for x in r}, {"Into the Inkdark Booster Box": "2027-02-12", "Into the Inkdark Prerelease Pack": "2027-02-05"})
 
+    def test_butiken_vantar_senare(self):
+        u = rad("Legacy of Skywalker Booster Box")["url"]
+        k = lambda minne: [x["datum"] for x in self.kor([(BUT[0], {"a": rad("Legacy of Skywalker Booster Box", spel="starwars", fb=[False, "preorder"])})], minne)[1]]
+        self.assertEqual((k({}), k({"sidor": {u: [0, 2, "2027-02-19", ""]}}), k({"sidor": {u: [0, 2, "2027-02-01", ""]}})), (["2027-02-12"], ["2027-02-19"], ["2027-02-12"]))
+
     def test_samma_set(self):
         """Två butiker är överens om dagen. Då gäller den även den tredje, om setet inte redan finns i lager."""
         fb = [True, "Förhandsbokning. Släpps 28 januari 2027"]

@@ -20,7 +20,7 @@ jobs:
           git fetch -q --depth 1 origin forbok && git show FETCH_HEAD:minne.json > ut/forbokminne.json
           python -u vakt/vakt.py ut 2>&1 | tee ut/logg.txt
           python -u tester/kontroll.py ut/varor.json 25 2>&1 | tee ut/kontroll.txt
-          python -u tester/kontroll.py ut/forbok.json 40 2>&1 | tee ut/forbokkontroll.txt
+          python -u tester/kontroll.py ut/forbok.json 60 2>&1 | tee ut/forbokkontroll.txt
           python -u tester/kontroll.py ut/spelvaror.json 8 2>&1 | tee ut/spelkontroll.txt
       - env: { TOKEN: '${{ github.token }}' }
         run: |

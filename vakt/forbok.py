@@ -188,8 +188,10 @@ class Bok:
             sida = self.sidor.get(v["url"])
             if self.framtid(datum) and not self.for_tidigt(datum, vet, v["namn"]):
                 pass
-            elif vet:
-                datum, text = vet[0], ""
+            elif vet:  # väntar sig butiken varan senare än släppet gäller butikens egen dag
+                datum, text = (sida[2] if sida and not sida[3] and sida[2] > vet[0] else vet[0]), ""
+                if skrivet and kop and not sida:
+                    self.kolla.append(v["url"])
             elif datum:  # butiken skriver ett datum som redan varit, då är det ingen förbokning längre
                 continue
             elif sida and sida[1]:

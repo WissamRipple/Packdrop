@@ -23,7 +23,10 @@ def butik(namn, varor):
     ut, ratt, fel, oklart = [], 0, 0, 0
     for v in varor:
         try:
-            kr, finns = webhallen(v) if v["butik"].startswith("Webhallen") else sf(v) if v["butik"].startswith("SF Bok") else vakt.fakta(vakt.hamta(v["url"]))
+            kr, finns = webhallen(v) if v["butik"].startswith("Webhallen") else sf(v) if v["butik"].startswith("SF Bok") else vakt.fakta(sida := vakt.hamta(v["url"]))
+            if "boka" in v:
+                if d := dagen(v, sida): ut.append(d)
+                if "preorder.php" in sida: finns = True  # World of Board Games: slut i lagret, men med knappen Boka
             if kr is None: kr, finns = vakt.varans_sida(v, vakt.hamta)
         except Exception as e:
             ut.append(f"  OKLART {v['namn'][:60]}: {e}"); oklart += 1; continue
@@ -35,25 +38,19 @@ def butik(namn, varor):
             oklart += 1; ut.append(f"  OKLART {v['namn'][:60]}: appen {v['pris'] or 'visar inget pris'}, sidan {kr}")
         else:
             ratt += 1
-        time.sleep(1)
+        time.sleep(3 if "boka" in v else 1)
     return [f"{namn}: {ratt} rätt, {fel} fel, {oklart} oklara"] + ut
 
 def dagen(v, sida):
     """Står en annan släppdag på varans sida än den vi visar? Bara exakta dagar jämförs."""
-    from bs4 import BeautifulSoup
-    s = BeautifulSoup(sida, "html.parser")
+    s = vakt.BeautifulSoup(sida, "html.parser")
     for x in s(["script", "style", "nav", "header", "footer"]): x.decompose()
     d, t = forbok.datum_ur((s.find("main") or s).get_text(" ", strip=True)[:4000], sakert=True)
     return f"  DATUM {v['butik']} {v['namn'][:50]}: vi {v['datum'] or 'inget'}, sidan {d} {t} {v['url']}" if d and not t and d != v["datum"] else ""
 
 data = json.loads(Path(sys.argv[1]).read_text("utf-8"))
-if isinstance(data, dict):  # förbokningarna: pris och om de går att boka, sedan släppdagen
+if isinstance(data, dict):  # förbokningarna: pris, om de går att boka och släppdagen
     data = [v for v in data["varor"] if v["boka"]]
-    def dag(v):
-        time.sleep(random.random() * 3)
-        try: return dagen(v, vakt.hamta(v["url"]))
-        except Exception as e: return f"  DATUM {v['butik']} {v['namn'][:50]}: {e}"
-    with ThreadPoolExecutor(4) as p: print("\n".join(filter(None, p.map(dag, data))))
 alla, n = data, int(sys.argv[2]) if len(sys.argv) > 2 else 12
 grupper = {}
 print(f"{sum(not v['pris'] for v in alla)} av {len(alla)} varor visas utan pris tills det är bekräftat")
