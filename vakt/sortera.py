@@ -54,7 +54,7 @@ _VANLIGA = {"Celebrations", "Team Up", "Battle Partners", "151", "First Partner"
 def kant_set(namn):
     """Står ett av Pokémons egna set i namnet?"""
     s = enkel(namn)
-    return any(m.search(s) for n, m in _ENG + _FLER + _SERIER if n not in _VANLIGA) or bool(re.search(r"\bcsv\d|\bcbb\d|\bcollect 151|\b151 ?c\b|\bstorm es?meralda|\bblue sky stream|\bfusion arts|\bscarlet ex\b|\bviolet ex\b|\binferno ?x\b|\bshiny star v\b|\bazure shadow|\btemporal forcess", s))
+    return any(m.search(s) for n, m in _ENG + _FLER + _SERIER if n not in _VANLIGA) or bool(re.search(r"\bcsv\d|\bcbb\d|\bcollect 151|\b151 ?c\b|\bstorm es?m[ea]ralda|\b25th anniversary collection|^\W*151 booster|\bblue sky stream|\bfusion arts|\bscarlet ex\b|\bviolet ex\b|\binferno ?x\b|\bshiny star v\b|\bazure shadow|\btemporal forcess", s))
 
 
 def tolka(namn):

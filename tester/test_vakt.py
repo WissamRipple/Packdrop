@@ -62,7 +62,7 @@ class AndraSpel(unittest.TestCase):
                              ("Palworld – Dawn of Palpagos Booster Pack", "Bushiroad", "palworld"), ("KAYOU Naruto: Smriti Collectible Cards Booster", "", "naruto"), ("Cyberpunk TCG Welcome to Night City Booster", "", "cyberpunk"), ("Cyberpunk Red Dice Set: Wet Work", "", ""),
                              ("Sorcery: Contested Realm TCG - Booster Box", "", "ovriga"), ("Hololive: Volume Vortex Booster Display", "", "ovriga"), ("Battle Spirits Saga: Forbidden Magic [ST04] - Starter Deck Yellow", "Magic", "ovriga"), ("Attack of the Vine Sleeved Booster Pack", "", "lorcana"), ("Topps Merlin Chrome Booster", "", ""), ("Delta Reign Booster Bundle", "", "")):
             self.assertEqual(spel.vilket(namn, kat), v, namn)
-        for n in ("Magic Final Fantasy Limit Break Commander Deck", "Magic Final Fantasy Commander Deck - Counter Blitz", "Flesh and Blood TCG: Monarch, 1 paket", "Magic The Gathering: Star Trek Draft Night (12 Packs)", "Edge of Eternities Commander Deck - Counter Intelligence", "Dragon Ball Super: Masters Ultra Bout #7 (B34) Booster Display", "Shadowverse Evolve: Starter Deck - #3 Mysteries"):
+        for n in ("Magic Final Fantasy Limit Break Commander Deck", "Magic Final Fantasy Commander Deck - Counter Blitz", "Flesh and Blood TCG: Monarch, 1 paket", "Magic The Gathering: Star Trek Draft Night (12 Packs)", "Edge of Eternities Commander Deck - Counter Intelligence", "Dragon Ball Super: Masters Ultra Bout #7 (B34) Booster Display", "Shadowverse Evolve: Starter Deck - #3 Mysteries", "Magic the Gathering: Streets of New Capenna Draft Booster", "Naruto Mythos TCG: Akatsuki Team Set 1st Edition"):
             self.assertTrue(spel.duger(n), n)
         for n in ("Blue-Eyes White Dragon SKE-001 – Starter Deck: Kaiba", "Dragon Ball Z 3D-skumclips för väskor display", "TcgLab Premium Protective Case for One Piece Booster Box", "Q, Stacking the Deck (165) - TRK", "2 PIECE SLIDER BOX - 25 COUNT", "Magic Christmas Chaos Draft Night Torsdag - 300 kr Betalas på plats", "Luffy #112 starter"):
             self.assertFalse(spel.duger(n), n)
@@ -70,7 +70,7 @@ class AndraSpel(unittest.TestCase):
         self.assertEqual(spel.kortnamn("palworld", "Palworld: Dawn of Palpagos Booster Box"), "Dawn of Palpagos Booster Box")
 
     def test_namnet_stadas(self):
-        self.assertEqual([spel.kortnamn("magic", n) for n in ("Magic The Gathering | Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Magic: The Gathering - Star Trek Play Booster")] + [spel.kortnamn("yugioh", "Yu\u2011Gi\u2011Oh! TCG - Amazing Defenders - Booster")], ["Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Star Trek Play Booster", "Amazing Defenders - Booster"])
+        self.assertEqual([spel.kortnamn("magic", n) for n in ("Magic The Gathering | Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Magic: The Gathering - Star Trek Play Booster")] + [spel.kortnamn("yugioh", "Yu\u2011Gi\u2011Oh! TCG - Amazing Defenders - Booster"), spel.kortnamn("yugioh", "Blazing Dominion Booster Yu Gi Oh"), spel.kortnamn("fab", "Flesh Blood Tcg High Seas Booster Flesh Blood")], ["Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Star Trek Play Booster", "Amazing Defenders - Booster", "Blazing Dominion Booster", "High Seas Booster"])
         kort = lambda n: f"<div><a href='/p/x'><h3>{n}</h3></a><p>1 899 kr</p><p>Köp</p></div>"
         b = {**B["packdrop"], "lank": "^/p/"}
         for n, v in (("30th Celebration Elite Trainer Box 1 899 kr", "30th Celebration Elite Trainer Box"), ("Ultra Premium Collection: Day 4 999 kr", "Ultra Premium Collection: Day"), ("Venusaur EX Premium Collection | VB-EX-PC-001", "Venusaur EX Premium Collection"), ("Scarlet & Violet 151 Booster", "Scarlet & Violet 151 Booster")):
@@ -95,7 +95,7 @@ class AndraSpel(unittest.TestCase):
     def test_pokemon_utan_ordet(self):
         """Många butiker skriver bara setets namn. Kända set räcker, men inget annat kortspel får smyga med."""
         b = {"bara": "pok[eé]mon"}
-        for n in ("Delta Reign Booster Bundle", "Scarlet & Violet Base Booster Pack", "Gem Pack Vol. 7 Booster pack (Kinesisk)", "151C: Collect 151 Jumbo Journey Booster Box (CHN)", "Black bolt booster pack (S-Chinese)"):
+        for n in ("Delta Reign Booster Bundle", "Scarlet & Violet Base Booster Pack", "Gem Pack Vol. 7 Booster pack (Kinesisk)", "151C: Collect 151 Jumbo Journey Booster Box (CHN)", "Black bolt booster pack (S-Chinese)", "Storm Esmaralda booster pack", "151 Booster Pack (Japansk)"):
             self.assertTrue(vakt.pokemon(b, n, "Booster Pack"), n)
         for n, g in (("OP-16 Booster Pack: The Time of Battle", ""), ("Naruto Mythos Booster Pack", ""), ("Topps Perfect Order Booster", "Topps"), ("Attack of the Vine Sleeved Booster Pack", ""), ("Delta Reign Charizard ex 199/165", ""), ("Secrets of Strixhaven Play Booster Pack", "")):
             self.assertFalse(vakt.pokemon(b, n, g), n)
@@ -103,7 +103,7 @@ class AndraSpel(unittest.TestCase):
     def test_filtren_slapper_fram(self):
         ja = lambda n: bool(vakt.MED.search(n)) and not vakt.UTAN.search(n)
         for n in ("Delta Reign Sleeved Booster Pack", "30th Celebration Binder Collection", "Mega Lucario ex League Battle Deck", "Chasing Glory Together Jumbo Booster Box (6 Pack) (CH)", "MEGA Starter Set ex Eevee ex (JP)", "30th Celebration Card Set First Partner Gen 9 (JPN)", "Paldea Evolved Fun Pack",
-                  "Black Bolt & White Flare Card File Set (Japansk)", "Stellar Crystal Coin Set (Kinesisk)", "Super-Premium-samlingsbox", "Storm Emeralda (M6) – japanskt paket", "30th Celebration Figure Collection Mew", "30th Celebration Classic Collection Booster"):
+                  "Black Bolt & White Flare Card File Set (Japansk)", "Stellar Crystal Coin Set (Kinesisk)", "Super-Premium-samlingsbox", "Dream League Sun & Moon SM11b: Booster Pack – japanska", "Chasing Glory Together Jumbo Box (Kinesisk)", "30th Celebration Mini Tin – Slumpmässigt motiv (1 st)", "Storm Emeralda (M6) – japanskt paket", "30th Celebration Figure Collection Mew", "30th Celebration Classic Collection Booster"):
             self.assertTrue(ja(n), n)
         for n in ("Booster-prenumeration Pokémon Asien Stor", "Card Sleeves 65-pack box", "9-Pocket Pro Binder box", "Lapras Jumbo Card box", "Holly Box Gardevoir Light Up Figure", "Zacian V 138/202 Holo – 30th Celebration – Classic Collection", "Laliga mega tin", "Hot wheels booster", "PET-skydd för Booster Box, 10-pack",
                   "Delta Reign 24 Sleeved Booster Case", "Regionals League Cup box", "Crobat G – 30th Celebration: Classic Collection 47"):

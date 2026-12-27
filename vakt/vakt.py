@@ -5,6 +5,7 @@ Första gången en butik kollas sparas bara läget. Därefter blir det larm när
 eller när en ny vara dyker upp.
 """
 import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -18,12 +19,12 @@ import sortera, spel
 BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle|"
                  r"starter set|card set|coin set|(card )?file set|center set|luxury set|fun pack|expansion pack|gem pack|samlingsbox|japansk[at]? paket", re.I)
-UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slumpmässig|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
+UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slumpmässig påse|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
                   r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
-                  r"league(?! battle deck)|biljett|\bticket|turnering|(?<!true )mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald(?!.*booster)|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo(?!.*(booster|\d ?pack))|klistermärk|"
+                  r"(?<!dream )league(?! battle deck)|biljett|\bticket|turnering|(?<!true )mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald(?!.*booster)|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo card|\bjumbo(?! box)(?!.*(booster|\d ?pack))|klistermärk|"
                   r"prenumeration|bukett|skyddsfick|\bpet-|protective|protection|gelpenn|bitty ?pop|funko|\bfigure\b(?! collection)|light up|holder|\bstand\b|booster case|polaroid|\btote\b|\bmugg|\bglas\b|jersey|matlåd|\bno\.? ?\d{3}\b|carry case|"
                   r"la ?liga|\bfifa\b|hot wheels|adrenalyn|adrenxl|premier league|\buefa\b|\bnhl\b|formula 1|match attax|squishmallow|brainrot|\bvolym\b", re.I)
 SLUT = re.compile(r"slutsåld|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
@@ -845,6 +846,10 @@ def main(mapp):
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
     lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()])
+    antal = Counter(v["butik"] for v in las("spelvaror.json", []))
+    for s in ut["butiker"]:  # siffran i butikslistan gäller alla kortspel, annars ser en Magicbutik tom ut
+        if s["ok"] and s["lager"] >= 0:
+            s["lager"] += antal[s["namn"]]
     sortera.marke(hylla)
     for l in ut["larm"]:
         for v in l["varor"]:

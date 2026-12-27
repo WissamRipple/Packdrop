@@ -12,7 +12,7 @@ Få en notis när samlarkort fylls på i butiker nära dig och på nätet.
 
 ## Fullständig beskrivning (högst 4000 tecken)
 
-Sluta springa runt och leta. Packtown kollar över 80 svenska butiker och säger till när samlarkort fylls på. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana, Yu-Gi-Oh!, Riftbound och fler.
+Sluta springa runt och leta. Packtown kollar över 100 svenska butiker och säger till när samlarkort fylls på. Pokémon, One Piece, Weiss Schwarz, Magic, Lorcana, Yu-Gi-Oh!, Riftbound och fler.
 
 VÄLJ DIN ORT
 Alla Sveriges kommuner finns med. Du får larm från butiker i närheten där vi kan se lagret, och från nätbutiker om du vill.
