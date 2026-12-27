@@ -1,0 +1,118 @@
+// Korgen: räknar ut var hela köpet blir billigast med frakten inräknad. Samma fil används på hemsidan och i appen.
+// Sidan som använder den lämnar med sig hur den ritar bilder och öppnar varor: KORG.starta({rot, hitta, bild, ...}).
+window.KORG=(()=>{
+const MINNE='korg',KRYSS='korgkryss',ANTAGEN=149;
+const minns=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const kr=k=>String(Math.round(k)).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0kr',st=(n,a,b)=>n+' '+(n===1?a:b),och=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' och '+l.at(-1);
+
+// ---- Uträkningen ----
+// frakt: {butik:{steg:[[från,kronor],...],minst,kalla}}. Steget är det butiken skriver på sin egen sida, till exempel 0 kr från 2 000 kr.
+// null betyder att butiken visar priset först i kassan. Det gissar vi aldrig på, det står "+ frakt" i stället.
+const fraktFor=(f,summa)=>{let k=null;for(const[fran,pris]of f?.steg||[])if(summa>=fran)k=pris;return k};
+// rader: [{id,antal,erb:[{butik,kr,...}]}], bara sådant som går att beställa hem.
+const rakna=(rader,frakt)=>{
+  const n=rader.length,B=new Map();
+  rader.forEach((r,i)=>{for(const e of r.erb){let b=B.get(e.butik);if(!b)B.set(e.butik,b={namn:e.butik,f:frakt[e.butik],erb:Array(n).fill(null)});if(!b.erb[i]||e.kr<b.erb[i].kr)b.erb[i]=e}});
+  const S=[...B.values()].map(b=>({...b,pris:b.erb.map((e,i)=>e?e.kr*rader[i].antal:Infinity)}));
+  // Visar butiken inte frakten räknar vi högt, 149 kr, när vi väljer. Vinner den ändå är den billigast även med dyr frakt. Summan visar aldrig den siffran.
+  const vikt=(b,summa)=>{const k=fraktFor(b.f,summa);return k==null?ANTAGEN:k+(b.f.minst&&k?20:0)};
+  const kostnad=(M,val)=>{const s=new Map();val.forEach((v,i)=>s.set(v,(s.get(v)||0)+M[v].pris[i]));let t=0;for(const[v,x]of s)t+=x+vikt(M[v],x);return t};
+  // Fördelar varorna på butikerna i M. Få varor provas på alla sätt, annars flyttas en vara i taget så länge det blir billigare.
+  const fordela=(M,tak)=>{const m=M.length,val=Array(n);let botten=0;for(let i=0;i<n;i++){let b=0;for(let j=1;j<m;j++)if(M[j].pris[i]<M[b].pris[i])b=j;val[i]=b;botten+=M[b].pris[i]}
+    if(botten===Infinity||botten>=tak)return null;let bast=kostnad(M,val);if(m===1)return{val,t:bast};
+    if(m**n<=3000){const p=Array(n).fill(0);for(;;){let ok=true;for(let i=0;i<n;i++)if(M[p[i]].pris[i]===Infinity){ok=false;break}if(ok){const t=kostnad(M,p);if(t<bast-.001){bast=t;p.forEach((v,i)=>val[i]=v)}}let i=0;while(i<n&&++p[i]===m)p[i++]=0;if(i===n)break}return{val,t:bast}}
+    for(let igen=true;igen;){igen=false;for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(j!==val[i]&&M[j].pris[i]<Infinity){const f=val[i];val[i]=j;const t=kostnad(M,val);if(t<bast-.001){bast=t;igen=true}else val[i]=f}
+      // Flytta allt från en butik till en annan, så att en hel frakt försvinner.
+      for(let a=0;a<m;a++)for(let b=0;b<m;b++)if(a!==b){const nytt=val.map((v,i)=>v===a&&M[b].pris[i]<Infinity?b:v),t=kostnad(M,nytt);if(t<bast-.001){bast=t;nytt.forEach((v,i)=>val[i]=v);igen=true}}}
+    return{val,t:bast}};
+  const basta=k=>{let bast=null;const prova=M=>{const r=fordela(M,bast?bast.t:Infinity);if(r&&(!bast||r.t<bast.t-.001))bast={M,...r}};
+    // De butiker som är billigast på något räcker långt, men alla får vara med så länge de är få nog.
+    if(k===1)for(const a of S)prova([a]);
+    else if(k===2)for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++)prova([S[i],S[j]]);
+    else for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++)for(let l=j+1;l<S.length;l++)prova([S[i],S[j],S[l]]);
+    return bast};
+  if(!n||!S.length)return null;
+  const ett=basta(1),tva=n>1?basta(2):null,tre=n>2?basta(3):null;let bast=[ett,tva,tre].filter(Boolean).sort((a,b)=>a.t-b.t)[0]||null;
+  // Fler butiker än tre: lägg till en i taget så länge det lönar sig, eller så länge något saknas.
+  const bygg=M=>{let nu=fordela(M,Infinity);for(;;){let b=null;for(const x of S)if(!M.includes(x)){const r=fordela([...M,x],Infinity);if(r&&(!b||r.t<b.t))b={M:[...M,x],...r}}if(!b||nu&&b.t>=nu.t-.001)return nu&&{M,...nu};M=b.M;nu=b}};
+  if(n>3){if(bast){const b=bygg(bast.M);if(b&&b.t<bast.t)bast=b}
+    else{const M=[];for(let i=0;i<n;i++)if(!M.some(x=>x.pris[i]<Infinity))M.push(S.filter(x=>x.pris[i]<Infinity).sort((a,b)=>b.pris.filter(isFinite).length-a.pris.filter(isFinite).length||a.pris[i]-b.pris[i])[0]);bast=bygg(M)}
+    // Byt ut en butik i taget och se om det blir billigare.
+    for(let igen=!!bast;igen;){igen=false;for(let i=0;i<bast.M.length&&!igen;i++){const utan=bast.M.filter((_,j)=>j!==i),q=utan.length?fordela(utan,bast.t):null;if(q&&q.t<bast.t-.001){bast={M:utan,...q};igen=true;break}for(const x of S)if(!bast.M.includes(x)){const M=[...utan,x],r=fordela(M,bast.t);if(r&&r.t<bast.t-.001){bast=bygg(M);igen=true;break}}}}}
+  const svar=x=>{if(!x)return null;const paket=[];x.M.forEach((b,j)=>{const r=rader.map((r,i)=>x.val[i]===j?{rad:r,erb:b.erb[i],kr:b.pris[i]}:null).filter(Boolean);if(!r.length)return;const varor=r.reduce((s,y)=>s+y.kr,0),f=fraktFor(b.f,varor),fri=(b.f?.steg||[]).find(([fran,k])=>k===0&&fran>varor);
+      paket.push({butik:b.namn,rader:r,varor,frakt:f,minst:!!(b.f?.minst&&f),kalla:b.f?.kalla||'',brev:b.f?.brev&&f>b.f.brev?b.f.brev:0,till:fri&&f!==0?fri[0]-varor:0,summa:varor+(f||0)})});
+    paket.sort((a,b)=>b.summa-a.summa);return{paket,summa:paket.reduce((s,p)=>s+p.summa,0),okand:paket.filter(p=>p.frakt==null).map(p=>p.butik),minst:paket.some(p=>p.minst)}};
+  const b=svar(bast);let farre=null;if(b&&b.paket.length>1)farre=svar(ett)||(b.paket.length>2?svar(tva):null);if(farre&&farre.paket.length>=b.paket.length)farre=null;
+  return b&&{bast:b,farre}};
+
+// ---- Det som ligger i korgen ----
+const lista=()=>(minns(MINNE)||[]).filter(x=>x&&x.id),spara=l=>{minns(MINNE,l.slice(0,30));for(const f of lyssnar)f()},lyssnar=new Set();
+const har=id=>lista().find(x=>x.id===id),antal=()=>lista().reduce((s,x)=>s+x.antal,0);
+const lagg=v=>{const l=lista(),x=l.find(y=>y.id===v.id);if(x)x.antal=Math.min(9,x.antal+1);else l.push({id:v.id,namn:v.namn,bilder:(v.bilder||[]).slice(0,3),set:v.set||'',typ:v.typ||'',spel:v.spel||'pokemon',antal:1});spara(l)};
+const andra=(id,n)=>spara(n<1?lista().filter(x=>x.id!==id):lista().map(x=>x.id===id?{...x,antal:Math.min(9,n)}:x));
+
+const CSS=`.korgen{--yta:#1b1a17;--linje:#3a3832;--dov:#bdb8aa;--gul:#ffd500;--rod:#e3170a}
+.korgen h1,.korgen h2,.korgen .kst{font-family:Anton,"Arial Narrow",sans-serif;font-weight:400;line-height:1.15}.korgen p{margin:0}.korgen h2,.korgen section{padding:0;margin:0}.korgen section.kpaket{margin-top:30px}.korgen section.kslut{margin-top:30px;padding:16px 18px}.korgen section.kruta{margin-top:20px;padding:18px}.korgen .bred .kpaket:first-child{margin-top:0}
+.ksumma{position:relative;padding:28px 20px 26px;border-radius:22px;color:#000;background:repeating-conic-gradient(from 6deg at 80% 120%,#ffc000 0 7.5deg,var(--gul) 7.5deg 15deg)}.ksumma .kst{font-size:60px;line-height:1.1;margin:2px 0;font-variant-numeric:tabular-nums}.ksumma .kst small{font-size:30px}.ksumma p{font-weight:500;max-width:32em}.ksumma p:first-child{font-weight:700}
+.kval{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.korgen button,.korgen .kknapp{font-family:inherit;font-weight:700;font-size:16px;line-height:1.25;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kval button{min-height:58px;padding:6px 10px;text-align:center;display:block;border:2px solid var(--linje);border-radius:14px;background:#000;color:#fff}.kval button small{display:block;font-weight:500;font-size:14px;color:var(--dov)}.kval [aria-pressed=true]{background:var(--gul);border-color:var(--gul);color:#000}.kval [aria-pressed=true] small{color:#000}
+.kpaket{margin-top:30px}.khuvud{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-bottom:8px;border-bottom:1px solid var(--linje)}.khuvud h2{margin:0;font-size:26px}.khuvud .kst{font-size:24px;color:var(--gul);white-space:nowrap}
+.krad{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linje)}.kbild{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--yta);display:grid;place-items:center;font-size:12px;color:var(--dov);text-align:center;padding:4px;border:0}.kbild.klar{background:#fff}.kbild img{width:100%;height:100%;object-fit:contain;display:block}
+.knamn{background:none;border:0;padding:0;color:inherit;text-align:left;display:block}.korgen .knamn{font-weight:500;line-height:1.3}.krad .kst{font-size:20px;white-space:nowrap;text-align:right}.krad .kst small{display:block;font:400 13px/1.3 Roboto,Rob,Arial,sans-serif;color:var(--dov)}
+.kant{display:flex;align-items:center;gap:2px;margin:4px 0 0 -10px}.korgen .kant button{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:none;color:#fff;font-size:24px;line-height:1}.kant b{min-width:20px;text-align:center}
+.kfrakt{display:flex;justify-content:space-between;gap:16px;padding:12px 0 0;color:var(--dov)}.kfrakt a{color:inherit;text-decoration:underline;text-underline-offset:3px}.ktill{color:var(--gul);padding-top:4px;font-weight:500}
+.kknapp{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:8px 18px;border:0;border-radius:14px;background:var(--gul);color:#000;text-decoration:none;text-align:center;box-sizing:border-box}.korgen .kknapp.tunn{background:none;border:2px solid var(--linje);color:#fff}.korgen .kknapp.gkant{background:none;border:2px solid var(--gul);color:var(--gul)}
+.khandla{margin-top:28px;display:grid;gap:10px}.kfin{color:var(--dov);font-size:15px;margin-top:18px!important}
+.kslut{margin-top:30px;padding:16px 18px;border-radius:18px;background:var(--yta)}.kslut h2{margin:0 0 2px;font-size:22px}
+.ksteg{height:14px;border-radius:7px;background:var(--linje);overflow:hidden;margin:14px 0 4px}.ksteg i{display:block;height:100%;border-radius:7px;background:var(--gul);transition:width .25s ease-out}
+.kruta{margin-top:20px;padding:18px;border-radius:20px;background:var(--yta)}.kruta .khuvud{border:0;padding:0}.kruta .kfrakt{padding-top:0}.kvara{display:grid;grid-template-columns:44px 52px minmax(0,1fr) auto;gap:10px;align-items:center;margin:12px 0 0 -8px}.kvara .kbild{width:52px;height:52px}.kvara .kst{font-size:18px;color:var(--gul)}
+.korgen .kbock{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}.kbock span{width:30px;height:30px;box-sizing:border-box;border:2.5px solid #8f8a7a;border-radius:9px;display:grid;place-items:center;color:transparent}.kbock[aria-pressed=true] span{background:var(--gul);border-color:var(--gul);color:#000}.kbock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.kvara .kknapp{width:auto;min-height:44px;padding:0 14px}.kruta>.kknapp{margin-top:16px}
+.korgen :is(button,a):focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(min-width:900px){.korgen.bred{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0 56px;align-items:start}.korgen.bred>.kvanster{grid-column:1;grid-row:1}.korgen.bred>.khoger{grid-column:2;grid-row:1;position:sticky;top:120px}.korgen.bred .kvanster .kpaket:first-child{margin-top:0}}`;
+const el=(t,x,f,k)=>{const e=document.createElement(t);if(x!=null&&x!=='')e.textContent=x;if(k)e.className=k;f&&f.append(e);return e};
+const knapp=(x,f,k,gor)=>{const b=el('button',x,f,k);b.type='button';b.onclick=gor;return b};
+const BOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+
+let H=null,FRAKT=null,DAG='',lage='bast',handla=false,svar=null;
+const starta=h=>{H=h;if(!document.getElementById('korgcss')){const s=el('style',CSS,document.head);s.id='korgcss'}const ta=f=>{FRAKT=f.butiker||{};DAG=f.dag;rita()};h.frakt().then(f=>{minns('korgfrakt',f);ta(f)},()=>ta(minns('korgfrakt')||{}));lyssnar.add(rita);rita()};
+const rader=()=>lista().map(x=>{const p=H.hitta(x.id);return{...x,p,erb:p?H.erbjudanden(p):[]}});
+const kryss=()=>{const k=minns(KRYSS)||{};return Date.now()-(k.tid||0)<864e5?k:{klara:[]}};
+// Shopify har en öppen länk som fyller butikens egen varukorg: /cart/nummer:antal. storefront=true visar varukorgen i stället för kassan.
+const fyllLank=p=>{const v=p.rader.map(r=>[r.erb.vid,r.rad.antal,r.erb.url]);if(!v.every(x=>x[0]))return'';const rot=new URL(v[0][2]).origin;return`${rot}/cart/${v.map(x=>x[0]+':'+x[1]).join(',')}?storefront=true`};
+const fraktrad=(p,far)=>{const d=el('div','',far,'kfrakt'),namn='Frakt';if(p.kalla){const a=el('a',namn,d);H.lank(a,p.kalla);a.title='Så skriver butiken om frakten'}else el('span',namn,d);
+  el('span',p.frakt==null?DAG?'visas i kassan':'okänd just nu':p.frakt===0?'fri':(p.minst?'minst ':'')+kr(p.frakt),d);
+  if(p.till>0&&p.till<=Math.max(400,p.varor*.35))el('p',`Handla för ${kr(p.till)} till, så blir frakten fri.`,far,'ktill')};
+const bilden=(x,far)=>{const b=el('span','',far,'kbild');H.bild(x.p||x,b);return b};
+const stor=(s,far)=>{const d=el('div','',far,'kst');if(s.minst&&!s.okand.length)el('small','minst ',d);d.append(kr(s.summa));if(s.okand.length)el('small',' + frakt',d)};
+const fran=s=>s.paket.length===1?'från '+s.paket[0].butik:`från ${st(s.paket.length,'butik','butiker')}`;
+const text=s=>!s.okand.length?'':DAG?`${och(s.okand)} visar frakten först i kassan.`:'Frakten gick inte att hämta just nu.';
+
+const rita=()=>{if(!H)return;const rot=H.rot();if(!rot||rot.hidden)return;const l=lista(),y=scrollY;rot.textContent='';rot.className='korgen'+(H.bred?' bred':'');
+  if(!l.length){handla=false;const t=el('div','',rot,'kvanster');el('h2','Korgen är tom',t).style.cssText='font-size:30px;margin:0 0 6px';el('p','Öppna en vara och tryck Lägg i korgen. Packtown räknar ut var hela köpet blir billigast, med frakten inräknad.',t).style.color='var(--dov)';knapp('Bläddra bland korten',el('div','',t,'khandla'),'kknapp',H.bladdra);return}
+  if(!H.klar()||!FRAKT){el('p','Räknar på butikernas priser.',rot,'kfin');return}
+  const R=rader(),kop=R.filter(r=>r.erb.length),borta=R.filter(r=>!r.erb.length);svar=rakna(kop,FRAKT);const s=svar&&(lage==='farre'&&svar.farre||svar.bast);
+  if(handla&&s)return ritaHandla(rot,s);
+  const h=el('div','',rot,'khoger'),v=el('div','',rot,'kvanster');
+  if(s){const b=el('div','',h,'ksumma'),f=svar.farre,skillnad=f?f.summa-svar.bast.summa:0;el('p',s===f?(f.paket.length===1?'Allt i ett paket':'Färre paket'):'Billigast just nu',b);stor(s,b);
+    el('p',(s.okand.length?'':'Med frakt, ')+(s.okand.length?fran(s)[0].toUpperCase()+fran(s).slice(1):fran(s))+'.'+(f&&!s.okand.length&&!f.okand.length&&Math.round(skillnad)>0?s===f?` ${kr(skillnad)} mer än med ${svar.bast.paket.length} paket.`:` ${kr(skillnad)} billigare än ${f.paket.length===1?'allt i ett paket':'med '+f.paket.length+' paket'}.`:'')+(text(s)?' '+text(s):''),b);
+    if(f){const val=el('div','',h,'kval');val.setAttribute('role','group');val.setAttribute('aria-label','Så vill du handla');for(const[k,namn,q]of[['bast','Billigast',svar.bast],['farre',f.paket.length===1?'Allt i ett paket':'Färre paket',f]]){const n=knapp(namn,val,'',()=>{lage=k;rita()});n.setAttribute('aria-pressed',(s===q)+'');el('small',(q.minst&&!q.okand.length?'minst ':'')+kr(q.summa)+(q.okand.length?' + frakt':''),n)}}
+    for(const p of s.paket){const k=el('section','',v,'kpaket'),t=el('div','',k,'khuvud');el('h2',p.butik,t);el('div',kr(p.summa)+(p.frakt==null?' + frakt':''),t,'kst');
+      for(const r of p.rader){const d=el('div','',k,'krad');bilden(r.rad,d);const m=el('div','',d);knapp(r.rad.p.namn,m,'knamn',()=>H.visa(r.rad.p));steg(r.rad,m);const c=el('div',kr(r.kr),d,'kst');if(r.rad.antal>1)el('small',kr(r.erb.kr)+' styck',c)}
+      fraktrad(p,k)}
+    const g=el('div','',H.bred?h:v,'khandla');knapp('Börja handla',g,'kknapp',()=>{handla=true;rita();H.upp?.()});knapp('Skicka korgen till en vän',g,'kknapp tunn',()=>H.dela(`Min korg på Packtown: ${och(kop.map(r=>(r.antal>1?r.antal+' ':'')+r.p.namn))}. Billigast ${kr(svar.bast.summa)}${svar.bast.okand.length?' plus frakt':' med frakt'}. packtown.se`))}
+  if(borta.length){const k=el('section','',v,'kslut');el('h2','Går inte att beställa just nu',k);for(const r of borta){const d=el('div','',k,'krad');bilden(r,d);const m=el('div','',d);el('div',r.p?.namn||r.namn,m,'knamn');el('p',r.p?'Finns bara i butik':'Slut hos alla butiker',m).style.cssText='color:var(--dov);font-size:15px';knapp('Ta bort',d,'kknapp tunn',()=>taBort(r)).style.cssText='width:auto;min-height:44px'}}
+  el('p',`Du betalar hos butikerna, inte hos oss. Priserna är butikernas egna${H.kollat?.()?', kollade för '+H.kollat()+' sedan':''}. Frakten gäller paket till ombud inom Sverige${DAG?', enligt butikernas sidor '+DAG:''}. Kolla alltid summan i kassan.`,v,'kfin');
+  scrollTo(0,y)};
+const taBort=r=>{const l=lista();andra(r.id,0);H.saga(`${r.namn} är borttagen. Ångra`,()=>spara(l))};
+const steg=(r,far)=>{const d=el('div','',far,'kant');const m=knapp('−',d,'',()=>r.antal<2?taBort(r):andra(r.id,r.antal-1));m.setAttribute('aria-label',r.antal<2?`Ta bort ${r.namn}`:`En mindre ${r.namn}`);el('b',r.antal,d);const p=knapp('+',d,'',()=>andra(r.id,r.antal+1));p.setAttribute('aria-label',`En till ${r.namn}`);if(r.antal>8)p.disabled=true};
+
+const ritaHandla=(rot,s)=>{const k=kryss(),klara=new Set(k.klara),alla=s.paket.flatMap(p=>p.rader.map(r=>r.erb.url)),n=alla.filter(u=>klara.has(u)).length,bocka=(u,pa)=>{for(const x of[].concat(u))pa?klara.add(x):klara.delete(x);minns(KRYSS,{tid:Date.now(),klara:[...klara]});rita()};
+  const h=el('div','',rot,'khoger'),v=el('div','',rot,'kvanster');const b=el('div','',h,'ksumma');el('p',n===alla.length?'Allt är klart':`${n} av ${alla.length} klara`,b);stor(s,b);el('p',s.okand.length?text(s):'Hela köpet med frakt',b);const g=el('div','',b,'ksteg');g.style.background='rgba(0,0,0,.18)';const i=el('i','',g);i.style.background='#000';i.style.width=n/alla.length*100+'%';
+  knapp('Tillbaka till korgen',el('div','',h,'khandla'),'kknapp tunn',()=>{handla=false;rita();H.upp?.()}).parentNode.style.marginTop='14px';
+  for(const p of s.paket){const r=el('section','',v,'kruta'),t=el('div','',r,'khuvud');el('h2',p.butik,t);el('div',kr(p.summa)+(p.frakt==null?' + frakt':''),t,'kst');fraktrad(p,r);const lank=fyllLank(p),u=p.rader.map(x=>x.erb.url);
+    if(lank){const a=el('a',`Öppna ${p.butik} med varorna i korgen`,r,'kknapp');H.lank(a,lank);a.addEventListener('click',()=>setTimeout(()=>bocka(u,true),400))}
+    for(const x of p.rader){const d=el('div','',r,'kvara'),pa=klara.has(x.erb.url),c=knapp('',d,'kbock',()=>bocka(x.erb.url,!pa));c.innerHTML=`<span>${BOCK}</span>`;c.setAttribute('aria-pressed',pa+'');c.setAttribute('aria-label','Bocka av '+x.rad.namn);bilden(x.rad,d);const m=el('div','',d);el('div',(x.rad.antal>1?x.rad.antal+' st ':'')+x.rad.p.namn,m).style.cssText='font-weight:500;line-height:1.3';el('div',kr(x.kr),m,'kst');const a=el('a','Öppna',d,'kknapp gkant');H.lank(a,x.erb.url);a.setAttribute('aria-label',`Öppna ${x.erb.namn} hos ${p.butik}`)}}
+  const f=el('section','',v,'kslut');el('h2','Stämmer inte priset?',f);el('p','Säg till, så kollar vi butiken.',f).style.cssText='color:var(--dov);margin-bottom:12px';knapp('Priset är fel',f,'kknapp tunn',()=>H.fel(`Hej! Priset eller frakten stämmer inte.\n\n${s.paket.map(p=>`${p.butik}: ${p.rader.map(x=>`${x.erb.namn} ${kr(x.kr)}`).join(', ')}, frakt ${p.frakt==null?'okänd':kr(p.frakt)}`).join('\n')}\n\nDet här såg jag hos butiken: `)).style.width='auto'};
+return{rakna,fraktFor,starta,rita,lista,har,lagg,andra,antal,lyssna:f=>lyssnar.add(f),tillbaka(){if(!handla)return false;handla=false;rita();return true}}})();
+if(typeof module==='object')module.exports=window.KORG;

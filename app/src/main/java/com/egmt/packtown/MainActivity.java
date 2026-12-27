@@ -320,6 +320,14 @@ public class MainActivity extends Activity {
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Tipsa en vän"));
         }
 
+        /** Från korgen: butiken och priserna står redan i mejlet, så att det går att kolla. */
+        @JavascriptInterface
+        public void felpris(String text) {
+            try {
+                startActivity(new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:egmtindustries@gmail.com?subject=" + Uri.encode("Fel pris i korgen") + "&body=" + Uri.encode(text))));
+            } catch (ActivityNotFoundException ignored) { }
+        }
+
         /** Öppnar ett mejl till oss. Version och telefon skrivs med synligt, så att den som skriver kan ta bort det. */
         @JavascriptInterface
         public void tyck() {

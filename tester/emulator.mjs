@@ -64,6 +64,13 @@ try{
   ok(await until(()=>js("(()=>{const r=document.querySelector('#bosse button')?.getBoundingClientRect();return !!r&&document.querySelector('#bosse').style.visibility==='visible'&&r.top>=0&&r.bottom<innerHeight})()"),20000),'Bosse hoppar in');await sleep(900);pic('2m-bosse');
   await js("document.querySelector('#bosse button').click()");await sleep(1500);ok(await js("!document.querySelector('#bossesager').hidden"),'Bosse säger: '+await js("document.querySelector('#bossesager p')?.textContent"));
   await js("document.querySelector('#bosseval').click()");ok(await js("localStorage.getItem('bosse')==='borta'&&document.querySelector('#bosse').style.visibility==='hidden'"),'Bosse går att stänga av och telefonen minns det');await js("document.querySelector('#bosseval').click()");
+  // Korgen: två varor läggs i, summan ska vara varorna plus frakten.
+  await js("document.querySelector('[data-f=lager]').click()");await sleep(900);
+  for(const i of[0,3]){await js("document.querySelectorAll('#hylla .oppna')["+i+"].click()");await sleep(500);await js("document.querySelector('#blad .ikorg').click()");await sleep(300);if(!i){adb('shell','input','keyevent','BACK');await sleep(700)}}
+  await js("document.querySelector('#blad .ikorg').click()");ok(await until(()=>js("!!document.querySelector('.ksumma')"),20000),'korgen räknar: '+await js("document.querySelector('.ksumma')?.innerText.replace(/\\n+/g,' ')"));await sleep(1200);pic('2r-korg');
+  ok(await js("document.querySelectorAll('.krad').length===2&&document.querySelector('#korgantal').textContent==='2'&&(localStorage.korgfrakt||'').length>5000"),'båda varorna ligger i korgen och frakten är hämtad');
+  await js("[...document.querySelectorAll('#korg button')].find(b=>b.textContent==='Börja handla').click()");await sleep(900);pic('2s-handla');ok(await js("document.querySelectorAll('.kruta .kvara').length===2&&[...document.querySelectorAll('.kvara a')].every(a=>/^https:/.test(a.href))"),'handla visar varorna butik för butik');
+  adb('shell','input','keyevent','BACK');await sleep(700);ok(await js("!!document.querySelector('.kpaket')"),'bakåt går till korgen');await js("KORG.lista().forEach(x=>KORG.andra(x.id,0))");
   // Spana på riktigt, mot databasen. Telefonen ställs vid landets nordligaste butik, så att ingen annan störs, och tipset tas bort direkt efteråt.
   await js("document.querySelector('[data-f=spana]').click()");await sleep(3000);pic('2j-spana');
   ok(await js("!document.querySelector('#f-spana').hidden&&!/läses in/.test(document.querySelector('#spanakort').textContent)"),'Spana visas: '+await js("document.querySelector('#spanakort h1').textContent"));
