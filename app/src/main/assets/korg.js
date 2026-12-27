@@ -95,7 +95,11 @@ const rita=()=>{if(!H)return;const rot=H.rot();if(!rot||rot.hidden)return;const 
   if(handla&&s)return ritaHandla(rot,s);
   const h=el('div','',rot,'khoger'),v=el('div','',rot,'kvanster');
   if(s){const b=el('div','',h,'ksumma'),f=svar.farre,skillnad=f?f.summa-svar.bast.summa:0;el('p',s===f?(f.paket.length===1?'Allt i ett paket':'Färre paket'):'Billigast just nu',b);stor(s,b);
-    el('p',(s.okand.length?'':'Med frakt, ')+(s.okand.length?fran(s)[0].toUpperCase()+fran(s).slice(1):fran(s))+'.'+(f&&!s.okand.length&&!f.okand.length&&Math.round(skillnad)>0?s===f?` ${kr(skillnad)} mer än med ${svar.bast.paket.length} paket.`:` ${kr(skillnad)} billigare än ${f.paket.length===1?'allt i ett paket':'med '+f.paket.length+' paket'}.`:'')+(text(s)?' '+text(s):''),b);
+    const ett=f&&(f.paket.length===1?'allt i ett paket':'färre paket'),F=fran(s),m=[s.okand.length?F[0].toUpperCase()+F.slice(1)+'.':`Med frakt, ${F}.`];
+    if(f&&!s.okand.length&&!f.okand.length&&Math.round(skillnad)>0)m.push(s===f?`${kr(skillnad)} mer än med ${svar.bast.paket.length} paket.`:`${kr(skillnad)} billigare än ${ett}.`);
+    // Den andra vägen ser billigare ut men saknar frakt: säg var gränsen går.
+    if(f&&s!==f&&f.okand.length&&!s.okand.length&&f.summa<s.summa&&DAG)m.push(`${ett[0].toUpperCase()+ett.slice(1)} lönar sig bara om ${och(f.okand)} tar mindre än ${kr(s.summa-f.summa)} i frakt.`);
+    if(text(s))m.push(text(s));el('p',m.join(' '),b);
     if(f){const val=el('div','',h,'kval');val.setAttribute('role','group');val.setAttribute('aria-label','Så vill du handla');for(const[k,namn,q]of[['bast','Billigast',svar.bast],['farre',f.paket.length===1?'Allt i ett paket':'Färre paket',f]]){const n=knapp(namn,val,'',()=>{lage=k;rita()});n.setAttribute('aria-pressed',(s===q)+'');el('small',(q.minst&&!q.okand.length?'minst ':'')+kr(q.summa)+(q.okand.length?' + frakt':''),n)}}
     for(const p of s.paket){const k=el('section','',v,'kpaket'),t=el('div','',k,'khuvud');el('h2',p.butik,t);el('div',kr(p.summa)+(p.frakt==null?' + frakt':''),t,'kst');
       for(const r of p.rader){const d=el('div','',k,'krad');bilden(r.rad,d);const m=el('div','',d);knapp(r.rad.p.namn,m,'knamn',()=>H.visa(r.rad.p));steg(r.rad,m);const c=el('div',kr(r.kr),d,'kst');if(r.rad.antal>1)el('small',kr(r.erb.kr)+' styck',c)}
