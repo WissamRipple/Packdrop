@@ -64,6 +64,10 @@ try{
   ok(await until(()=>js("(()=>{const r=document.querySelector('#bosse button')?.getBoundingClientRect();return !!r&&document.querySelector('#bosse').style.visibility==='visible'&&r.top>=0&&r.bottom<innerHeight})()"),20000),'Bosse hoppar in');await sleep(900);pic('2m-bosse');
   await js("document.querySelector('#bosse button').click()");await sleep(1500);ok(await js("!document.querySelector('#bossesager').hidden"),'Bosse säger: '+await js("document.querySelector('#bossesager p')?.textContent"));
   await js("document.querySelector('#bosseval').click()");ok(await js("localStorage.getItem('bosse')==='borta'&&document.querySelector('#bosse').style.visibility==='hidden'"),'Bosse går att stänga av och telefonen minns det');await js("document.querySelector('#bosseval').click()");
+  // Förboka: listan hämtas, spelen går att välja och Kommer snart visar något annat.
+  await js("document.querySelector('[data-f=forboka]').click()");ok(await until(()=>js("document.querySelectorAll('#forbok .fkort').length>8"),30000),'förbokningarna visas: '+await js("document.querySelector('#forbok .fval')?.innerText.replace(/\\n+/g,' ')"));await sleep(2500);pic('2t-forboka');
+  ok(await js("[...document.querySelectorAll('#forbok .fkort')].every(a=>/^https:/.test(a.href))&&[...document.querySelectorAll('#forbok .fbild img')].filter(i=>i.naturalWidth>40).length>1"),'förbokningarna har länkar och riktiga bilder');
+  await js("document.querySelector('#forbok .fval button:nth-child(2)').click()");await sleep(1200);pic('2u-kommer-snart');ok(await js("document.querySelectorAll('#forbok .fkort.snart').length>5"),'Kommer snart visas för sig');
   // Korgen: två varor läggs i, summan ska vara varorna plus frakten.
   await js("document.querySelector('[data-f=lager]').click()");await sleep(900);
   for(const i of[0,3]){await js("document.querySelectorAll('#hylla .oppna')["+i+"].click()");await sleep(500);await js("document.querySelector('#blad .ikorg').click()");await sleep(300);if(!i){adb('shell','input','keyevent','BACK');await sleep(700)}}
