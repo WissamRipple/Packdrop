@@ -363,6 +363,17 @@ class Jamfora(unittest.TestCase):
         for t in (4e6, 5e6, 6e6): lage, _ = vakt.jamfor(lage, v(a=True), t)
         lage, l = vakt.jamfor(lage, v(a=True, b=True), 7e6); self.assertEqual(len(l), 1)
 
+    def test_okand_som_visar_sig_finnas_larmar_inte(self):
+        """Hos butiker som inte skriver lagret i listan är varan okänd tills dess egen sida är läst. Då har den inte fyllts på."""
+        lage, _ = vakt.jamfor(None, v(a=True, b=None), 1e6)
+        lage, l = vakt.jamfor(lage, v(a=True, b=True), 2e6); self.assertEqual(l, [])
+        lage, _ = vakt.jamfor(lage, v(a=True, b=False), 3e6)
+        lage, l = vakt.jamfor(lage, v(a=True, b=True), 4e6); self.assertEqual(len(l), 1)
+
+    def test_robotkontroll_ger_vila(self):
+        self.assertTrue(vakt.ROBOTKOLL.search("<html><head><title>Ett ögonblick bara…</title>"))
+        self.assertFalse(vakt.ROBOTKOLL.search("<html><head><title>Pokémonkort | HappyCandy</title>"))
+
     def test_halv_sida_stoppas(self):
         lage, _ = vakt.jamfor(None, v(**{f"p{i}": True for i in range(10)}), 1e6)
         with self.assertRaises(vakt.Fel): vakt.jamfor(lage, v(p1=True), 2e6)

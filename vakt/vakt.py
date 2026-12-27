@@ -35,7 +35,7 @@ PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
-FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
+FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
@@ -49,6 +49,9 @@ def typ(namn):
     return "booster"
 
 
+ROBOTKOLL = re.compile(r"<title[^>]*>\s*(ett ögonblick|just a moment|attention required|access denied)", re.I)
+
+
 class Fel(Exception):
     pass
 
@@ -58,7 +61,12 @@ def hamta(url, data=None, huvud={}):
     # Vakten körs från en dator i USA. Utan kakan visar en del butiker dollar eller priser utan moms.
     q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK", **huvud}, data=data)
     with urllib.request.urlopen(q, timeout=30) as s:
-        return s.read().decode("utf-8", "replace")
+        svar = s.read().decode("utf-8", "replace")
+    if ROBOTKOLL.search(svar[:4000]):
+        fel = Fel("butiken visar en robotkontroll, vi låter den vara i sex timmar")
+        fel.code, fel.vila = 403, 6 * 3600
+        raise fel
+    return svar
 
 
 _DELAT, _LAS = {}, threading.Lock()
@@ -611,19 +619,19 @@ def jamfor(gammalt, varor, nu, lita=False):
     larm = []
     for k, v in varor.items():
         if v["lager"] is None:
-            if k in lage:
-                lage[k] = {**lage[k], "borta": 0}
+            # Vi vet inte om den finns. När svaret väl kommer är det ingen påfyllning, så det får inte larma.
+            lage[k] = {**lage.get(k, {"lager": None, "larmat": 0}), "borta": 0}
             continue
         p = lage.get(k, {"lager": False, "larmat": 0, "borta": 0})
         larmat = p["larmat"]
-        if v["lager"] and not p["lager"] and not forsta and nu - larmat >= PAUS:
+        if v["lager"] and p["lager"] is False and not forsta and nu - larmat >= PAUS:
             larm.append(v)
             larmat = nu
         lage[k] = {"lager": v["lager"], "larmat": larmat, "borta": 0}
     for k in set(lage) - set(varor):
         p = lage[k]
         borta = min(p["borta"] + 1, BORTA)
-        lage[k] = {**p, "borta": borta, "lager": p["lager"] and borta < BORTA}
+        lage[k] = {**p, "borta": borta, "lager": False if borta >= BORTA else p["lager"]}
     return lage, larm
 
 
@@ -694,7 +702,7 @@ def las_spelhyllor(butiker, priser, vila, hamta=hamta):
             return varor
         except Exception as e:
             if getattr(e, "code", 0) in (403, 429):
-                vila[id] = int(time.time()) + 3600
+                vila[id] = int(time.time()) + getattr(e, "vila", 3600)
             return e
     with ThreadPoolExecutor(max(1, len(egna))) as p:
         return [*zip(egna, p.map(prova, egna))]
@@ -783,7 +791,7 @@ def main(mapp):
             return varor
         except Exception as e:  # en trasig butik får inte stoppa de andra
             if getattr(e, "code", 0) in (403, 429):
-                vila[b["id"]] = int(time.time()) + 3600
+                vila[b["id"]] = int(time.time()) + getattr(e, "vila", 3600)
             return e
     with ThreadPoolExecutor(len(butiker)) as p:  # olika butiker samtidigt, men en sida i taget hos var och en
         svar = list(p.map(prova, butiker))
