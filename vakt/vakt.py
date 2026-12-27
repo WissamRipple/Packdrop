@@ -21,7 +21,7 @@ UTAN = re.compile(r"sleeve|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
-                  r"league|biljett|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*celebrations: classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
+                  r"league|biljett|\bticket|turnering|mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*celebrations: classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo|klistermärk", re.I)
 SLUT = re.compile(r"slutsåld|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*(?:kr|sek)\b", re.I)
@@ -236,6 +236,10 @@ def redda_priser(varor, minne, hamta, nu, vila=1, timmar=24, lita=False):
     """Priserna från vanliga butikssidor bekräftas på varans egen sida innan de visas. Svaret gäller ett dygn, så länge
     priset i listan är detsamma. Saknar sidan uppgifter får listans pris gälla, om det bara stod ett. Annars visas inget pris."""
     nytt, hamtade = {}, 0
+    if timmar == 0:  # butiken vill inte ha så många besök, och listan har redan visat sig stämma. Står det flera priser visas inget.
+        for v in varor.values():
+            v["pris"] = "" if v.get("flera") else v["pris"]
+        return minne
     for v in varor.values():
         if "flera" not in v or v["lager"] is not True:
             continue
