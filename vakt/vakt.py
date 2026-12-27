@@ -394,7 +394,7 @@ def varor_sf(text, b, andra=False, tvinga=""):
     Har butiken "hus" läses hyllorna: en rad per vara och butik."""
     data, ut = "".join(json.loads(f'"{m}"') for m in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', text, re.S)), {}
     lankar = {m[1]: m[0] for m in re.findall(r'href="(/sv/spel/samlarkortspel-tcg-ccg/(?:[^/"]+/)?(\d+)/[^"?#]+)"', text)}
-    bilder = {m[1]: urllib.parse.unquote(m[0]) for m in re.findall(r'url=(https%3A%2F%2Fstscifibokhandeln[^"&]+%2F(\d+)\.(?:jpg|png|webp))', text)}
+    bilder = {m[1]: urllib.parse.unquote(m[0]) for m in re.findall(r'url=(https%3A%2F%2Fstscifibokhandeln[^"&]+%2F(\d+)\.\w+)', text)}
     for m in re.finditer(r'\{"displayName":"(?:[^"\\]|\\.)*","slug"', data):
         try:
             p, _ = json.JSONDecoder().raw_decode(data[m.start():])

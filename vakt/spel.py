@@ -29,7 +29,7 @@ _I_KAT = [(id, re.compile(m, re.I)) for id, _, _, m in SPEL]
 MED = re.compile(r"booster|\bdisplay|\bbundle\b|\bdeck|\bstarter|\btrove\b|\btins?\b|gift ?(set|box)|\bbox\b|collection|\bvault\b|pre-?release|proving grounds|\bblister|premium pack|draft night|battle set|expansion (set|pack)|card pack|startpaket|starter kit|\bprecon|\b1 paket\b|\(\d+ packs?\b|core set", re.I)
 UTAN = re.compile(r"sleeve(?!d| pack\))|playmat|spelmatt|\bmatta|\bmat\b|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind ?box|toploader|deck ?box|deck ?boxar|deck (case|pro\b|protector|holder)|flip deck|leklåd|card ?box|storage|förvaring|"
                   r"akryl|acrylic|protector|magnet|badge|monopol|lego\b|nyckelring|key ?(ring|chain)|figur|funko|banpresto|statue?y?\b|tote|väska|\bmugg|\bskål|\bmanga\b|\bbok\b|\bvol(ym)?\.? ?\d+ \(manga|pussel|puzzle|"
-                  r"ultimate guard|ultra ?pro\b|gamegenic|dragon shield|\(kopia\)|\bkopia av\b|\breverse\b|\bfoil (singel|single)|öppnas live|live ?break|(?<!limit )\bbreak\b|spot i|prenumeration|bukett|skumclips|gelpenn|väskor|protective|protection|skyddsfick|biljett|turnering|\bevent\b|inträde|\bticket|(?<!true )mystery|candle|pennor|penna|\bpvc\b|bag clip|\bop bundle\b|gundam assemble|slumpmässig|one-?touch|slider|\b\d+ ?ct\b|\d+ count\b|cardbox|fold-out|\(\d{1,3}\) - [a-z0-9]{3}$|löskort|\bsingel(kort)?\b|\bsingles\b|single card|"
+                  r"ultimate guard|ultra ?pro\b|gamegenic|dragon shield|\(kopia\)|\bkopia av\b|\breverse\b|\bfoil (singel|single)|öppnas live|live ?break|(?<!limit )\bbreak\b|spot i|prenumeration|bukett|skumclips|gelpenn|väskor|protective|protection|skyddsfick|biljett|turnering|\bevent\b|inträde|\bticket|(?<!true )mystery|candle|ship collection|pennor|penna|\bpvc\b|bag clip|\bop bundle\b|gundam assemble|slumpmässig|one-?touch|slider|\b\d+ ?ct\b|\d+ count\b|cardbox|fold-out|\(\d{1,3}\) - [a-z0-9]{3}$|löskort|\bsingel(kort)?\b|\bsingles\b|single card|"
                   r"\b(psa|bgs|cgc|rauk) ?\d|gradera|graded|#\d\d+|^(?!.*(booster|starter)).*#\d|\b\d{1,3}/\d{2,3}\b|\b(op|eb|st|prb|gd|bt|ex|fb)-?\d\d-\d{3}\b|display case|\b(box|inner) case\b|\bcase \(|sealed case|\bcase$|\btom(t|ma)?\b|\bempty\b|"
                   r"tärning|\bdice\b|\btokens?\b|minatyr|miniature|\bttrpg\b|\brpg\b|rollspel|brädspel|sällskapsspel|labyrinth|\bkinder\b|godis|tamagotchi|plånbok|poster|affisch|klistermärk|sticker|t-shirt|klocka|"
                   r"damaged|skadad|begagnad|\bpromo ?(kort|card)|\bpokemon\b|pokémon|topps|panini|hockey|fotboll|\bdon!! card|\bdivider|gatherer.?s tavern|domaru|millen+ium items|coin (set|collection)|^(?!.*(deck|booster)).*counter\b|\b[a-z0-9]{2,5}-(en|jp|de|se)?\d{3}\b|life ?pad|händelse", re.I)
@@ -61,11 +61,11 @@ def typ(namn):
 def kortnamn(spel, namn):
     """Spelets namn och tillverkarens tillägg tas bort först i namnet, det står redan ovanför varan."""
     m = {"magic": r"magic:? ?-? ?(the gathering)?|mtg", "onepiece": r"one ?piece", "weiss": r"wei(?:ss|ß) ?-?schwart?z", "lorcana": r"disney lorcana|lorcana", "yugioh": r"yu-?gi-?oh!?|ygo",
-         "riftbound": r"riftbound(:? league of legends)?|league of legends:? riftbound", "starwars": r"star wars\W*unlimited|swu", "dragonball": r"dragon ?ball", "digimon": "digimon", "gundam": "gundam",
+         "riftbound": r"riftbound(:? (?:the )?league of legends)?|league of legends:? riftbound", "starwars": r"star wars\W*unlimited|swu", "dragonball": r"dragon ?ball", "digimon": "digimon", "gundam": "gundam",
          "finalfantasy": r"final fantasy|fftcg", "fab": r"flesh (?:and|&|och) blood", "unionarena": "union arena", "palworld": "palworld", "naruto": "naruto", "cyberpunk": r"cyberpunk(?: 2077)?"}.get(spel)
     if not m:  # under Fler kortspel måste spelets namn stå kvar
         return namn.strip()
-    ut = re.sub(rf"^(?:{m})(?![a-z])(?:[\s:–-]*(?:tcg|ccg|cg|card game|trading card game)\b)?[\s:,|–-]*", "", namn.strip(), flags=re.I).strip()
+    ut = re.sub(rf"^(?:{m})(?![a-z])(?:[\s:–-]*\(?(?:tcg|ccg|cg|card game|trading card game)\b\)?)?[\s:,|–-]*", "", namn.strip(), flags=re.I).strip()
     if re.match(r"(19|20)\d\d\b", ut):  # Magic 2013, årtalet är setets namn
         return namn.strip()
     ut = ut[:1].upper() + ut[1:] if len(ut) > 5 else namn.strip()
