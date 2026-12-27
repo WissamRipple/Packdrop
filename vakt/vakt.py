@@ -27,7 +27,7 @@ UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slum
                   r"(?<!dream )league(?! battle deck)|biljett|\bticket|turnering|(?<!true )mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald(?!.*booster)|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo card|\bjumbo(?! box)(?!.*(booster|\d ?pack))|klistermärk|"
                   r"prenumeration|bukett|skyddsfick|\bpet-|protective|protection|gelpenn|bitty ?pop|funko|\bfigure\b(?! collection)|light up|holder|\bstand\b|booster case|polaroid|\btote\b|\bmugg|\bglas\b|jersey|matlåd|\bno\.? ?\d{3}\b|carry case|"
                   r"la ?liga|\bfifa\b|hot wheels|adrenalyn|adrenxl|premier league|\buefa\b|\bnhl\b|formula 1|match attax|squishmallow|brainrot|\bvolym\b", re.I)
-SLUT = re.compile(r"slutsåld|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
+SLUT = re.compile(r"slutsåld|utsål[dt]|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*(?:kr|sek)\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)
@@ -36,7 +36,7 @@ PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
-FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044", "cdon-1798370896"}  # larm som gick ut av misstag och ska bort ur listan
+FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
@@ -670,8 +670,6 @@ def ett_larm(b, varor, nu):
 
 def felmarkt(v):
     """En hel booster box för under 150 kr är ett enda paket som butiken gett fel namn. Den visas inte, för den skulle se ut som ett fynd."""
-    if "//cdon.se/" in v["url"] and tal(v["pris"]) > 10000:
-        return True  # marknadsplatsens säljare kan sätta vilka priser som helst, 37 588 kr för en tin-display är inget erbjudande
     return 0 < tal(v["pris"]) < 150 and (spel.typ(v["namn"]) if v.get("spel") else typ(v["namn"])) == "display"
 
 
@@ -773,7 +771,8 @@ def main(mapp):
     # Rensar larm som visat sig fel, och sådant som filtren numera sorterar bort.
     for l in ut["larm"]:
         l["varor"] = [v for v in l["varor"] if not UTAN.search(v["namn"])]
-    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA]
+    kvar = {b["namn"] for b in butiker} | {"Packtown"}  # larm från butiker som tagits bort försvinner också
+    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA and l.get("butik", "Packtown") in kvar]
     ut["butiker"] = []
     priser = las("priser.json", {})
     vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
