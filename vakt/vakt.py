@@ -27,7 +27,7 @@ UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slum
                   r"(?<!dream )league(?! battle deck)|biljett|\bticket|turnering|(?<!true )mystery|löskort|pack battle|humidity|foil armor|gamegenic|keyforge|slider box|bento|one-touch|mumin|moomin|hobbit|lord of the rings|box case|deck holder|mcdonald(?!.*booster)|- #\d+ -|\b\d{1,3}/\d{2,3}\b|\(cp\d \d+\)|^(?!.*(pack|booster)).*classic collection|\b(cgc|rauk|bgs) \d|display case|\betb case|classic collection - pokemonkort|topps|panini|marvel|naruto|gundam|union arena|weiss schwarz|final fantasy|hockey|fotboll|\bpsa\b|pussel|\bjumbo card|\bjumbo(?! box)(?!.*(booster|\d ?pack))|klistermärk|"
                   r"prenumeration|bukett|skyddsfick|\bpet-|protective|protection|gelpenn|bitty ?pop|funko|\bfigure\b(?! collection)|light up|holder|\bstand\b|booster case|polaroid|\btote\b|\bmugg|\bglas\b|jersey|matlåd|\bno\.? ?\d{3}\b|carry case|"
                   r"la ?liga|\bfifa\b|hot wheels|adrenalyn|adrenxl|premier league|\buefa\b|\bnhl\b|formula 1|match attax|squishmallow|brainrot|\bvolym\b", re.I)
-SLUT = re.compile(r"slutsåld|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
+SLUT = re.compile(r"slutsåld|utsål[dt]|slut (i|på) lager|ej i lager|inte i lager|tillfälligt slut|utgått|kommande|kommer snart|förköp|förhands|förbeställ|pre-?order", re.I)
 FINNS = re.compile(r"i lager|\bköp\b|lägg i (varukorg|kundvagn)", re.I)
 PRIS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[,.]\d\d)?\s*(?:kr|sek)\b", re.I)
 VARUHUS = re.compile(r"Åhléns\s+([A-ZÅÄÖ][A-Za-zåäöÅÄÖé ]{1,40}?)\s+(Slut i lager|Få i lager|I lager)", re.I)

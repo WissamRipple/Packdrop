@@ -605,6 +605,13 @@ class Server(unittest.TestCase):
                 server.subprocess.run = kor
                 for n, f in spara.items(): setattr(server, n, f)
 
+class Utsalt(unittest.TestCase):
+    def test_utsalt_i_listan_ar_slut(self):
+        b = {"typ": "html", "url": "https://a.se/", "lank": "^/product/", "tyst": True}
+        ut = vakt.varor_html('<ul><li>Utsålt <a href="/product/1">151 Booster Bundle</a> 2 149,00 kr Meddela mig när det är klart</li><li><a href="/product/2">Pitch Black Booster</a> 79,00 kr Lägg till i varukorg</li></ul>', b)
+        self.assertEqual([v["lager"] for v in ut.values()], [False, True])
+
+
 class Frakt(unittest.TestCase):
     B = {"A": {"steg": [[0, 59], [999, 0]], "kalla": "https://a.se/", "prov": ["Frakten kostar 59 kr"]}}
 
