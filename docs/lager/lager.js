@@ -10,7 +10,7 @@ const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),kronor=k=>
 const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
-const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset,FORBOKSIDA='forbok'in document.body.dataset;
+const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset,FORBOKSIDA='forbok'in document.body.dataset,AUTOMATSIDA='automat'in document.body.dataset;
 const nyckelnamn=n=>{const[s,,f,...r]=n.split('|');return`${s} ${FORM[f]||''}${r.length?' '+r.join(' '):''}`.trim()};
 const SPEL={"pokemon": "Pokémon", "magic": "Magic", "onepiece": "One Piece", "weiss": "Weiss Schwarz", "lorcana": "Lorcana", "yugioh": "Yu-Gi-Oh!", "riftbound": "Riftbound", "starwars": "Star Wars Unlimited", "dragonball": "Dragon Ball", "digimon": "Digimon", "gundam": "Gundam", "finalfantasy": "Final Fantasy", "fab": "Flesh and Blood", "unionarena": "Union Arena", "palworld": "Palworld", "naruto": "Naruto", "cyberpunk": "Cyberpunk", "ovriga": "Fler kortspel"},ETT=document.body.dataset.spel||(SET?'pokemon':'');
 const STEG=48;
@@ -143,6 +143,13 @@ const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok
  catch(e){FEL='Lagret gick inte att hämta just nu. Prova att ladda om sidan om en stund.';$('lage').textContent='';rita()}};
 const forboka=()=>FORBOK.starta({rot:()=>$('forbok'),hamta:()=>hamta('forbok.json'),spel:SPEL,lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},
  bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far)});
+// Automaterna. Platsen frågas det efter först när man trycker på Närmast mig, och den lämnar aldrig webbläsaren.
+let harar=null,letar=false,platsfel='';
+const automater=()=>AUTOMAT.starta({rot:()=>$('automater'),hamta:async()=>{const r=await fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/automater/automater.json');if(!r.ok)throw r.status;return r.json()},lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},
+ plats:()=>({ll:harar&&harar.ll,exakt:!!harar,cirka:!!harar&&harar.m>1500,namn:'dig',letar,fel:platsfel}),
+ fraga:()=>{if(!navigator.geolocation){platsfel='Webbläsaren kan inte visa din plats. Välj område här under i stället.';return AUTOMAT.rita()}letar=true;platsfel='';AUTOMAT.rita();navigator.geolocation.getCurrentPosition(p=>{letar=false;harar={ll:[p.coords.latitude,p.coords.longitude],m:p.coords.accuracy};AUTOMAT.rita()},e=>{letar=false;platsfel=e.code===1?'Webbläsaren fick inte dela din plats. Välj område här under i stället.':'Det gick inte att hitta din plats just nu. Välj område här under, eller prova igen.';AUTOMAT.rita()},{timeout:12000,maximumAge:3e5})},
+ tipsa:()=>location.href='mailto:egmtindustries@gmail.com?subject='+encodeURIComponent('Tips om en kortautomat')+'&body='+encodeURIComponent('Var står automaten? (butik, gata och ort)\n\n\nVad heter den eller vem äger den, om du vet?\n\n')});
+if(AUTOMATSIDA){automater();setInterval(()=>document.hidden||AUTOMAT.ladda(),6e5)}
 if(FORBOKSIDA){forboka();setInterval(()=>document.hidden||FORBOK.ladda(),3e5)}
 if(KORGSIDA)korgen();start();
 }
