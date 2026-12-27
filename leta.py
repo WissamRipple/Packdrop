@@ -1,30 +1,6 @@
-# Läser nya och ändrade butiker som vakten gör det, och jämför med varje varas egen sida.
-import json,sys,time,random,collections,traceback
-from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,'vakt');import vakt,spel
-B={x['id']:x for x in json.load(open('vakt/butiker.json'))};SP=json.load(open('vakt/spelbutiker.json'))
-vill=set(open('vill.txt').read().split())
-jobb=[(i+'',B[i]) for i in B if i in vill]+[(x['id']+'~spel',{**B[x['id']],**x,'spel':True}) for x in SP if x['id']+'~spel' in vill or x['id'] in vill]
-def en(j):
-    id,b=j;r={'id':id,'namn':b['namn'],'typ':b['typ']};t=time.time()
-    try:
-        a={};hela=b['typ'] in('shopify','woo') and b.get('bara') and '/collections/' not in b['url'] and not b.get('spel')
-        v=vakt.skanna(b,andra=a if hela else None)
-        r['s1']=round(time.time()-t)
-        if b['typ'] in('html','lista'):r['minne']=len(vakt.redda_priser(v,{},vakt.hamta,time.time(),timmar=b.get('koll',24),lita=True))
-        l=vakt.i_lager(b,{**v,**a})
-        r.update(varor=len(v),andra=len(a),lager=len(l),inget=sum(x['lager'] is None for x in v.values()),slut=[x['namn'][:60] for x in v.values() if x['lager'] is False][:6],namn_=[f"{x.get('spel','pok')[:5]}|{x['typ'][:4]}|{x['namn'][:75]}|{x['pris']}|{'B' if x['bild'] else 'utan bild'}" for x in l])
-        fel=[];ratt=0;okl=0
-        for x in random.sample(l,min(10,len(l))):
-            try:
-                kr,finns=vakt.fakta(vakt.hamta(x['url']))
-                if kr is None:kr,finns=vakt.varans_sida(x,vakt.hamta)
-            except Exception as e:okl+=1;fel.append('oklart '+str(e)[:60]+x['url'][-50:]);continue
-            if (kr and x['pris'] and abs(kr-vakt.tal(x['pris']))>=1) or finns is False:fel.append([x['namn'][:50],x['pris'],kr,finns,x['url']])
-            elif kr and x['pris']:ratt+=1
-            else:okl+=1
-            time.sleep(.8)
-        r.update(ratt=ratt,oklart=okl,fel=fel)
-    except Exception as e:r['stopp']=str(e)[:300]
-    r['tid']=round(time.time()-t);return r
-with ThreadPoolExecutor(45) as p:json.dump(list(p.map(en,jobb)),open('ut/prov.json','w'),ensure_ascii=False,indent=0)
+src=open('titta_bas.py').read().split('def en(kv)')
+exec(src[0]);T={'ellie':['https://elliecollectables.se/butik/Pokemon-TCG-Mega-Nihil-Zero-Booster-Box-JP-p816421661','https://elliecollectables.se/butik/Pokemon-TCG-Mega-Lucario-ex-Figure-Collection-p811070228'],
+'sf':['https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game','https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game/750949/pokemon-tcg-delta-reign-booster-bundle','https://www.sfbok.se/sv/spel/samlarkortspel-tcg-ccg/magic-the-gathering'],
+'swepoke':['https://www.swepoke.se/alla-produkter/delta-reign-booster-bundle','https://www.swepoke.se/alla-produkter/one-piece/op-booster-box'],'bang':['https://bangerpack.se/pokemon/boosters-packs/pokemon-151-booster'],'wobg':['https://www.worldofboardgames.com/sallskapsspel/magic_the_gathering_tcg/','https://www.worldofboardgames.com/pokemon-tcg-pitch-black-elite-trainer-box-max-1-st-per-kund'],
+'gameshop':['https://gameshop.se/produkt-kategori/kortspel/page/2/']}
+exec('def en(kv)'+src[1].split('with ThreadPool')[0]);json.dump(dict(ThreadPoolExecutor(6).map(en,T.items())),open('ut/titta.json','w'),ensure_ascii=False,indent=0)

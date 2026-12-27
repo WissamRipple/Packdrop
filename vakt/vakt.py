@@ -18,7 +18,7 @@ import sortera, spel
 BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/WissamRipple/Packdrop)"
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle|"
                  r"starter set|card set|coin set|(card )?file set|center set|luxury set|fun pack|expansion pack|gem pack|samlingsbox|japansk[at]? paket", re.I)
-UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
+UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slumpmässig|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
                   r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
@@ -125,6 +125,7 @@ def varor_html(html, b):
         bild = kort.find("img", alt=True)
         namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or max(lankar, key=len, default="")
         namn = re.sub(r"\s+(ordinarie )?pris\s+\d.*$|\s+\|\s+[A-Z0-9-]{5,}$", "", namn, flags=re.I)  # Wix lägger priset i länken, andra sitt artikelnummer
+        namn = re.sub(r"(?<=\D)\s+\d{1,3}(?:[ \u00a0\u202f]?\d{3})*(?:,\d\d)?\s*kr$", "", namn, flags=re.I)  # priset sist i rubriken
         if b.get("slugnamn") or not namn:
             namn = k.strip("/").rsplit("/", 1)[-1].replace("-", " ").title()
             namn = re.sub(r"\s+(Pok)?\d{5,}\b.*$", "", namn)  # artikelnumret
