@@ -52,9 +52,63 @@ class Tips(unittest.TestCase):
 class AndraSpel(unittest.TestCase):
     def test_ratt_spel(self):
         for namn, kat, v in (("One Piece Card Game: OP16 - The Time of Battle Booster Box", "", "onepiece"), ("Weiß Schwarz – Frieren Booster Box - Japansk", "", "weiss"), ("Magic: The Gathering - Final Fantasy Play Booster", "Final Fantasy", "magic"),
-                             ("Pixar Characters Booster Pack", "Disney|Weiss Schwarz", "weiss"), ("Final Fantasy TCG - Starter Deck 2025", "", "finalfantasy"), ("Altered TCG: Trial by Frost Booster", "Magic", ""), ("Pitch Black Booster", "Pokemon", ""),
+                             ("Pixar Characters Booster Pack", "Disney|Weiss Schwarz", "weiss"), ("Final Fantasy TCG - Starter Deck 2025", "", "finalfantasy"), ("Altered TCG: Trial by Frost Booster", "Magic", "ovriga"), ("Pitch Black Booster", "Pokemon", ""),
                              ("Star Wars: Unlimited - Homeworlds Booster Box", "", "starwars"), ("Topps Star Wars Booster", "", "")):
             self.assertEqual(spel.vilket(namn, kat), v, namn)
+
+    def test_nya_spel_och_koder(self):
+        for namn, kat, v in (("Star Wars™: Unlimited - Icons Booster Pack", "", "starwars"), ("OP-18 The Dominance of God – Booster Box (JP)", "Booster Box|Bandai Namco", "onepiece"), ("EB-05 Heroines Edition Vol. 2 – Booster Pack (ENG)", "", "onepiece"),
+                             ("Gundam Card Game EB01 Booster", "", "gundam"), ("Raging Roar (FB03) Booster Pack", "", "dragonball"), ("Lorcan: Ursula's Return Booster Pack", "", "lorcana"), ("Secrets of Strixhaven Play Booster Pack", "", "magic"),
+                             ("Palworld – Dawn of Palpagos Booster Pack", "Bushiroad", "palworld"), ("KAYOU Naruto: Smriti Collectible Cards Booster", "", "naruto"), ("Cyberpunk TCG Welcome to Night City Booster", "", "cyberpunk"), ("Cyberpunk Red Dice Set: Wet Work", "", ""),
+                             ("Sorcery: Contested Realm TCG - Booster Box", "", "ovriga"), ("Hololive: Volume Vortex Booster Display", "", "ovriga"), ("Battle Spirits Saga: Forbidden Magic [ST04] - Starter Deck Yellow", "Magic", "ovriga"), ("Attack of the Vine Sleeved Booster Pack", "", "lorcana"), ("Topps Merlin Chrome Booster", "", ""), ("Delta Reign Booster Bundle", "", "")):
+            self.assertEqual(spel.vilket(namn, kat), v, namn)
+        for n in ("Magic Final Fantasy Limit Break Commander Deck", "Magic Final Fantasy Commander Deck - Counter Blitz", "Flesh and Blood TCG: Monarch, 1 paket", "Magic The Gathering: Star Trek Draft Night (12 Packs)", "Edge of Eternities Commander Deck - Counter Intelligence", "Dragon Ball Super: Masters Ultra Bout #7 (B34) Booster Display", "Shadowverse Evolve: Starter Deck - #3 Mysteries"):
+            self.assertTrue(spel.duger(n), n)
+        for n in ("Blue-Eyes White Dragon SKE-001 – Starter Deck: Kaiba", "Dragon Ball Z 3D-skumclips för väskor display", "TcgLab Premium Protective Case for One Piece Booster Box", "Q, Stacking the Deck (165) - TRK", "2 PIECE SLIDER BOX - 25 COUNT", "Magic Christmas Chaos Draft Night Torsdag - 300 kr Betalas på plats", "Luffy #112 starter"):
+            self.assertFalse(spel.duger(n), n)
+        self.assertEqual(spel.kortnamn("ovriga", "Altered TCG: Trial by Frost Booster"), "Altered TCG: Trial by Frost Booster")
+        self.assertEqual(spel.kortnamn("palworld", "Palworld: Dawn of Palpagos Booster Box"), "Dawn of Palpagos Booster Box")
+
+    def test_namnet_stadas(self):
+        self.assertEqual([spel.kortnamn("magic", n) for n in ("Magic The Gathering | Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Magic: The Gathering - Star Trek Play Booster")] + [spel.kortnamn("yugioh", "Yu\u2011Gi\u2011Oh! TCG - Amazing Defenders - Booster")], ["Star Trek Bundle (engelsk)", "Magic 2013 Booster Pack", "Star Trek Play Booster", "Amazing Defenders - Booster"])
+        kort = lambda n: f"<div><a href='/p/x'><h3>{n}</h3></a><p>1 899 kr</p><p>Köp</p></div>"
+        b = {**B["packdrop"], "lank": "^/p/"}
+        for n, v in (("30th Celebration Elite Trainer Box 1 899 kr", "30th Celebration Elite Trainer Box"), ("Ultra Premium Collection: Day 4 999 kr", "Ultra Premium Collection: Day"), ("Venusaur EX Premium Collection | VB-EX-PC-001", "Venusaur EX Premium Collection"), ("Scarlet & Violet 151 Booster", "Scarlet & Violet 151 Booster")):
+            self.assertEqual([x["namn"] for x in vakt.varor_html(kort(n), b).values()], [v])
+
+    def test_felmarkt_lada(self):
+        """Butiken kallar ett paket för 89 kr "booster box". Det skulle se ut som ett jättefynd."""
+        rad = lambda n, p, **k: {"namn": n, "bild": "", "pris": p, "lager": True, "url": "u" + n + p, **k}
+        b = B["kortarkivet"]
+        self.assertEqual([x["namn"] for x in vakt.i_lager(b, dict(enumerate([rad("Mega Brave Booster Box", "89 kr"), rad("Mega Brave Booster Box", "899 kr"), rad("Mega Brave Booster Pack", "39 kr"), rad("One Piece OP-16 Booster Box", "99 kr", spel="onepiece")])))],
+                         ["Mega Brave Booster Box", "Mega Brave Booster Pack"])
+
+    def test_tyst_lista(self):
+        """När listan inte säger något om lagret får varan inte visas förrän dess egen sida är läst."""
+        rad = lambda n: {"namn": f"Booster {n}", "pris": "89 kr", "lager": True, "flera": False, "url": f"https://x.se/{n}"}
+        sida = '<script type="application/ld+json">{"@type":"Offer","price":"89.00","priceCurrency":"SEK","availability":"InStock"}</script>'
+        for tyst, vantat in ((True, None), (False, True)):
+            varor = {n: rad(n) for n in range(80)}
+            vakt.redda_priser(varor, {}, lambda u, *_: sida, 1e9, vila=0, lita=True, tyst=tyst)
+            self.assertEqual([varor[0]["lager"], varor[79]["lager"]], [True, vantat])
+
+    def test_pokemon_utan_ordet(self):
+        """Många butiker skriver bara setets namn. Kända set räcker, men inget annat kortspel får smyga med."""
+        b = {"bara": "pok[eé]mon"}
+        for n in ("Delta Reign Booster Bundle", "Scarlet & Violet Base Booster Pack", "Gem Pack Vol. 7 Booster pack (Kinesisk)", "151C: Collect 151 Jumbo Journey Booster Box (CHN)", "Black bolt booster pack (S-Chinese)"):
+            self.assertTrue(vakt.pokemon(b, n, "Booster Pack"), n)
+        for n, g in (("OP-16 Booster Pack: The Time of Battle", ""), ("Naruto Mythos Booster Pack", ""), ("Topps Perfect Order Booster", "Topps"), ("Attack of the Vine Sleeved Booster Pack", ""), ("Delta Reign Charizard ex 199/165", ""), ("Secrets of Strixhaven Play Booster Pack", "")):
+            self.assertFalse(vakt.pokemon(b, n, g), n)
+
+    def test_filtren_slapper_fram(self):
+        ja = lambda n: bool(vakt.MED.search(n)) and not vakt.UTAN.search(n)
+        for n in ("Delta Reign Sleeved Booster Pack", "30th Celebration Binder Collection", "Mega Lucario ex League Battle Deck", "Chasing Glory Together Jumbo Booster Box (6 Pack) (CH)", "MEGA Starter Set ex Eevee ex (JP)", "30th Celebration Card Set First Partner Gen 9 (JPN)", "Paldea Evolved Fun Pack",
+                  "Black Bolt & White Flare Card File Set (Japansk)", "Stellar Crystal Coin Set (Kinesisk)", "Super-Premium-samlingsbox", "Storm Emeralda (M6) – japanskt paket", "30th Celebration Figure Collection Mew", "30th Celebration Classic Collection Booster"):
+            self.assertTrue(ja(n), n)
+        for n in ("Booster-prenumeration Pokémon Asien Stor", "Card Sleeves 65-pack box", "9-Pocket Pro Binder box", "Lapras Jumbo Card box", "Holly Box Gardevoir Light Up Figure", "Zacian V 138/202 Holo – 30th Celebration – Classic Collection", "Laliga mega tin", "Hot wheels booster", "PET-skydd för Booster Box, 10-pack",
+                  "Delta Reign 24 Sleeved Booster Case", "Regionals League Cup box", "Crobat G – 30th Celebration: Classic Collection 47"):
+            self.assertFalse(ja(n), n)
+        self.assertEqual([vakt.typ(n) for n in ("30th Celebration Card Set", "MEGA Starter Set ex", "Chasing Glory Together Jumbo Booster Box", "Delta Reign Sleeved Booster Pack")], ["ovrigt", "ovrigt", "display", "booster"])
 
     def test_bara_oppnade_paket(self):
         for namn in ("One Piece Card Game: OP05 Booster Pack", "Yu-Gi-Oh! Dark World Structure Deck", "Lorcana Hyperia City Illumineer's Trove", "Disney Lorcana – Single-Player Starter Deck", "Magic Commander Deck", "Riftbound Proving Grounds"):
@@ -141,7 +195,7 @@ class Lasa(unittest.TestCase):
     def test_shopify(self):
         p = lambda t, a, ven="Pokémon": {"title": t, "handle": t.lower().replace(" ", "-"), "vendor": ven, "variants": [{"available": a, "price": "89.00"}]}
         ld = '<script type="application/ld+json">{"@type":"Offer","price":"89.00","priceCurrency":"SEK"}</script>'
-        sidor = {1: [p("Lost Thunder Booster Pack", True), p("Seto Kaiba Structure Deck", True, "Yu-Gi-Oh!")], 2: [p("Pitch Black Booster Bundle", False)]}
+        sidor = {1: [p("Lost Thunder Booster Pack", True), p("Seto Kaiba Structure Deck", True, "Yu-Gi-Oh!"), *(p(f"Gengar {n}", True) for n in range(200))], 2: [p("Pitch Black Booster Bundle", False)]}
         butik = lambda u: json.dumps({"products": sidor.get(int(u.split("page=")[1]), [])}) if "page=" in u else ld
         v = vakt.skanna(B["tcgstore"], butik, 0)
         with self.assertRaisesRegex(vakt.Fel, "kronor"):
@@ -152,11 +206,32 @@ class Lasa(unittest.TestCase):
                          [("Lost Thunder Booster Pack", "89 kr", True), ("Pitch Black Booster Bundle", "89 kr", False)])
 
     def test_sf(self):
-        rot = "/sv/spel/samlarkortspel-tcg-ccg/pokemon-trading-card-game/"
-        html = f"<div><a href='{rot}750948/pokemon-tcg-delta-reign-elite-trainer-box'><h3>Pokemon TCG: Delta Reign Elite Trainer Box</h3><p>999 kr</p><p>Säljs endast i butik</p></a></div>" \
-               f"<div><a href='{rot}752153/pokemon-tcg-mini-tin-box'><h3>Mini Tin Box</h3><p>239 kr</p><p>Kommande</p></a></div>"
-        v = vakt.skanna(B["sfbok"], lambda u: html, 0)
-        self.assertEqual([(x["namn"], x["lager"]) for x in v.values()], [("Delta Reign Elite Trainer Box", True), ("Mini Tin Box", False)])
+        """Listan har antalet på nätet ("1") och i var och en av de fyra butikerna. S010 är Stockholm, S020 Malmö, S030 Göteborg och S040 Linköping."""
+        vara = lambda nr, namn, pris, lager, kommande=False: ({"displayName": namn, "slug": "x", "skuCode": nr, "price": {"currency": "SEK", "bestPriceInclVat": pris}, "isUpcoming": kommande,
+                                                               "warehouseInventories": [{"warehouseCode": k, "quantity": n} for k, n in lager.items()]})
+        varor = [vara("746890", "Pokemon TCG: Ninja Spinner M4 Booster - Japansk", 95, {"S010": 15, "S030": 2}), vara("746891", "Pokemon TCG: Munikis Zero M3 Booster", 75, {"1": 14}), vara("1", "Pokemon TCG: Flowing Fists Booster", 95, {"1": 5}, True),
+                 vara("742365", "MTG: The Last Airbender - Play Booster", 99, {"1": 13, "S020": 26}), vara("9", "Pokemon plansch", 99, {"1": 3})]
+        bas = "/sv/spel/samlarkortspel-tcg-ccg/"
+        html = "".join(f'<a href="{bas}hylla/{v["skuCode"]}/x">x</a>' for v in varor[:4]) + "<script>self.__next_f.push([1," + json.dumps("5:" + json.dumps({"variants": varor}, separators=(",", ":"))) + "])</script>"
+        def h(u):
+            if "page=1" not in u: raise vakt.urllib.error.HTTPError(u, 404, "", {}, None)
+            return html
+        self.assertEqual({v["namn"]: (v["pris"], v["lager"]) for v in vakt.skanna(B["sfbok"], h, 0).values()},
+                         {"Ninja Spinner M4 Booster - Japansk": ("95 kr", False), "Munikis Zero M3 Booster": ("75 kr", True), "Flowing Fists Booster": ("95 kr", False)})
+        v = vakt.skanna(B["sfbokbutik"], h, 0)
+        self.assertEqual([(x["hus"], x["stad"], x["fa"]) for x in v.values() if x["lager"]], [("Stockholm Gamla stan (SF)", "Stockholm", False), ("Göteborg Kungsgatan (SF)", "Göteborg", True)])
+        x, = vakt.i_lager(B["sfbokbutik"], v)
+        self.assertEqual((x["hus"], sorted(x["stader"]), x["url"]), ({"Stockholm Gamla stan (SF)": 2, "Göteborg Kungsgatan (SF)": 1}, ["Göteborg", "Stockholm"], "https://www.sfbok.se" + bas + "hylla/746890/x"))
+        b = {**B["sfbokbutik"], "spel": True, "kollektioner": {"": ""}}
+        self.assertEqual([(x["spel"], x["hus"]) for x in vakt.skanna(b, h, 0).values() if x["lager"]], [("magic", "Malmö Södra Förstadsgatan (SF)")])
+
+    def test_butikens_egen_lagermarkning(self):
+        """Bangerpack visar köpknappen på allt men skriver lagret i varans ruta."""
+        ruta = lambda n, l: f"<div data-lager='{l}'><a href='/pokemon/x/{n}'><h3>{n}</h3></a><p>149 kr</p><p>Köp</p><p>Bevaka</p></div>"
+        v = vakt.skanna(B["bangerpack"], lambda u: ruta("Lost Origin Booster", "slut") + ruta("Delta Reign Booster", "i-lager"), 0)
+        self.assertEqual([x["lager"] for x in v.values()], [False, True])
+        sankt = "<div><a href='/pokemon-tcg-x' title='Pokémon TCG: Pitch Black - Elite Trainer Box'>bild</a><h4>Sänkt pris</h4><p>799 kr</p><p>Köp</p></div>"
+        self.assertEqual([x["namn"] for x in vakt.varor_html(sankt, B["wobg"]).values()], ["Pokémon TCG: Pitch Black - Elite Trainer Box"])
 
     def test_ahlens(self):
         p = "/produkter/barn/pokemon-me05-booster-97bd"
@@ -248,7 +323,7 @@ class Lasa(unittest.TestCase):
         html = "<a href='/pokemon/booster-pack'>Booster Pack</a><div><a href='/pokemon/booster-pack/dr'>Delta Reign Booster Pack</a> 79 kr I lager.</div><div><a href='/pokemon/booster-box/sc'>Stellar Crown Booster Box</a> Ej i lager</div>"
         self.assertEqual([x["lager"] for x in vakt.skanna(B["shinycards"], lambda u: html, 0).values()], [True, False])
         html = "<a href='/pokemon/singles/x'>Gengar</a> <div><a href='/alla-produkter/bb'>30th Booster Bundle</a> 879 kr</div>"
-        self.assertEqual([x["lager"] for x in vakt.skanna(B["swepoke"], lambda u: html, 0).values()], [True])
+        self.assertEqual([x["lager"] for x in vakt.skanna({**B["swepoke"], "typ": "lista"}, lambda u: html, 0).values()], [True])
 
     def test_verkliga_fel(self):
         html = "<div style='background-image:url(/b.jpg)'><a href='/pokemon/tins/m'>Mega Ex Tin Summer 2026</a> 399 kr</div>"
@@ -261,8 +336,9 @@ class Lasa(unittest.TestCase):
         self.assertEqual((x["namn"], x["pris"]), ("Pokemon Center Booster Box", "10 500 kr"))
         besokt = []
         d = lambda u: besokt.append(u) or json.dumps({"products": [] if "page=2" in u else [{"title": "Booster " + u.split("/")[4], "handle": u.split("/")[4], "variants": []}]})
-        self.assertEqual(len(vakt.skanna(B["dragonslair"], d, 0)), 4)
-        self.assertEqual(len(besokt), 8)
+        hyllor = len(B["dragonslair"]["kollektioner"])
+        self.assertEqual(len(vakt.skanna({**B["dragonslair"], "vila": 0}, d, 0)), hyllor)
+        self.assertEqual(len(besokt), hyllor)  # en sida som inte är full är den sista, då räcker ett besök per hylla
 
     def test_tom_sida_ar_fel(self):
         with self.assertRaises(vakt.Fel):
@@ -296,7 +372,7 @@ class Jamfora(unittest.TestCase):
         sidor = {"a": ld("49.00", "InStock"), "b": ld("99", "OutOfStock"), "c": "ingen info", "d": "ingen info"}
         v = [{"namn": n, "pris": "59 kr", "url": n, "flera": n == "d"} for n in "abcde"]
         self.assertEqual([(x["namn"], x["pris"]) for x in vakt.bekrafta(B["shinycards"], v, sidor.__getitem__, 0)], [("a", "49 kr"), ("c", "59 kr"), ("d", "")])  # e gick inte att kolla, då väntar larmet
-        self.assertEqual([x["namn"] for x in vakt.bekrafta(B["sfbok"], v[:2], sidor.__getitem__, 0)], ["a", "b"])
+        self.assertEqual([x["namn"] for x in vakt.bekrafta({**B["sfbok"], "typ": "lista"}, v[:2], sidor.__getitem__, 0)], ["a", "b"])
 
     def test_hela_korningen(self):
         """Obekräftat larmar inte utan prövas igen, ändrade inställningar larmar inte alls, och felaktiga gamla larm rensas."""
