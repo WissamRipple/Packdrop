@@ -76,6 +76,10 @@ try{
   ok(await until(()=>js("JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"'&&t.l==='finns')"),30000),'tipset sparades och kom tillbaka från databasen: '+await js("document.querySelector('#notis')?.textContent"));await sleep(1500);pic('2m-tack');
   await js("Telefon.angraTips('"+nord[0]+"','pokemon')");
   ok(await until(()=>js("!JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"')"),30000),'tipset togs bort igen');
+  // Samma sak med ett av de nyare kortspelen. Databasen tar emot högst ett tips var tionde sekund.
+  await sleep(11000);await js("tipsSvar&&Telefon.tipsa('"+nord[0]+"','palworld','finns','[\"booster\"]')");
+  ok(await until(()=>js("JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"'&&t.s==='palworld')"),30000),'Spana tar emot tips om Palworld');
+  await js("Telefon.angraTips('"+nord[0]+"','palworld')");await until(()=>js("!JSON.parse(Telefon.tips()).tips.some(t=>t.m&&t.b==='"+nord[0]+"')"),30000);
   adb('shell','am','start','-n',P+'/.MainActivity','--es','flik','lager');ok(await until(()=>js("!document.querySelector('#f-lager').hidden"),8000),'en notis kan öppna rätt flik');
   await js("document.querySelector('[data-f=jakt]').click()");await sleep(500);
   await js("document.querySelector('#testa').click()");

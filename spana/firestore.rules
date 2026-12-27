@@ -11,7 +11,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['butik', 'spel', 'lage', 'varor', 'tid']) && d.keys().hasAll(['butik', 'spel', 'lage', 'varor', 'tid'])
         && d.tid == request.time
         && d.butik is string && d.butik.matches('^[a-z][a-z0-9]{1,13}$')
-        && d.spel in ['pokemon', 'onepiece', 'weiss', 'lorcana', 'yugioh', 'magic', 'digimon', 'dragonball', 'riftbound', 'starwars', 'gundam', 'unionarena', 'finalfantasy', 'fab', 'annat']
+        && d.spel in ['pokemon', 'onepiece', 'weiss', 'lorcana', 'yugioh', 'magic', 'digimon', 'dragonball', 'riftbound', 'starwars', 'gundam', 'unionarena', 'finalfantasy', 'fab', 'palworld', 'naruto', 'cyberpunk', 'ovriga', 'annat']
         && d.lage in ['finns', 'lite', 'slut']
         && d.varor is list && d.varor.size() <= 5 && d.varor.hasOnly(['booster', 'etb', 'display', 'lek', 'ovrigt']);
     }
