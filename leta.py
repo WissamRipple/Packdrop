@@ -1,15 +1,8 @@
 import sys,re,json,time
 sys.path.insert(0,'vakt')
 import vakt
-from concurrent.futures import ThreadPoolExecutor
-S={'whp':['https://www.webhallen.com/api/product/404551','https://www.webhallen.com/api/product/404538','https://www.webhallen.com/robots.txt','https://www.webhallen.com/api/productdiscovery/search/pokemon?page=1&touchpoint=DESKTOP&totalProductCountSet=true'],
-'alf':['https://alphaspel.se/1762-pokemon-tcg/?page=3','https://alphaspel.se/1762-pokemon-tcg/?page=4','https://alphaspel.se/1762-pokemon-tcg/?page=5','https://alphaspel.se/4544-star-wars-unlimited-ccg/','https://alphaspel.se/7964-riftbound-league-of-legends-tcg/'],
-'bang':['https://bangerpack.se/robots.txt','https://bangerpack.se/pokemon/delta-reign'],
-'nordictcg':['https://nordictcg.se/robots.txt','https://nordictcg.se/']}
-def en(x):
-    id,us=x
-    for i,u in enumerate(us):
-        try:t=vakt.hamta(u);open(f'ut/{id}_{i}.html','w').write(t);print(id,i,len(t),u,flush=True)
-        except Exception as e:print(id,i,'FEL',e,u,flush=True)
-        time.sleep(2.5)
-with ThreadPoolExecutor(12) as p:list(p.map(en,S.items()))
+S=['https://alphaspel.se/1762-pokemon-tcg/353259-pokemon-tcg-mega-evolution-pitch-black-booster-pack','https://alphaspel.se/4544-star-wars-unlimited-ccg/366167-star-wars-unlimited-legacy-of-skywalker-booster-pack','https://alphaspel.se/1762-pokemon-tcg/','https://alphaspel.se/1760-magic-the-gathering/?page=2','https://alphaspel.se/1760-magic-the-gathering/','https://alphaspel.se/1762-pokemon-tcg/?page=2','https://alphaspel.se/3959-one-piece-card-game/','https://alphaspel.se/1763-yu-gi-oh/?page=2']
+for i,u in enumerate(S):
+    try:t=vakt.hamta(u);open(f'ut/a_{i}.html','w').write(t);print(i,len(t),u,vakt.fakta(t))
+    except Exception as e:print(i,'FEL',e,u)
+    time.sleep(2)
