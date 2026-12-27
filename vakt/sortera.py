@@ -14,7 +14,7 @@ Forbidden Light|Ultra Prism|Crimson Invasion|Shining Legends|Burning Shadows|Gua
 FLER = """30th Celebration|Black Bolt|White Flare|151|First Partner|Storm Emeralda|Abyss Eye|Aura Seeker|Ninja Spinner|Munikis Zero|Nihil Zero|Mega Dream|Inferno X|Mega Brave|Mega Symphonia|Glory of Team Rocket|Battle Partners
 Heat Wave Arena|Terastal Festival|Super Electric Breaker|Paradise Dragona|Stellar Miracle|Night Wanderer|Mask of Change|Crimson Haze|Cyber Judge|Wild Force|Shiny Treasure|Future Flash|Ancient Roar|Raging Surf
 Ruler of the Black Flame|Snow Hazard|Clay Burst|Triplet Beat|VSTAR Universe|Paradigm Trigger|Incandescent Arcana|Lost Abyss|Dark Phantasma|Space Juggler|Time Gazer|Battle Region|Star Birth|VMAX Climax|Eevee Heroes
-Terastal Grand Gathering|Gem Pack|Dark Crystal Blazing|Stellar Crystal""".replace("\n", "|").split("|")
+Terastal Grand Gathering|Gem Pack|Dark Crystal Blazing|Stellar Crystal|Chasing Glory Together|Blade Awakening|Brilliant Fantasy|Triple Beat|Fearless Terastal""".replace("\n", "|").split("|")
 SERIER = ["Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon"]  # också namnet på seriens första set
 KODER = {"me02": "Phantasmal Flames", "me2.5": "Ascended Heroes", "me025": "Ascended Heroes", "me03": "Perfect Order", "me04": "Chaos Rising", "me05": "Pitch Black", "me06": "Delta Reign",
          "sv02": "Paldea Evolved", "sv03": "Obsidian Flames", "sv04": "Paradox Rift", "sv4.5": "Paldean Fates", "sv05": "Temporal Forces", "sv06": "Twilight Masquerade", "sv6.5": "Shrouded Fable",
@@ -45,6 +45,16 @@ def monster(namn):
 
 
 _ENG, _FLER, _SERIER = ([(n, monster(n)) for n in sorted(l, key=len, reverse=True)] for l in (ENG, FLER, SERIER))
+
+
+# Namn på set som andra också använder. De räcker inte för att veta att det är Pokémon.
+_VANLIGA = {"Celebrations", "Team Up", "Battle Partners", "151", "First Partner", "Lost Thunder"}
+
+
+def kant_set(namn):
+    """Står ett av Pokémons egna set i namnet?"""
+    s = enkel(namn)
+    return any(m.search(s) for n, m in _ENG + _FLER + _SERIER if n not in _VANLIGA) or bool(re.search(r"\bcsv\d|\bcbb\d|\bcollect 151|\b151 ?c\b|\bstorm es?meralda|\bblue sky stream|\bfusion arts|\bscarlet ex\b|\bviolet ex\b|\binferno ?x\b|\bshiny star v\b|\bazure shadow|\btemporal forcess", s))
 
 
 def tolka(namn):

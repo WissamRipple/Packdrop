@@ -7,28 +7,36 @@ import re
 import sortera
 
 # id, namn i appen, hur det syns i varans namn, hur det syns i butikens kategori eller märke
-SPEL = [("magic", "Magic", r"\bmagic\b|\bmtg\b", r"\bmagic\b|\bmtg\b"), ("onepiece", "One Piece", r"\bone ?piece\b", r"one ?piece (tcg|card game|booster|starter)|^one ?piece$"),
-        ("weiss", "Weiss Schwarz", r"\bwei(ss|ß) ?-?schwart?z", r"\bwei(ss|ß) ?-?schwart?z"), ("lorcana", "Lorcana", r"\blorcana\b", r"\blorcana\b"),
+SPEL = [("magic", "Magic", r"^(?!.*(battle spirits|little pony)).*\bmagic\b|\bmtg\b", r"\bmagic\b|\bmtg\b"), ("onepiece", "One Piece", r"\bone ?piece\b", r"one ?piece (tcg|card game|booster|starter)|^one ?piece$"),
+        ("weiss", "Weiss Schwarz", r"\bwei(ss|ß) ?-?schwart?z", r"\bwei(ss|ß) ?-?schwart?z"), ("lorcana", "Lorcana", r"\blorcana?\b", r"\blorcana?\b"),
         ("yugioh", "Yu-Gi-Oh!", r"\byu-?gi-?oh\b|\bygo\b", r"\byu-?gi-?oh\b|\bygo\b"), ("riftbound", "Riftbound", r"\briftbound\b", r"\briftbound\b"),
-        ("starwars", "Star Wars Unlimited", r"\bstar wars:? ?-? ?unlimited\b|\bswu\b", r"\bstar wars:? ?-? ?unlimited\b"),
+        ("starwars", "Star Wars Unlimited", r"\bstar wars\W*unlimited\b|\bswu\b", r"\bstar wars\W*unlimited\b"),
         ("dragonball", "Dragon Ball", r"\bdragon ?ball\b", r"\bdragon ?ball (super|card|tcg)"), ("digimon", "Digimon", r"\bdigimon\b", r"\bdigimon (tcg|card game|booster|starter)"),
         ("gundam", "Gundam", r"\bgundam (cg|tcg|card|assemble|gd|st)|\bgundam\b.*\b(gd|st)-?\d\d", r"\bgundam (cg|tcg|card|booster|starter)"),
         ("finalfantasy", "Final Fantasy", r"\bfinal fantasy (tcg|trading card)|\bfftcg\b", r"\bfinal fantasy (tcg|trading card)"), ("fab", "Flesh and Blood", r"\bflesh (and|&|och) blood\b", r"\bflesh (and|&|och) blood\b"),
-        ("unionarena", "Union Arena", r"\bunion arena\b", r"\bunion arena\b")]
+        ("unionarena", "Union Arena", r"\bunion arena\b", r"\bunion arena\b"),
+        ("palworld", "Palworld", r"\bpalworld\b", r"\bpalworld\b"), ("naruto", "Naruto", r"\bnaruto\b", r"\bnaruto (mythos|kayou|tcg)|kayou naruto"),
+        ("cyberpunk", "Cyberpunk", r"\bcyberpunk\b(?!.*(dice|tärning))", r"\bcyberpunk (tcg|trading)"),
+        ("ovriga", "Fler kortspel", r"\baltered\b|\bsorcery\b|\bhololive\b|cardfight|\bshadowverse\b|\buniversus\b|my hero academia ccg|battle spirits|\bmetazoo\b|\bkeyforge\b|godzilla card game|\bhellbreak\b|echoes of astra|solo leveling|azuki tcg|detective conan|"
+                                    r"haiky[uū]+!* (tcg|card)|grand archive|my little pony.*(booster|deck|pack|box)|kayou|mission arena|\bufs\b|solforge|buddyfight|weiss blau|build divide|force of will|elestrals|k-?pop demon hunters?.*(booster|blister)|\bhro\b|nivel arena|world'?s monarchs|world of tanks: the card|transformers 3d battle|eternal struggle|\bvtes\b|lord of the rings (trading card|tcg)", r"\baltered\b|\bsorcery\b|\bhololive\b|cardfight|\bshadowverse\b|\buniversus\b|battle spirits|metazoo|keyforge")]
+# Koder och ord som bara ett spel använder. Används när inget spel står i vare sig namnet eller kategorin.
+_BARA_KOD = [("onepiece", re.compile(r"\b(op|eb|prb)-?\d\d\b", re.I)), ("dragonball", re.compile(r"\bfb-?\d\d\b", re.I)),
+        ("magic", re.compile(r"\b(play|draft|collector) boosters?\b|\bcommander deck\b|\bjumpstart booster|epilogue booster", re.I)),
+        ("lorcana", re.compile(r"attack of the vine|hyperia city|wilds unknown|azurite sea|archazia'?s island|ursula'?s return|into the ink|rise of the floodborn|reign of jafar|shimmering skies|whispers in the well", re.I))]
 NAMN = {id: namn for id, namn, *_ in SPEL}
 _I_NAMN = [(id, re.compile(m, re.I)) for id, _, m, _ in SPEL]
 _I_KAT = [(id, re.compile(m, re.I)) for id, _, _, m in SPEL]
-MED = re.compile(r"booster|\bdisplay|\bbundle\b|\bdeck|\bstarter|\btrove\b|\btins?\b|gift ?(set|box)|\bbox\b|collection|\bvault\b|pre-?release|proving grounds|\bblister|premium pack", re.I)
-UTAN = re.compile(r"sleeve(?!d)|playmat|spelmatt|\bmatta|\bmat\b|gosedjur|plush|pärm|album|portfolio|binder|blind ?box|toploader|deck ?box|deck ?boxar|deck (case|pro\b|protector|holder)|flip deck|leklåd|card ?box|storage|förvaring|"
+MED = re.compile(r"booster|\bdisplay|\bbundle\b|\bdeck|\bstarter|\btrove\b|\btins?\b|gift ?(set|box)|\bbox\b|collection|\bvault\b|pre-?release|proving grounds|\bblister|premium pack|draft night|battle set|expansion (set|pack)|card pack|startpaket|starter kit|\bprecon|\b1 paket\b|\(\d+ packs?\b|core set", re.I)
+UTAN = re.compile(r"sleeve(?!d| pack\))|playmat|spelmatt|\bmatta|\bmat\b|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind ?box|toploader|deck ?box|deck ?boxar|deck (case|pro\b|protector|holder)|flip deck|leklåd|card ?box|storage|förvaring|"
                   r"akryl|acrylic|protector|magnet|badge|monopol|lego\b|nyckelring|key ?(ring|chain)|figur|funko|banpresto|statue?y?\b|tote|väska|\bmugg|\bskål|\bmanga\b|\bbok\b|\bvol(ym)?\.? ?\d+ \(manga|pussel|puzzle|"
-                  r"ultimate guard|ultra ?pro\b|gamegenic|dragon shield|\(kopia\)|\bkopia av\b|\breverse\b|\bfoil (singel|single)|öppnas live|live ?break|\bbreak\b|spot i|biljett|turnering|\bevent\b|inträde|mystery|löskort|\bsingel(kort)?\b|\bsingles\b|single card|"
-                  r"\b(psa|bgs|cgc|rauk) ?\d|gradera|graded|#\d+|\b\d{1,3}/\d{2,3}\b|\b(op|eb|st|prb|gd|bt|ex|fb)-?\d\d-\d{3}\b|display case|\b(box|inner) case\b|\bcase \(|sealed case|\bcase$|\btom(t|ma)?\b|\bempty\b|"
+                  r"ultimate guard|ultra ?pro\b|gamegenic|dragon shield|\(kopia\)|\bkopia av\b|\breverse\b|\bfoil (singel|single)|öppnas live|live ?break|(?<!limit )\bbreak\b|spot i|prenumeration|bukett|skumclips|gelpenn|väskor|protective|protection|skyddsfick|biljett|turnering|\bevent\b|inträde|\bticket|(?<!true )mystery|candle|one-?touch|slider|\b\d+ ?ct\b|\d+ count\b|cardbox|fold-out|\(\d{1,3}\) - [a-z0-9]{3}$|löskort|\bsingel(kort)?\b|\bsingles\b|single card|"
+                  r"\b(psa|bgs|cgc|rauk) ?\d|gradera|graded|#\d\d+|^(?!.*(booster|starter)).*#\d|\b\d{1,3}/\d{2,3}\b|\b(op|eb|st|prb|gd|bt|ex|fb)-?\d\d-\d{3}\b|display case|\b(box|inner) case\b|\bcase \(|sealed case|\bcase$|\btom(t|ma)?\b|\bempty\b|"
                   r"tärning|\bdice\b|\btokens?\b|minatyr|miniature|\bttrpg\b|\brpg\b|rollspel|brädspel|sällskapsspel|labyrinth|\bkinder\b|godis|tamagotchi|plånbok|poster|affisch|klistermärk|sticker|t-shirt|klocka|"
-                  r"damaged|skadad|begagnad|\bpromo ?(kort|card)|\bpokemon\b|pokémon|topps|panini|hockey|fotboll|\bdon!! card|\bdivider|gatherer.?s tavern|domaru|millen+ium items|coin (set|collection)|counter\b(?!.*(deck|booster))|life ?pad|händelse", re.I)
+                  r"damaged|skadad|begagnad|\bpromo ?(kort|card)|\bpokemon\b|pokémon|topps|panini|hockey|fotboll|\bdon!! card|\bdivider|gatherer.?s tavern|domaru|millen+ium items|coin (set|collection)|^(?!.*(deck|booster)).*counter\b|\b[a-z0-9]{2,5}-(en|jp|de|se)?\d{3}\b|life ?pad|händelse", re.I)
 
 
 # Andra kortserier som ibland ligger i fel kategori hos butiken. Då räcker inte kategorin.
-_ANNAT = re.compile(r"altered|sorcery|palworld|naruto|cyberpunk|topps|panini|universus|kayou|lamincard|hololive|vanguard|shadowverse|godzilla|keyforge|grand archive|adrenalyn|match attax", re.I)
+_ANNAT = re.compile(r"altered|sorcery|palworld|naruto|cyberpunk|topps|panini|universus|kayou|lamincard|hololive|vanguard|shadowverse|godzilla|keyforge|grand archive|adrenalyn|match attax|upper deck|donruss|brainrot|hot wheels|\bfifa\b|\bnhl\b|sportzoo", re.I)
 
 
 def vilket(namn, kategori=""):
@@ -36,7 +44,7 @@ def vilket(namn, kategori=""):
     traff = next((id for id, m in _I_NAMN if m.search(namn)), "")
     if traff or _ANNAT.search(namn):
         return traff
-    return next((id for id, m in _I_KAT if any(m.search(k.strip()) for k in kategori.split("|"))), "")
+    return next((id for id, m in _I_KAT if any(m.search(k.strip()) for k in kategori.split("|"))), "") or next((id for id, m in _BARA_KOD if m.search(namn) and MED.search(namn)), "")
 
 
 def duger(namn):
@@ -53,8 +61,10 @@ def typ(namn):
 def kortnamn(spel, namn):
     """Spelets namn och tillverkarens tillägg tas bort först i namnet, det står redan ovanför varan."""
     m = {"magic": r"magic:? ?-? ?(the gathering)?|mtg", "onepiece": r"one ?piece", "weiss": r"wei(?:ss|ß) ?-?schwart?z", "lorcana": r"disney lorcana|lorcana", "yugioh": r"yu-?gi-?oh!?|ygo",
-         "riftbound": r"riftbound(:? league of legends)?|league of legends:? riftbound", "starwars": r"star wars:? ?-? ?unlimited|swu", "dragonball": r"dragon ?ball", "digimon": "digimon", "gundam": "gundam",
-         "finalfantasy": r"final fantasy|fftcg", "fab": r"flesh (?:and|&|och) blood", "unionarena": "union arena"}[spel]
+         "riftbound": r"riftbound(:? league of legends)?|league of legends:? riftbound", "starwars": r"star wars\W*unlimited|swu", "dragonball": r"dragon ?ball", "digimon": "digimon", "gundam": "gundam",
+         "finalfantasy": r"final fantasy|fftcg", "fab": r"flesh (?:and|&|och) blood", "unionarena": "union arena", "palworld": "palworld", "naruto": "naruto", "cyberpunk": "cyberpunk"}.get(spel)
+    if not m:  # under Fler kortspel måste spelets namn stå kvar
+        return namn.strip()
     ut = re.sub(rf"^(?:{m})(?![a-z])(?:[\s:–-]*(?:tcg|ccg|cg|card game|trading card game)\b)?[\s:,–-]*", "", namn.strip(), flags=re.I).strip()
     ut = ut[:1].upper() + ut[1:] if len(ut) > 5 else namn.strip()
     return " ".join(o if re.search(r"\d", o) else o.capitalize() for o in ut.split()) if ut.isupper() else ut
