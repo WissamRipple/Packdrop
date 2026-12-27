@@ -36,7 +36,7 @@ PAUS = 6 * 3600      # samma vara larmar högst så här ofta (sekunder)
 GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas dess varor inte längre
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
-FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
+FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044", "cdon-1798370896"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
@@ -430,8 +430,10 @@ def varor_sf(text, b, andra=False, tvinga=""):
 
 def rad_shopify(p, rot):
     finns = [v for v in p["variants"] if v.get("available")]
-    pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
-    return {"namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "",
+    val = min(finns or p["variants"], key=lambda v: float(v.get("price") or 0), default={})
+    pris = val.get("price")
+    return {**({"vid": val["id"]} if val.get("id") else {}),  # varans nummer, så att korgen kan fylla butikens egen varukorg
+            "namn": p["title"], "bild": next((i["src"] for i in p.get("images") or [] if i.get("src", "").startswith("https://")), ""), "pris": kronor(float(pris)) if pris and float(pris) else "",
             "lager": bool(finns) and not SLUT.search(p["title"]),  # förköp räknas inte som i lager
             "url": f"{rot}/products/{p['handle']}"}
 
@@ -668,6 +670,8 @@ def ett_larm(b, varor, nu):
 
 def felmarkt(v):
     """En hel booster box för under 150 kr är ett enda paket som butiken gett fel namn. Den visas inte, för den skulle se ut som ett fynd."""
+    if "//cdon.se/" in v["url"] and tal(v["pris"]) > 10000:
+        return True  # marknadsplatsens säljare kan sätta vilka priser som helst, 37 588 kr för en tin-display är inget erbjudande
     return 0 < tal(v["pris"]) < 150 and (spel.typ(v["namn"]) if v.get("spel") else typ(v["namn"])) == "display"
 
 
@@ -678,7 +682,7 @@ def i_lager(b, varor):
         if v["lager"] is not True or felmarkt(v):
             continue
         rad = ut.setdefault(v["url"], {**ett_larm(b, [v], 0)["varor"][0], "kr": tal(v["pris"]),
-                                       "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons"))})
+                                       "butik": b["namn"], "stader": list(b["stader"]), "nat": b["nat"], "annons": bool(b.get("annons")), **({"vid": v["vid"]} if v.get("vid") and "/products/" in v["url"] else {})})
         for stad in (v["stad"], *v.get("grann", [])) if v.get("stad") else ():
             if stad not in rad["stader"]:
                 rad["stader"].append(stad)
