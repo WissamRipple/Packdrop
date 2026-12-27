@@ -1,35 +1,54 @@
-import json,subprocess,sys,time,re
-sys.path.insert(0,'vakt')
-b=json.load(open('vakt/butiker.json'));alla=b
-b=[x for x in b if x['id'] in('lekiabutik','gekas','lekia','maxgaming')];json.dump(b,open('vakt/butiker.json','w'),ensure_ascii=False)
-def k(c):
-    r=subprocess.run(c,shell=True,capture_output=True,text=True);open('ut/kor.txt','a').write(c+'\n'+r.stdout[-6000:]+r.stderr[-2500:]+'\n')
-k('python vakt/vakt.py ut/data');k('python tester/kontroll.py ut/data/spelvaror.json 40')
-subprocess.run('mv ut/data/* ut/',shell=True)
-from vakt import hamta,varor_shopify
+import json,re,sys,time,collections,urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0,'vakt');import vakt,spel
 from bs4 import BeautifulSoup
-text=lambda h:re.sub(r'\s+',' ',BeautifulSoup(re.sub(r'(?is)<(script|style|noscript).*?</\1>','',h),'html.parser').get_text(' '))
-ut={}
-# Butikernas sidor: länkar och ett varukort, så att de går att ställa in
-SID={'pokefeds':['https://pokefeds.se/pokmon'],'pokekid':['https://pokekid.se/booster-packs','https://pokekid.se/'],'finesse':['https://finessetcg.se/pokemon'],'holovault':['https://holovault.se/'],'leksaksborgen':['https://www.leksaksborgen.se/sv/articles/1045/pokemon','https://www.leksaksborgen.se/sv/articles/169/samlarkort-och-tillbehor'],
-'leksakscity':['https://www.leksakscity.se/kategorier/pokemon'],'arcade':['https://arcadedreams.se/shop/samlarkortspel','https://arcadedreams.se/'],'hako':['https://hakotcg.se/'],'medvind':['https://medvindtcg.se/'],'boosters':['https://boosters.se/'],'elyx':['https://www.elyxtcg.se/'],'neuro':['https://neurotcg.se/'],'ekem':['https://ekemcards.se/'],
-'njorth':['https://njorthcardvault.se/'],'gzcards':['https://gzcards.se/'],'samlarverket':['https://samlarverket.com/booster-boxes'],'samlarprylar':['https://samlarprylar.nu/pokemon-kort/boxar'],'retro':['https://retrospelbutiken.se/'],'hobbyb':['https://hobbybutiken.com/'],'packpoke':['https://packpoke.se/'],'tcgbutik':['https://tcgbutik.se/'],'gimmick':['https://gimmick.se/'],'pennybridge':['https://pennybridgecollectibles.se/'],'bitzboxen':['https://bitzboxen.se/'],'melty':['https://melty.se/'],'norderian':['https://norderian.se/'],'spelinorr':['https://spelinorr.se/'],'tcgdeals':['https://tcgdeals.se/'],'mindstage':['https://mindstage.se/'],'gameshop':['https://gameshop.se/'],'collectorspoint':['https://collectorspoint.se/'],'spelkortsbutiken':['https://spelkortsbutiken.se/'],'hemmakvall':['https://www.hemmakvall.se/'],'ginza':['https://www.ginza.se/'],'alvglans':['https://alvglans.se/'],'dollarstore':['https://www.dollarstore.se/'],'kjell':['https://www.kjell.com/se/varumarken/pokemon'],'discshop':['https://www.discshop.se/'],'cdon':['https://cdon.se/'],'jollyroom':['https://www.jollyroom.se/'],'power':['https://www.power.se/'],'komplett':['https://www.komplett.se/'],'coop':['https://www.coop.se/'],'clas':['https://www.clasohlson.com/se/'],'biltema':['https://www.biltema.se/'],'mediamarkt':['https://www.mediamarkt.se/'],'br':['https://www.br-leksaker.se/'],'toysrus':['https://www.toysrus.se/'],'kandyz':['https://kandyz.se/'],'spelbutiken':['https://spelbutiken.se/'],'pressbyran':['https://www.pressbyran.se/']}
-for n,l in SID.items():
-    for u in l:
-        try:
-            h=hamta(u);s=BeautifulSoup(h,'html.parser');kr=[]
-            for e in s.find_all(string=re.compile(r'\d\s*(kr|SEK|:-)')):
-                p=e
-                for _ in range(7):
-                    p=p.parent
-                    if p is None:break
-                    a=p.find('a',href=True)
-                    if a and len(p.get_text(' ',strip=True))>12:kr.append([a['href'][:110],re.sub(r'\s+',' ',p.get_text(' ',strip=True))[:170]]);break
-                if len(kr)>5:break
-            ut[u]={'n':len(h),'titel':(s.title.get_text() if s.title else '')[:90],'kr':kr,'lankar':sorted({a['href'][:100] for a in s.find_all('a',href=True) if re.search(r'pok|samlarkort|tcg|kortspel|trading',a['href'],re.I)})[:22],'motor':[m for m in('shopify','woocommerce','quickbutik','abicart','wix','prestashop','magento','nyehandel','starweb','askas','jetshop','litium','lovable','next') if m in h.lower()]}
-        except Exception as e: ut[u]=str(e)[:160]
-        time.sleep(.3)
-for d in('hobbybutiken.com','hakotcg.se','medvindtcg.se','boosters.se','gimmick.se','melty.se','kandyz.se'):
-    try: ut['meta '+d]=hamta(f'https://{d}/meta.json')[:400]
-    except Exception as e: ut['meta '+d]=str(e)[:80]
-json.dump(ut,open('ut/sidor.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+D={'S':[('acotcg.se','ACO TCG'),('cardpoint.se','Cardpoint'),('mdcards.se','MDcards'),('nerdbutiken.se','Nerdbutiken'),('gamedungeon.se','Game Dungeon'),('cardhubsweden.se','CardHub Sweden'),('greenscards.se','Greenscards'),('nackasportscards.se','Nacka Sports Cards'),('4cards.se','4 Cards'),('pokedax.se','Pokedax'),('hobbybutiken.com','Hobbybutiken'),('cardberry.se','Cardberry'),('cardfreaks.se','Card Freaks'),('elitecard.se','Elitecard'),('kortkojan.se','Kortkojan'),('kortborsen.se','Kortbörsen'),('hobbyprofessorn.se','Hobbyprofessorn'),('goodpulls.se','Good Pulls'),('cardcottage.se','Card Cottage'),('cardbulk.se','Cardbulk'),('cardcastle.se','Card Castle'),('collectix.se','Collectix'),('drakendavids.se','Drakendavids'),('gimmick.se','Gimmick')],
+'W':[('rabtcg.se','RAB TCG'),('johtocards.se','Johtocards'),('korthajen.se','Korthajen'),('lekobusa.se','Lek och Busa'),('arkencollect.se','Arken Collect'),('kortstugan.se','Kortstugan'),('lekextra.se','Lekextra'),('www.candyplanet.se','Candy Planet'),('4nerds.se','4Nerds'),('www.3spel.se','3Spel'),('mindstage.se','Mindstage'),('geekz.se','Geekz'),('pokestasch.se','PokeStasch'),('cardvalleytcg.se','CardValley TCG'),('cardstalgia.se','CardStalgia')]}
+HB='sweden|/om|kontakt|kassa|konto|login|blog|nyhet|guide|villkor'
+H={'pokefeds.se':['/','/pokmon'],'pokekid.se':['/','/booster-packs','/boxar','/30th'],'finessetcg.se':['/','/pokemon'],'holovault.se':['/pokemonkort/','/pokemonkort/booster-packs/','/pokemonkort/booster-boxar/'],'www.leksaksborgen.se':['/sv/articles/169/samlarkort-och-tillbehor','/sv/articles/1045/pokemon'],'arcadedreams.se':['/shop/pokemon','/shop/tcg'],'spelbutiken.se':['/leksaker/spel/kortspel/'],'happycandy.se':['/samlarkort/','/samlarkort/pokemon/'],'lekochgott.se':['/','/varumarken/pokemon'],'geekbutiken.se':['/pokemon/'],'gaminghub.se':['/category/samlarkortspel','/category/pokemon'],'magicmick.se':['/','/magic-the-gathering/booster-boxes'],'www.kortlabbet.se':['/','/category/pokemon-engelska','/category/pokemon-japanska'],'holofever.se':['/'],'gameboard.se':['/'],'gamemaniacs.se':['/','/category/kortspel-2'],'www.hobbymaterial.se':['/v/pokemon'],'aaspel.se':['/','/kategori/tcg'],'korthamnen.se':['/','/one-piece/boosterboxar'],'buslabbet.se':['/pokemon/'],'cdon.se':['/leksaker/samlarkort/'],'hakotcg.se':['/'],'merlinsloot.se':['/butik/Pokemon-TCG-c191509099/'],'elliecollectables.se':['/'],'kortkammaren.se':['/'],'glitched.se':['/'],'kortboxen.se':['/'],'cardvilo.se':['/'],'lootboxen.se':['/'],'www.spelexperten.com':['/sallskapsspel/pokemon/','/leksaker/samlarkort-2/'],'gameshop.se':['/produkt-kategori/kortspel/','/attribute/brand/pokemon/'],'spelkortsbutiken.se':['/'],'jimsgames.se':['/'],'japanspelshop.se':['/'],'hobbytoys.se':['/'],'www.kjell.com':['/se/sok?query=pokemon'],'www.dollarstore.se':['/sok?q=pokemon','/search?q=pokemon'],'abcleksaker.se':['/sv/articles/839/kortspel'],'boardgamer.se':['/tcg/'],'lekliv.se':['/'],'www.coop.se':['/handla/sok/?q=pokemon'],'www.jollyroom.se':['/sok?q=pokemon'],'www.clasohlson.com':['/se/search?text=pokemon'],'www.lekextra.se':['/produkt-kategori/pokemon/']}
+def forsok(typ,dom,namn):
+    b=dict(id='x',namn=namn,typ=typ,plats='Webblagret',stader=[],nat=True,hem=f'https://{dom}/',annons='',bara='pok[eé]mon',sidor=25,url=f'https://{dom}/products.json?limit=250&page={{sida}}' if typ=='shopify' else f'https://{dom}/wp-json/wc/store/v1/products?per_page=100&page={{sida}}')
+    r={'d':dom,'namn':namn,'typ':typ}
+    try:
+        a={};v=vakt.skanna(b,vila=.6,andra=a);l=vakt.i_lager(b,v);la=vakt.i_lager(b,a)
+        r.update(varor=len(v),lager=len(l),andra=dict(collections.Counter(x['spel'] for x in la)),ex=[x['namn'][:60]+' '+x['pris'] for x in l[:12]],exa=[x['spel']+': '+x['namn'][:50]+' '+x['pris'] for x in la[:8]],slut=[x['namn'][:50] for x in v.values() if not x['lager']][:5])
+        fel=[];ratt=0
+        for x in (l+la)[:14]:
+            try:kr,finns=vakt.fakta(vakt.hamta(x['url']))
+            except Exception as e:fel.append(str(e)[:50]);continue
+            if kr and abs(kr-x['kr'])>=1 or finns is False: fel.append([x['namn'][:40],x['pris'],kr,finns,x['url']])
+            elif kr: ratt+=1
+            time.sleep(.6)
+        r.update(ratt=ratt,fel=fel)
+    except Exception as e: r['stopp']=str(e)[:200]
+    try:
+        t=re.sub(r'\s+',' ',BeautifulSoup(re.sub(r'(?is)<(script|style).*?</\1>','',vakt.hamta(f'https://{dom}/')),'html.parser').get_text(' '));r['adr']=[t[max(0,m.start()-70):m.end()+30] for m in re.finditer(r'\b\d{3} ?\d{2}\s+[A-ZÅÄÖ][a-zåäö]+|[Ff]ysisk butik|[Bb]esök (?:vår|oss)|[Hh]ämta i ',t)][:4]
+    except Exception:pass
+    return r
+def html(dom,sidor):
+    ut=[]
+    for s in sidor:
+        u='https://'+dom+s
+        try:h=vakt.hamta(u)
+        except Exception as e:ut.append([s,str(e)[:90]]);continue
+        S=BeautifulSoup(h,'html.parser');ln=collections.Counter()
+        for a in S.find_all('a',href=True):
+            p=urllib.parse.urlsplit(urllib.parse.urljoin(u,a['href']))
+            if p.netloc.removeprefix('www.')==dom.removeprefix('www.') and p.path.count('/')>=1: ln[p.path]+=1
+        gr=collections.defaultdict(set)
+        for p in ln: gr[p.rstrip('/').rsplit('/',1)[0]].add(p)
+        bast=(0,'',{})
+        for g,ps in gr.items():
+            lank='^'+re.escape(g).replace('\\-','-')+'/[^/]+/?$'
+            try:v=vakt.varor_html(h,dict(typ='html',url=u,lank=lank))
+            except Exception:continue
+            n=sum(1 for x in v.values() if x['pris'])
+            if n>bast[0]:bast=(n,lank,v)
+        v=bast[2];kat=sorted({p for p in ln if re.search(r'pok|tcg|samlarkort|kortspel|booster|one-?piece|magic|lorcana|yu-?gi|riftbound|digimon|star-wars|gundam|elite|display|trading',p,re.I) and not re.search(bast[1] or '^$',p)})[:30]
+        ut.append([s,len(h),(S.title.get_text() if S.title else '').strip()[:60],bast[1],bast[0],dict(collections.Counter(str(x['lager']) for x in v.values())),[f"{x['namn'][:55]} | {x['pris']} | {x['lager']}" for x in list(v.values())[:7]],kat]);time.sleep(.8)
+    try:rob=[l for l in vakt.hamta('https://'+dom+'/robots.txt').splitlines() if re.match(r'(?i)disallow|user-agent: \*',l)][:14]
+    except Exception as e:rob=str(e)[:60]
+    return {'d':dom,'robots':rob,'sidor':ut}
+with ThreadPoolExecutor(30) as p:
+    f=[p.submit(forsok,'shopify',*x) for x in D['S']]+[p.submit(forsok,'woo',*x) for x in D['W']];g=[p.submit(html,k,v) for k,v in H.items()]
+    json.dump([x.result() for x in f],open('ut/prov.json','w'),ensure_ascii=False,indent=0);json.dump([x.result() for x in g],open('ut/html.json','w'),ensure_ascii=False,indent=0)
