@@ -55,6 +55,8 @@
    "la": 59.462116,
    "lo": 18.129718,
    "var": "Andra våningen, mitt emot rullbandet",
+   "sok": "Kundvägen 1E, 187 66 Täby",
+   "sokt": "Arninge Centrum, Täby",
    "kalla": "https://elliecollectables.se/automat-i-arninge/"
   },
   {
@@ -244,8 +246,8 @@
    "lan": "Västra Götaland",
    "agare": "Binderlab",
    "lank": "https://www.instagram.com/p/Df43qKKsjOd/",
-   "la": 57.7695,
-   "lo": 12.2689,
+   "la": 57.769955,
+   "lo": 12.271554,
    "kalla": "https://www.instagram.com/p/Df43qKKsjOd/"
   },
   {
@@ -276,15 +278,17 @@
   },
   {
    "id": "stationen-landskrona",
-   "namn": "ICA Stationen",
+   "namn": "ICA Supermarket Stationen",
    "adress": "Östervångsplan 10",
    "postnr": "261 44",
    "ort": "Landskrona",
    "lan": "Skåne",
    "agare": "Card Drop Nordic",
    "lank": "https://www.instagram.com/carddropnordic/",
-   "la": 55.879501,
-   "lo": 12.855752,
+   "la": 55.87935,
+   "lo": 12.85581,
+   "sok": "ICA Supermarket Stationen, Landskrona",
+   "sokt": "ICA Supermarket Stationen, Landskrona",
    "kalla": "https://www.instagram.com/carddropnordic/"
   },
   {
@@ -535,6 +539,7 @@
    "lo": 12.289814,
    "var": "Bredvid Pressbyrån",
    "tider": "Mån–fre 10–20, lör–sön 10–19",
+   "sok": "59.881292,12.289683",
    "kalla": "https://nordicsign.se/automater"
   },
   {
@@ -575,8 +580,8 @@
    "lan": "Örebro",
    "agare": "Melina's Pokeworld",
    "lank": "https://www.instagram.com/p/Dg2dXNIIapL/",
-   "la": 59.247339,
-   "lo": 15.168474,
+   "la": 59.246957,
+   "lo": 15.166645,
    "snart": "Ägaren skriver att den kommer snart.",
    "kalla": "https://www.instagram.com/p/Dg2dXNIIapL/"
   },
