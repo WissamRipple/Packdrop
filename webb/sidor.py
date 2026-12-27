@@ -50,7 +50,7 @@ GAMLA='''<script>/* Allt om appen bor på /appen/. Gamla länkar som packtown.se
 {const gammal=()=>{if(/^#(testa|nara|fragor|integritet|spana|butiker|film|sa-funkar-den|rarefinds)$/.test(location.hash))location.replace('/appen/'+location.hash)};gammal();addEventListener('hashchange',gammal)}</script>
 '''
 BOSSE='''<script>{let i=0;const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' tim'};
-window.BOSSE={ytor:'#sokform,h1,h2,.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
+window.BOSSE={ytor:'#sokform,h1,h2:not(.korgen h2),.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
  ()=>{const l=(window.LARM?.larm||[]).filter(x=>x.butik!=='Packtown'&&x.varor?.length&&Date.now()-x.tid<864e5),x=l[i++%l.length];return x?`${x.varor[0].namn} fylldes på för ${sedan(x.tid)} sedan. ${x.butik}.`:null},
  'Tryck på hjärtat på det du vill ha, så ligger det överst nästa gång.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}</script>
 '''
