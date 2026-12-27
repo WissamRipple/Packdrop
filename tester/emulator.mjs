@@ -19,7 +19,7 @@ try{
   await js("document.querySelector('.stad').click()");await sleep(3000);
   ok(await js("document.querySelector('#namn').textContent==='Göteborg'&&!document.querySelector('#hem').hidden"),'Göteborg är vald');pic('2-hem');
   ok(await js("document.querySelector('#kollat').textContent.indexOf('Exempel')<0"),'appen visar inga exempel som riktiga larm');
-  ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),30000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
+  ok(await until(()=>js("document.querySelectorAll('.kort').length>20"),90000),'startskärmen är fylld med varor');ok(await until(()=>js("[...document.querySelectorAll('.foto')].filter(i=>i.naturalWidth>0).length>3"),30000),'butikernas bilder laddas');await sleep(1500);pic('2-hem');await js('scrollTo(0,640)');await sleep(2500);pic('2a-hyllor');
   // Bildväggen fylls på när man bläddrar, och hjärtat gör varan till en jakt.
   await js("scrollTo(0,document.querySelector('#vaggdel').getBoundingClientRect().top+scrollY-10)");await sleep(2500);pic('2q-vagg');
   for(let i=0;i<6;i++){await js('scrollBy(0,2400)');await sleep(300)}ok(await js("document.querySelectorAll('#vagg .kort').length>60"),'bildväggen fylls på: '+await js("document.querySelectorAll('#vagg .kort').length")+' varor');

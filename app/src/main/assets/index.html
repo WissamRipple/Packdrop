@@ -528,7 +528,7 @@ const ritaDrops=()=>{
   if(allaDrops)for(const x of resten.slice(0,60)){const a=el('button','',u,'vara'+(x.status==='slut'?' borta':''));bildruta(x.v.bild?x.v:vid(x)||x.v,a);const m=el('div','',a);el('b',x.v.namn,m);el('span',[spelord(x.v),x.x.butik,nar(x.x.tid)].filter(Boolean).join(', '),m);lappar(x,m);
     el('div',x.v.pris||'',el('div','',a,'hoger'),'siffra');a.onclick=()=>visaBlad(vid(x),x)}
   $('nyversion').hidden=!L.nyVersion;ritaHyllor();
-  const k=$('kollat'),n=new Set((L.butiker||[]).map(b=>kedja(b.namn))).size;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):'Ingen kontakt med butikerna ännu');
+  const k=$('kollat'),n=new Set((L.butiker||[]).map(b=>kedja(b.namn))).size;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):'Ingen kontakt med butikerna, försöker igen');
   $('puls').classList.toggle('gammal',!L.kollat||Date.now()-L.kollat>54e5);
 };
 
@@ -783,4 +783,6 @@ window.BOSSE={z:1,bredd:50,golv:'#topp',ytor:'h1,#hem h2,#val h2,section.gulyta,
     'Ja, jag är öppnad. Nej, du får inte se vad jag drog.',
     'Pokémon, One Piece, Magic. Jag är inte kräsen.']};
 {const s=document.createElement('script');s.src='maskot.js';s.onload=()=>$('bosseval').setAttribute('aria-checked',window.bosse.arPa());document.head.append(s)}
+// Tappade telefonen nätet när appen öppnades försöker den själv igen, tills butikernas varor är här.
+{let n=0;const igen=()=>{if(T.exempel||!T.uppdatera||n>=20||L?.kollat&&varor.length)return;if(document.visibilityState==='visible'){n++;T.uppdatera()}setTimeout(igen,Math.min(60,8+4*n)*1e3)};setTimeout(igen,1e4)}
 }</script></body></html>
