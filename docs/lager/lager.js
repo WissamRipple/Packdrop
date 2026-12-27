@@ -10,7 +10,7 @@ const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),kronor=k=>
 const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
-const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset;
+const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset,FORBOKSIDA='forbok'in document.body.dataset;
 const nyckelnamn=n=>{const[s,,f,...r]=n.split('|');return`${s} ${FORM[f]||''}${r.length?' '+r.join(' '):''}`.trim()};
 const SPEL={"pokemon": "Pokémon", "magic": "Magic", "onepiece": "One Piece", "weiss": "Weiss Schwarz", "lorcana": "Lorcana", "yugioh": "Yu-Gi-Oh!", "riftbound": "Riftbound", "starwars": "Star Wars Unlimited", "dragonball": "Dragon Ball", "digimon": "Digimon", "gundam": "Gundam", "finalfantasy": "Final Fantasy", "fab": "Flesh and Blood", "unionarena": "Union Arena", "palworld": "Palworld", "naruto": "Naruto", "cyberpunk": "Cyberpunk", "ovriga": "Fler kortspel"},ETT=document.body.dataset.spel||(SET?'pokemon':'');
 const STEG=48;
@@ -105,7 +105,7 @@ const fler=()=>{const f=visat;visat+=STEG;ritaRest(f)};
 // ---- Startsidans hyllor ----
 const hylla=(namn,rubrik,under)=>{const h=$(namn);h.textContent='';const d=el('div','',h,'rubrik');el('h2',rubrik,d);if(under)el('p',under,d);h.hidden=false;return el('div','',h,'svep')};
 const ritaMina=()=>{const m=mina(),h=$('mina');if(!m.length){h.hidden=true;return}const r=hylla('mina','Dina hjärtan');for(const x of m){const p=viaId.get(x.id);if(p)kort(p,r,x.kr&&p.kr<x.kr?{lapp:'−'+kronor(x.kr-p.kr),rod:true,under:`Billigare än när du sparade`}:{});else kort({...x,kr:0,alla:[]},r,{lapp:'Slut just nu',under:'Vi håller utkik',slut:true})}};
-const pafyllt=()=>{const sett=new Set(),ut=[];for(const x of LARM.larm){if(x.butik==='Packtown')continue;for(const v of x.varor){if(sett.has(v.url))continue;sett.add(v.url);const p=viaUrl.get(v.url),b=LARM.butiker.find(b=>b.namn===x.butik);
+const pafyllt=()=>{const sett=new Set(),ut=[];for(const x of LARM.larm){if(x.butik==='Packtown'||x.forbok)continue;for(const v of x.varor){if(sett.has(v.url))continue;sett.add(v.url);const p=viaUrl.get(v.url),b=LARM.butiker.find(b=>b.namn===x.butik);
    // Slut säger vi bara när butiken svarat efter påfyllningen och varan inte längre finns med.
    ut.push({x,v,p,slut:!p&&b?.ok&&Date.now()-x.tid>12e5})}}return ut.filter(q=>q.p||q.slut).sort((a,b)=>a.slut-b.slut||b.x.tid-a.x.tid)};
 const ritaHyllor=()=>{ritaMina();const l=pafyllt(),nya=l.filter(q=>q.x.tid>forra&&forra).length;
@@ -141,5 +141,8 @@ const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok
   if(!ETT)for(const[v,n]of[['','Alla spel'],...Object.entries(SPEL)]){const b=el('button',n,$('spel'));b.type='button';b.value=v;b.onclick=()=>{spel=v;om()}}
   $('verktyg').hidden=false;if(START)ritaHyllor();rita();if(KORGSIDA)KORG.rita();const p=viaId.get(q.get('vara'));if(p)visa(p,true);else if(q.get('vara')){saga('Den varan är slut just nu. Här är det som finns.');history.replaceState(null,'',location.pathname)}setInterval(farskt,18e4)}
  catch(e){FEL='Lagret gick inte att hämta just nu. Prova att ladda om sidan om en stund.';$('lage').textContent='';rita()}};
+const forboka=()=>FORBOK.starta({rot:()=>$('forbok'),hamta:()=>hamta('forbok.json'),spel:SPEL,lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},
+ bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far)});
+if(FORBOKSIDA){forboka();setInterval(()=>document.hidden||FORBOK.ladda(),3e5)}
 if(KORGSIDA)korgen();start();
 }

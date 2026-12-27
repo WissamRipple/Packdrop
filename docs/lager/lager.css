@@ -72,6 +72,14 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 .val .ikorg{grid-column:1/-1;min-height:52px;border-color:var(--gul);color:var(--gul);border:2px solid var(--gul);border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none}.val .ikorg.pa{background:var(--gul);color:#000}
 [data-korg] #allt,[data-korg] .larm{display:none}.soker[data-korg] #allt{display:block}.soker[data-korg] #korg{display:none}[data-korg] #korg{padding:26px 0 40px}[data-korg] #lage{display:none}
 @media(max-width:520px){nav{gap:18px}nav .allt{display:none}}
+
+/* Förboka */
+[data-forbok] #allt,[data-forbok] .larm,[data-forbok] #lage{display:none}
+.soker[data-forbok] #allt{display:block}
+.soker[data-forbok] #forbok{display:none}
+[data-forbok] #forbok{padding:26px 0 40px;--kant:20px}
+@media(max-width:420px){nav{gap:13px;font-size:15px}}
+@media(max-width:345px){nav a:last-child{display:none}}
 .vanner{background:var(--gul);color:#000;padding-block:56px}.vanner .mitt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;align-items:end}
 .vanner h2{font-size:clamp(32px,4.6vw,50px);margin:0}.vanner p{font-weight:500;margin:12px 0 0;max-width:34em}.hamta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .hamta a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:12px;background:#000;color:var(--gul);font-weight:700;text-decoration:none}.vanner a:focus-visible{outline-color:#000}
