@@ -193,7 +193,43 @@ class Lasa(unittest.TestCase):
         l, = vakt.gor_larm(b, larm, 2.1e6)
         self.assertEqual((l["stader"], l["nat"], l["plats"], len(l["varor"])), (["Göteborg"], False, "I butiken: Göteborg Frölunda Torg", 1))
         andra = {p[1] for p in json.loads(vakt.re.search(r"const PLATSER=(\[.*?\]);\n", (Path(vakt.__file__).parents[1] / "app/src/main/assets/index.html").read_text("utf-8"))[1]) if p[0] == "Åhléns"}
-        self.assertFalse(andra & set(b["hus"].values()), "samma namn som ett Åhléns, då visar äldre appar fel hylla")
+        self.assertFalse(andra & ({*b["hus"].values()} | {h[0] for h in B["lekiabutik"]["hus"].values()}), "samma namn som ett Åhléns, då visar äldre appar fel hylla")
+
+    def test_lekias_hyllor(self):
+        """Antalet butiker står på kortsidan. Vilka det är frågar vi bara om när någon har varan."""
+        def h(finns, svar):
+            p = lambda nr, namn, n: '{"id":"x","articleNumber":"%s","name":"%s","stockStatus":{"inStockQuantity":0},"mediumImages":[{"url":"/storage/a.jpeg?x=1\\u0026y=2"}],"price":{"unitPriceIncludingVat":949,"discountPriceIncludingVat":null},"storeStockStatus":{"availableInStoresCount":%d},"url":"/leksaker/samlarkort/%s","__typename":"LekiaProductProduct"}' % (nr, namn, n, nr)
+            sida = "self.__next_f.push([1,\"" + ("[" + ",".join([p("e1", "Pokémon, Mega 02 Elite Trainer Box", finns), p("p1", "Pokémon SV11 9-Pocket Portfolio", 3), p("b1", "Brainrot booster", 9)]) + "]").replace('"', '\\"') + "\"])"
+            fragor = []
+            def f(u, data=None, huvud=None):
+                if not u.endswith("graphql"): return sida
+                fragor.append(json.loads(data)["variables"]["articleNumber"])
+                return json.dumps({"data": {"storesWithQuantity": [{"storeName": n, "inStockQuantity": svar.get(n, 0)} for n in b["hus"]]}})
+            return f, fragor
+        b = B["lekiabutik"]
+        f, fragor = h(0, {})
+        tom = vakt.skanna(b, f, 0)
+        self.assertEqual((len(tom), fragor, {x["lager"] for x in tom.values()}), (len(b["hus"]), [], {False}))
+        f, fragor = h(2, {"Allum Lekia": 7, "Visby Lekia": 1})
+        v = vakt.skanna(b, f, 0)
+        r, = vakt.i_lager(b, v)
+        self.assertEqual((fragor, r["namn"], r["kr"], r["bild"], r["stader"], r["hus"]), (["e1"], "Mega 02 Elite Trainer Box", 949, "https://www.lekia.se/storage/a.jpeg?x=1&y=2", ["Partille", "Göteborg", "Visby"], {"Partille Allum (Lekia)": 2, "Visby (Lekia)": 1}))
+        lage, _ = vakt.jamfor(None, tom, 1e6)
+        l, = vakt.gor_larm(b, vakt.jamfor(lage, v, 2e6)[1], 2e6)
+        self.assertEqual((l["stader"], l["plats"], l["rubrik"]), (["Partille", "Göteborg"], "I butiken: Partille Allum", "Lekia butik har fyllt på"))
+
+    def test_gekas_nyheter(self):
+        """Gekås visar inte lagret. Färska inlägg om kort larmar, gympapåsar och gamla inlägg gör det inte."""
+        from email.utils import formatdate
+        i = lambda t, d, txt, n: f"<item><title>{t}</title><link>https://www.gekas.se/{n}</link><pubDate>{formatdate(vakt.time.time() - d * 86400)}</pubDate><description><![CDATA[<p>{txt}</p>]]></description></item>"
+        flode = lambda *r: '<?xml version="1.0"?><rss version="2.0"><channel><title>Du sökte efter pokemon</title>' + "".join(r) + "</channel></rss>"
+        gammal, pase = i("Nya Pokémonkort", 40, "x", 1), i("Barnens gympapåsar", 1, "Med Pokémon och Bamse", 2)
+        lage, larm = vakt.jamfor(None, vakt.skanna(B["gekas"], lambda u: flode(gammal, pase), 0), 1e6)
+        self.assertEqual((larm, lage), ([], {}))
+        _, larm = vakt.jamfor(lage, vakt.skanna(B["gekas"], lambda u: flode(gammal, pase, i("Nyheter på leksaksavdelningen", 0, "Nu har vi fått in pokémonkort &amp; boxar", 3)), 0), 2e6, True)
+        l, = vakt.gor_larm(B["gekas"], larm, 2e6)
+        self.assertEqual((l["rubrik"], l["nat"], [v["namn"] for v in l["varor"]], "Göteborg" in l["stader"]), ("Gekås skriver om samlarkort", False, ["Nyheter på leksaksavdelningen"], True))
+        with self.assertRaises(vakt.Fel): vakt.skanna(B["gekas"], lambda u: "<html>Underhåll</html>", 0)
 
     def test_webhallens_tider(self):
         from datetime import date
