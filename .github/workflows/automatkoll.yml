@@ -1,0 +1,22 @@
+name: Underlag till månadskollen av automaterna
+# Körs när månadskollen ber om det. Hämtar ägarnas sidor och lägen på kartan till grenen automatkoll. Rör inte listan.
+on:
+  workflow_dispatch:
+    inputs:
+      adresser: { description: 'Adresser att hitta på kartan, med | mellan', required: false, default: '' }
+permissions: { contents: write }
+concurrency: { group: automatkoll }
+jobs:
+  koll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env: { ADRESSER: '${{ inputs.adresser }}' }
+        run: |
+          set -o pipefail
+          if git fetch -q --depth 1 origin automatkoll; then git worktree add -q -B automatkoll ut FETCH_HEAD; else git worktree add -q --orphan -b automatkoll ut; fi
+          python3 -u vakt/automatkoll.py ut
+          cd ut; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add -A
+          if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Underlag"; else git commit -q -m "Underlag"; fi
+          git push -q --force origin automatkoll
