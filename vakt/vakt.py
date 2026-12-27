@@ -5,6 +5,7 @@ Första gången en butik kollas sparas bara läget. Därefter blir det larm när
 eller när en ny vara dyker upp.
 """
 import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -845,6 +846,10 @@ def main(mapp):
               f"{sum(v['lager'] is None for v in varor.values())} okända, {len(larm)} larm")
     ut["larm"] = ut["larm"][:SPARA]
     lager = andra_spel(mapp, las, lager, alla, hyllor.result() + [(alla[id], v) for id, v in andra.items()])
+    antal = Counter(v["butik"] for v in las("spelvaror.json", []))
+    for s in ut["butiker"]:  # siffran i butikslistan gäller alla kortspel, annars ser en Magicbutik tom ut
+        if s["ok"] and s["lager"] >= 0:
+            s["lager"] += antal[s["namn"]]
     sortera.marke(hylla)
     for l in ut["larm"]:
         for v in l["varor"]:
