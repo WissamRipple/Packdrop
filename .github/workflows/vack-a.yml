@@ -15,3 +15,6 @@ jobs:
           MIN=$(( ($(date +%s) - $(date -d "$SIST" +%s)) / 60 ))
           echo "Senaste kollen startade för $MIN minuter sedan"
           if [ "$MIN" -ge 8 ]; then gh workflow run vakt.yml && echo "Väckte vakten"; fi
+          SIST=$(gh api "repos/$GH_REPO/actions/workflows/forbok.yml/runs?per_page=1" --jq '.workflow_runs[0].created_at')
+          MIN=$(( ($(date +%s) - $(date -d "$SIST" +%s)) / 60 ))
+          if [ "$MIN" -ge 28 ]; then gh workflow run forbok.yml && echo "Väckte förbokningarna"; fi

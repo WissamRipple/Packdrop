@@ -32,7 +32,7 @@ def ny(rad, dag, kr):
 
 def lagg_pafyllt(minne, larm):
     for l in larm:
-        if l["butik"] != "Packtown":
+        if l["butik"] != "Packtown" and not l.get("forbok"):
             minne.setdefault(l["id"], [l["tid"], l["butik"], l.get("spel") or (l["varor"] or [{}])[0].get("spel", "pokemon"), l.get("plats", ""), [v.get("url", "") for v in l["varor"]]])
     return minne
 
