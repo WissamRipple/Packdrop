@@ -428,7 +428,9 @@ const sokbart=()=>{if(!S){ORDBOK=null;S=gruppera([...varor,...saknas()&&saknas()
 // Stavar man fel byts ordet mot det närmaste som finns i lagret: en bokstavs skillnad, två i långa ord.
 const langd=(a,b,max)=>{if(Math.abs(a.length-b.length)>max)return 9;let f=Array.from({length:b.length+1},(_,i)=>i),ff=null;for(let i=1;i<=a.length;i++){const r=[i];for(let j=1;j<=b.length;j++){r[j]=Math.min(f[j]+1,r[j-1]+1,f[j-1]+(a[i-1]!==b[j-1]));if(ff&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])r[j]=Math.min(r[j],ff[j-2]+1)}ff=f;f=r}return f[b.length]};
 const ratta=o=>{if(o.length<4||/\d/.test(o))return o;if(!ORDBOK){ORDBOK=new Map();for(const p of S)for(const w of new Set(p.sok.split(RENT)))if(w.length>3&&!/\d/.test(w))ORDBOK.set(w,(ORDBOK.get(w)||0)+p.butiker)}
-  let b=o,bast=99;const max=o.length>7?2:1;for(const[w,n]of ORDBOK){const d=langd(o,w,max);if(d<=max){const v=d-Math.min(n,400)/1000+(w[0]===o[0]?0:.5);if(v<bast){bast=v;b=w}}}return b};
+  let b=o,bast=99;const max=o.length>7?2:1,prova=(w,n,d)=>{if(d<=max){const v=d-Math.min(n,400)/1000+(w[0]===o[0]?0:.5);if(v<bast){bast=v;b=w}}};for(const[w,n]of ORDBOK)prova(w,n,langd(o,w,max));
+  // Inget ord ligger nära: då är ordet kanske inte färdigskrivet. Jämför med början av längre ord.
+  if(bast===99&&o.length>4)for(const[w,n]of ORDBOK)if(w.length>o.length+1)prova(w,n,langd(o,w.slice(0,o.length+1),max));return b};
 // Hela ord väger tyngre än bitar av ord, sedan det som flest butiker har.
 const poang=(p,ord)=>ord.reduce((s,o)=>s+(p.rent.includes(' '+o+' ')?2:p.rent.includes(' '+o)?1:0),0);
 const sokEfter=ord=>{const alla=sokbart(),med=o=>alla.filter(p=>o.every(w=>p.sok.includes(w)));let bas=med(ord),bytt='';
