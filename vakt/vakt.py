@@ -155,7 +155,7 @@ def varor_html(html, b):
         if b.get("tyst") and lager is None and pris:
             lager = True  # butiken skriver bara ut när något är slut
         if b.get("finns"):  # butiker där köpknappen syns även när varan är slut eller bara kan förbokas
-            lager = False if SLUT.search(text) else True if re.search(b["finns"], text, re.I) else None
+            lager = False if SLUT.search(text) else True if re.search(b["finns"], text, re.I) else False if b.get("annars_slut") else None
         markt = kort.get("data-lager") or next((x["data-lager"] for x in kort.find_all(attrs={"data-lager": True})), "")
         if markt:  # butiken skriver lagret i varans ruta: "i-lager" eller "slut"
             lager = not re.search("slut|kommer|kommande", markt, re.I)
@@ -164,7 +164,7 @@ def varor_html(html, b):
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
                       "url": urllib.parse.urljoin(b["url"], k),
                       "flera": len({tal(p) for p in priser}) > 1,
-                      "kop": lager is True or not SLUTSALD.search(text) and bool(re.search(r"\bköp\b|lägg i (varukorg|kundvagn)|\bboka\b|förhandsboka|förboka|förbeställ", text, re.I)),
+                      "kop": lager is True or not markt and not SLUTSALD.search(text) and bool(re.search(r"\bköp\b|lägg i (varukorg|kundvagn)|\bboka\b|förhandsboka|förboka|förbeställ", text, re.I)),
                       **({"fb": t} if (t := forbok.tecken(namn, "", text)) else {})}
     return hittade
 
@@ -584,6 +584,8 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         elif b.get("spel"):
             hyllan = varor_html(text, b)
             tomt = not set(hyllan) - sedda  # en sida med bara tillbehör är inte den sista
+            if len(hyllan) < b.get("full", 0):
+                klar = adress  # sidan var inte full, alltså den sista
             sedda |= set(hyllan)
             nya = {}
             for k, v in hyllan.items():

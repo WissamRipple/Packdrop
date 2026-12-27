@@ -123,7 +123,7 @@ def _lista():
 SLAPP = _lista()
 _BORT = (r"\([^)]*\)|\b(tcg|ccg|cg|card game|trading card game|booster|boosters|display|dispaly|displayer|box|boxes|pack|packs|paket|bundle|case|sealed|sleeved|play|collector'?s?|commander|deck|decks|lek|starter|structure|spotlight|edition|premium|"
          r"extra|engelska?|english|eng|en|japanska?|japanese|jpn?|version|1st|first|unlimited|max|per|kund|person|st|kort|cards|forhands\w*|forbok\w*|forbest\w*|forkop|pre-?order|preorder|the league of legends|league of legends|set|vol|\d+)\b")
-_KOD = re.compile(r"\b(op|eb|prb|peb|st|gd|bt|ex|fs|fb|lm|sb|me|sv)-?0?(\d{1,2})(?!\d)", re.I)
+_KOD = re.compile(r"\b(op|eb|prb|peb|st|gd|bt|ex|fs|fb|lm|sb|me|sv)[ -]?0?(\d{1,2})(?!\d)", re.I)
 
 
 def fras(g, namn):
@@ -167,6 +167,11 @@ class Bok:
     def framtid(self, d):
         return bool(d) and date.fromisoformat(d) >= self.nu
 
+    @staticmethod
+    def for_tidigt(datum, vet, namn):
+        """Skriver butiken en dag före tillverkarens egen släppdag gäller tillverkarens. Prerelease-paket släpps på riktigt tidigare."""
+        return bool(vet) and datum < vet[0] and not re.search(r"pre-?re?lease|pre-?rift", namn, re.I)
+
     def lagg(self, b, v, g, boka, datum="", text="", set_=""):
         """Ligger samma adress redan där gäller den som säger att varan går att boka, och det exakta datumet."""
         gammal = self.rader.get(v["url"])
@@ -181,7 +186,7 @@ class Bok:
             kop, g = v.pop("kop", v["lager"] is True), v.get("spel") or "pokemon"
             vet, (datum, text) = kalender(g, v["namn"], self.nu), datum_ur(skrivet, self.nu, sakert) if skrivet else ("", "")
             sida = self.sidor.get(v["url"])
-            if self.framtid(datum):
+            if self.framtid(datum) and not self.for_tidigt(datum, vet, v["namn"]):
                 pass
             elif vet:
                 datum, text = vet[0], ""
@@ -208,7 +213,7 @@ class Bok:
                 continue
             for r in h["rader"]:
                 sida, vet = self.sidor.get(r["url"]), kalender(r["spel"], r["namn"], self.nu)
-                datum, text = (r["datum"], r["text"]) if self.framtid(r["datum"]) else (vet[0], "") if vet else (sida[2], sida[3]) if sida and self.framtid(sida[2]) else ("", "")
+                datum, text = (r["datum"], r["text"]) if self.framtid(r["datum"]) and not self.for_tidigt(r["datum"], vet, r["namn"]) else (vet[0], "") if vet else (sida[2], sida[3]) if sida and self.framtid(sida[2]) else ("", "")
                 if r["datum"] and not datum or sida and not sida[1] and not datum:
                     continue
                 if r.get("svag") and not datum and not (sida and sida[1] == 2):
@@ -217,10 +222,14 @@ class Bok:
                 if r["boka"] or datum:
                     self.lagg(namn[id], r, r["spel"], r["boka"], datum, text, vet[1] if vet else "")
         self._samma_set(ilager)
-        ut = []
+        ut, finns = [], [(v["butik"], _ordet(v["namn"])) for v in ilager]
         for r in self.rader.values():
             if not r["boka"] and not r["datum"]:
                 continue
+            if not r["datum"]:  # finns varan redan i lager hos flera andra är butikens text gammal
+                o = _ordet(r["namn"])
+                if len({b for b, x in finns if b != r["butik"] and o <= x}) > 1:
+                    continue
             set_, sp, nyckel = sortera.tolka(r["namn"]) if r["spel"] == "pokemon" else spel.tolka(r["spel"], r["namn"])
             typ = spel.typ(r["namn"]) if r["spel"] != "pokemon" else _poktyp(r["namn"])
             ut.append({**r, "namn": rent(r["namn"] if r["spel"] == "pokemon" else spel.kortnamn(r["spel"], r["namn"])), "typ": typ, "set": r["set"] or (set_ if set_ not in sortera.SERIER else ""), "sprak": sp, "nyckel": nyckel, "kr": _tal(r["pris"])})
@@ -254,6 +263,10 @@ class Bok:
                     r["set"] = r["set"] or visas
                     if not r["datum"]:
                         r["datum"] = dag
+
+
+def _ordet(namn):
+    return {o for o in re.split(r"[^a-z0-9]+", sortera.enkel(namn)) if len(o) > 1} - {"pokemon", "tcg", "the", "booster", "box", "display", "pack", "deck", "starter", "1st", "edition", "eng", "engelsk", "forbokning", "forhandsbokning", "sealed", "original"}
 
 
 def rent(namn):
@@ -437,12 +450,12 @@ def bangerpack(hamta, vila):
     return ut
 
 
-def sida_html(url, saker=True):
+def sida_html(url, saker=True, lank=None):
     """En vanlig sida som butiken själv kallar förhandsbokningar."""
     def f(hamta, vila, b):
         import vakt
         ut = []
-        for v in vakt.varor_html(hamta(url), {**b, "url": url, "bara": ""}).values():
+        for v in vakt.varor_html(hamta(url), {**b, "url": url, "bara": "", **({"lank": lank} if lank else {})}).values():
             g = vilket_spel(v["namn"])
             if g and v["pris"]:
                 d, t = datum_ur((v.get("fb") or [0, ""])[1])
@@ -453,7 +466,7 @@ def sida_html(url, saker=True):
 
 
 # id: (läsare, så många timmar mellan besöken)
-EGNA = {"alphaspel": (alphaspel, .4), "sfbok": (sfbok, .9), "wobg": (wobg, 1.9), "bangerpack": (bangerpack, 11), "swepoke": (sida_html("https://www.swepoke.se/pre-order-pokemon"), .4), "coolcard": (sida_html("https://www.coolcard.se/category/forkopsprodukter"), .4),
+EGNA = {"alphaspel": (alphaspel, .4), "sfbok": (sfbok, .9), "wobg": (wobg, 1.9), "bangerpack": (bangerpack, 11), "swepoke": (sida_html("https://www.swepoke.se/pre-order-pokemon", lank=r"^/(?!pre-order|sidor)[^/?#]+/[^?#]*[a-z0-9]-[a-z0-9]+-[^/?#]+$"), .4), "coolcard": (sida_html("https://www.coolcard.se/category/forkopsprodukter"), .4),
         "mysteryshack": (sida_html("https://mysteryshack.se/products/forbokning"), .9), "shinycards": (sida_html("https://www.shinycards.se/forhandsboka"), .9)}
 
 

@@ -1,6 +1,6 @@
 [
  {"spel": "pokemon", "set": "Flowing Fists", "m": "flowing fists|\\bme0?7\\b", "datum": "2027-02-06", "kalla": "pokemon.com"},
- {"spel": "magic", "set": "Nauctis: The Sunken Realm", "m": "nauctis", "datum": "2027-02-05", "kalla": "Wizards of the Coast"},
+ {"spel": "magic", "set": "Nauctis: The Sunken Realm", "m": "nauctis|sunken realm", "datum": "2027-02-05", "kalla": "Wizards of the Coast"},
  {"spel": "magic", "set": "Marvel: Darkhold Destiny", "m": "darkhold", "datum": "2027-04-09", "kalla": "Wizards of the Coast"},
  {"spel": "magic", "set": "Kamigawa: Titanbreach", "m": "titanbreach", "datum": "2027-06-04", "kalla": "Wizards of the Coast"},
  {"spel": "magic", "set": "Zhalfir", "m": "\\bzhalfir\\b", "datum": "2027-10-01", "kalla": "Wizards of the Coast"},
@@ -8,7 +8,7 @@
  {"spel": "riftbound", "set": "The Reckoning", "m": "\\breckoning\\b", "datum": "2027-04-30", "kalla": "Riot Games"},
  {"spel": "lorcana", "set": "Into the Inkdark", "m": "into the (ink)?dark\\b", "datum": "2027-02-12", "kalla": "disneylorcana.com"},
  {"spel": "starwars", "set": "Legacy of Skywalker", "m": "legacy of skywalker", "datum": "2027-02-12", "kalla": "Fantasy Flight Games"},
- {"spel": "onepiece", "set": "EB-06 East Blue", "m": "\\beb-?06\\b", "datum": "2027-01-29", "ja": "2027-01-30", "kalla": "Bandai"},
- {"spel": "onepiece", "set": "OP-19 Come In, World", "m": "\\bop-?19\\b", "datum": "2027-03-05", "ja": "2027-02-27", "kalla": "Bandai"},
- {"spel": "onepiece", "set": "PEB-01", "m": "\\bpeb-?01\\b", "datum": "2027-04-23", "kalla": "Bandai"}
+ {"spel": "onepiece", "set": "EB-06 East Blue", "m": "\\beb[ -]?06\\b", "datum": "2027-01-29", "ja": "2027-01-30", "kalla": "Bandai"},
+ {"spel": "onepiece", "set": "OP-19 Come In, World", "m": "\\bop[ -]?19\\b", "datum": "2027-03-05", "ja": "2027-02-27", "kalla": "Bandai"},
+ {"spel": "onepiece", "set": "PEB-01 The Drawing of Your Dreams", "m": "\\bpeb[ -]?01\\b", "datum": "2027-04-23", "kalla": "Bandai"}
 ]
