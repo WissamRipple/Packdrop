@@ -1,32 +1,14 @@
-import json,os,re,time
-from urllib.request import Request,urlopen
+import json,os,re,html
+from urllib.request import Request,urlopen,build_opener,HTTPCookieProcessor
 os.makedirs('ut',exist_ok=True)
-def h(u,ua='Mozilla/5.0 (compatible; PacktownBot/1.0; +https://packtown.se)',t=30):
-    try:
-        with urlopen(Request(u,None,{'User-Agent':ua,'Accept-Language':'sv'}),timeout=t) as r:return r.status,r.read().decode('utf-8','replace')
-    except Exception as e:return getattr(e,'code',0),str(e)[:90]
+A={'mobil':'Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36','dator':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'}
 R={}
-for i in range(12):
-    c,t=h('https://packtown.se/automater/?x=%d'%time.time())
-    if c==200:break
-    time.sleep(15)
-R['sida']=[c,len(t),re.findall('<title>.*?</title>',t),t.count('<li><b>')]
-for u in['https://packtown.se/automater.js','https://packtown.se/sitemap.xml','https://packtown.se/','https://packtown.se/appen/','https://packtown.se/forboka/','https://packtown.se/korgen/']:
-    c,t=h(u);R[u]=[c,len(t),'/automater/' in t or 'AUTOMAT' in t]
-c,t=h('https://raw.githubusercontent.com/WissamRipple/Packdrop/automater/automater.json');d=json.loads(t);R['data']=[c,len(d['platser'])]
-L={}
-for p in d['platser']:L.setdefault(p['lank'],[]).append(p['namn'])
-R['lankar']={u:[h(u)[0],n] for u,n in L.items()}
-b=[v['bild'] for p in d['platser'] for v in p.get('varor',[]) if v['bild']];ok=0;daliga=[]
-for u in sorted(set(b)):
-    try:
-        with urlopen(Request(u,None,{'User-Agent':'Mozilla/5.0'}),timeout=30) as r:
-            x=r.read();ct=r.headers.get('content-type','');ok+=ct.startswith('image') and len(x)>800
-            if not(ct.startswith('image') and len(x)>800):daliga.append([u,ct,len(x)])
-    except Exception as e:daliga.append([u,str(e)[:60]])
-R['bilder']=[ok,len(set(b)),daliga[:5]]
-import urllib.request
-q=json.dumps({'host':'packtown.se','key':'f45f8bd1f6fca92a76839ce9f380dcfb','urlList':['https://packtown.se/automater/','https://packtown.se/','https://packtown.se/appen/']}).encode()
-try:R['indexnow']=urlopen(Request('https://api.indexnow.org/indexnow',q,{'Content-Type':'application/json; charset=utf-8'}),timeout=30).status
-except Exception as e:R['indexnow']=str(e)
-json.dump(R,open('ut/r.json','w'),ensure_ascii=False,indent=0)
+for n,ua in A.items():
+    for u in ['https://groups.google.com/g/packtown-testare','https://groups.google.com/g/packtown-testare/about','https://play.google.com/apps/testing/com.egmt.packtown','https://play.google.com/store/apps/details?id=com.egmt.packtown','https://packtown.se/appen/','https://packtown.se/uppdatera/']:
+        try:
+            o=build_opener(HTTPCookieProcessor())
+            with o.open(Request(u,None,{'User-Agent':ua,'Accept-Language':'sv'}),timeout=40) as r:
+                t=r.read().decode('utf-8','replace');x=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'(?s)<(script|style)\b.*?</\1>',' ',t))))
+                R[n+' '+u]=[r.status,r.url[:160],x[:900]]
+        except Exception as e:R[n+' '+u]=[getattr(e,'code',0),str(e)[:100]]
+json.dump(R,open('ut/r.json','w'),ensure_ascii=False)
