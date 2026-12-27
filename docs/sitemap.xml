@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://packtown.se/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/appen/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://packtown.se/korgen/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/pokemon/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/magic/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/one-piece/</loc><lastmod>2026-12-27</lastmod></url>
@@ -43,8 +44,8 @@
 <url><loc>https://packtown.se/lager/journey-together/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/terastal-festival/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/glory-of-team-rocket/</loc><lastmod>2026-12-27</lastmod></url>
-<url><loc>https://packtown.se/lager/battle-partners/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/phantasmal-flames/</loc><lastmod>2026-12-27</lastmod></url>
+<url><loc>https://packtown.se/lager/battle-partners/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/surging-sparks/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/aura-seeker/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/nihil-zero/</loc><lastmod>2026-12-27</lastmod></url>
@@ -102,5 +103,4 @@
 <url><loc>https://packtown.se/lager/vivid-voltage/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/rebel-clash/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://packtown.se/lager/battle-styles/</loc><lastmod>2026-12-27</lastmod></url>
-<url><loc>https://packtown.se/lager/guardians-rising/</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>

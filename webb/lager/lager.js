@@ -10,7 +10,7 @@ const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),kronor=k=>
 const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
-const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset;
+const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset;
 const nyckelnamn=n=>{const[s,,f,...r]=n.split('|');return`${s} ${FORM[f]||''}${r.length?' '+r.join(' '):''}`.trim()};
 const SPEL={"pokemon": "Pokémon", "magic": "Magic", "onepiece": "One Piece", "weiss": "Weiss Schwarz", "lorcana": "Lorcana", "yugioh": "Yu-Gi-Oh!", "riftbound": "Riftbound", "starwars": "Star Wars Unlimited", "dragonball": "Dragon Ball", "digimon": "Digimon", "gundam": "Gundam", "finalfantasy": "Final Fantasy", "fab": "Flesh and Blood", "unionarena": "Union Arena", "palworld": "Palworld", "naruto": "Naruto", "cyberpunk": "Cyberpunk", "ovriga": "Fler kortspel"},ETT=document.body.dataset.spel||(SET?'pokemon':'');
 const STEG=48;
@@ -46,13 +46,21 @@ let tyst=0;const saga=(text,gor)=>{const n=$('sagt');n.textContent='';const b=el
 const kort=(p,far,{lapp,rod,under,slut}={})=>{const a=el('article','',far,'kort'+(slut?' slut':'')),b=el('button','',a,'oppna');b.type='button';const y=el('span','',b,'bild');bild(p,y);
  if(lapp)el('span',lapp,b,'lapp'+(rod?' rod':''));el('b',p.namn,b);if(p.kr)el('span',kronor(p.kr),b,'pris');el('small',under||[ETT||/^(pokemon|ovriga)$/.test(p.spel)?'':SPEL[p.spel],p.butiker>1?p.butiker+' butiker':kedja(p.alla[0].butik),p.bara?'bara i butik':'',p.sprak&&p.sprak!=='en'?SPRAK[p.sprak].toLowerCase():''].filter(Boolean).join(', '),b);b.onclick=()=>visa(p.visa||p);hjarta(p.visa||p,a);return a};
 
+// ---- Korgen: hela köpet, billigast med frakten inräknad. Uträkningen finns i korg.js. ----
+const korgknapp=(p,far)=>{const i=KORG.har(p.id),b=el(i?'a':'button',i?'Ligger i korgen. Visa den':'Lägg i korgen',far,'ikorg'+(i?' pa':''));if(i){b.href='/korgen/';return}b.type='button';b.onclick=()=>{KORG.lagg(p);const f=far.closest('dialog');b.replaceWith(korgknapp(p,far)||far.lastChild);if(KORGSIDA)f?.open&&stang()}};
+const korgantal=()=>{const n=KORG.antal();for(const e of document.querySelectorAll('.korgantal')){e.textContent=n;e.hidden=!n}};KORG.lyssna(korgantal);korgantal();addEventListener('storage',e=>{if(e.key==='korg'){korgantal();KORG.rita()}});
+const FRAKT='https://raw.githubusercontent.com/WissamRipple/Packdrop/frakt/frakt.json';
+const korgen=()=>KORG.starta({rot:()=>$('korg'),hitta:x=>viaId.get(x),erbjudanden:p=>p.alla.filter(v=>v.nat!==false&&v.kr).map(v=>({butik:kedja(v.butik),kr:v.kr,url:v.url,namn:v.namn,vid:v.vid})),bild:(x,far)=>bild({...x,bilder:x.bilder||[]},far),
+ lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},visa:p=>visa(p),saga,klar:()=>!!P.length,frakt:async()=>{const r=await fetch(FRAKT);if(!r.ok)throw r.status;return r.json()},bladdra:()=>location.href='/',upp:()=>scrollTo(0,0),bred:matchMedia('(min-width:900px)').matches,
+ kollat:()=>LARM?sedan(LARM.kollat):'',dela:async t=>{try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);saga('Korgen är kopierad.')}}catch{}},fel:t=>location.href='mailto:@MEJL@?subject='+encodeURIComponent('Fel pris i korgen')+'&body='+encodeURIComponent(t)});
+
 // ---- Varan: alla butiker som har den, billigast först ----
 const blad=$('blad');
 const fyll=p=>{blad.textContent='';const t=el('div','',blad,'topp'),y=el('div','',t,'bild');bild(p,y);const o=el('div','',t);el('h2',p.namn,o).id='bladnamn';el('p',[p.spel==='ovriga'?'':SPEL[p.spel],SPRAK[p.sprak],p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
  const x=el('button','×',t,'stang');x.type='button';x.setAttribute('aria-label','Stäng');x.onclick=stang;const v=p.alla?.[0];
  if(v){const k=el('div','',blad,'kopa'),d=el('div','',k);el('b',kronor(p.kr),d,'pris');el('small',(p.bara?'I hyllan hos ':p.butiker>1?'Billigast hos ':'Hos ')+kedja(v.butik),d);const a=el('a','Till butiken',k,'knapp gul');a.href=v.url;a.target='_blank';a.rel='noopener'+(v.annons?' sponsored':'')}
  else{const k=el('div','',blad,'kopa');const d=el('div','',k);el('b','Slut just nu',d,'pris');el('small','Appen plingar när den fylls på. Gratis, för Android.',d);const a=el('a','Bli testare',k,'knapp gul');a.href='/appen/#testa'}
- const r=el('div','',blad,'val');hjarta(p,r,true);const dela=el('button','Skicka till en vän',r);dela.type='button';dela.onclick=async()=>{const u='https://packtown.se/?vara='+p.id,t=`${p.namn}${p.kr?' från '+kronor(p.kr):''}. Kolla Packtown!`;try{if(navigator.share)await navigator.share({title:p.namn,text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);saga('Länken är kopierad.')}}catch{}};
+ const r=el('div','',blad,'val');if(v&&!p.bara)korgknapp(p,r);hjarta(p,r,true);const dela=el('button','Skicka till en vän',r);dela.type='button';dela.onclick=async()=>{const u='https://packtown.se/?vara='+p.id,t=`${p.namn}${p.kr?' från '+kronor(p.kr):''}. Kolla Packtown!`;try{if(navigator.share)await navigator.share({title:p.namn,text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);saga('Länken är kopierad.')}}catch{}};
  if(v){if(p.rabatt)el('p',`${Math.round(p.rabatt*100)} % under mittpriset, som är ${kronor(p.mitt)} hos ${p.butiker} butiker.`,blad,'fyndtext');const u=el('ul','',blad,'hos');for(const v of p.alla){const l=el('li','',u),a=el('a','',l),d=el('span','',a);a.href=v.url;a.target='_blank';a.rel='noopener'+(v.annons?' sponsored':'');d.append(kedja(v.butik)+(v.annons?' (annonslänk)':''));el('small',v.nat===false?hyllan(v):v.namn,d);el('em',kronor(v.kr),a)}
   el('p','Priserna är utan frakt och kan ha ändrats. Kolla alltid hos butiken.',blad,'fin')}};
 const visa=(p,tyst)=>{fyll(p);if(!blad.open)blad.showModal();blad.scrollTop=0;if(!tyst){const q=new URLSearchParams(location.search);q.set('vara',p.id);history.pushState({blad:1},'',location.pathname+'?'+q)}};
@@ -109,7 +117,7 @@ const ritaLage=()=>{const n=viaUrl.size,g=Date.now()-LARM.kollat>108e5,l=$('lage
 const hamta=async f=>{for(let n=0;;n++)try{const r=await fetch(DATA+f);if(!r.ok)throw r.status;return await r.json()}catch(e){if(n>2)throw e;await new Promise(k=>setTimeout(k,1500*(n+1)))}};
 const las=async()=>{const[varor,larm,andra,spellarm]=await Promise.all([ETT&&ETT!=='pokemon'?[]:hamta('varor.json'),hamta('larm.json'),ETT==='pokemon'?[]:hamta('spelvaror.json'),START?hamta('spellarm.json').catch(()=>({larm:[]})):{larm:[]}]);
  larm.larm=[...larm.larm,...(spellarm.larm||[]).filter(x=>!larm.larm.some(y=>y.id===x.id))].sort((a,b)=>b.tid-a.tid);LARM=window.LARM=larm;ORDBOK=null;P=rakna([...varor,...andra.filter(v=>!ETT||v.spel===ETT)])};
-const farskt=async()=>{try{const nytt=await hamta('larm.json');if(nytt.kollat===LARM.kollat)return;const fore=new Set(LARM.larm.map(x=>x.id));await las();ritaLage();if(!START)return;const n=pafyllt().find(q=>q.p&&!fore.has(q.x.id));ritaHyllor();if(n){saga(`${n.x.butik} fyllde precis på ${n.v.namn}`,()=>visa(n.p));if(document.hidden)document.title='(1) '+TITEL}}catch{}};
+const farskt=async()=>{try{const nytt=await hamta('larm.json');if(nytt.kollat===LARM.kollat)return;const fore=new Set(LARM.larm.map(x=>x.id));await las();ritaLage();if(KORGSIDA)KORG.rita();if(!START)return;const n=pafyllt().find(q=>q.p&&!fore.has(q.x.id));ritaHyllor();if(n){saga(`${n.x.butik} fyllde precis på ${n.v.namn}`,()=>visa(n.p));if(document.hidden)document.title='(1) '+TITEL}}catch{}};
 const TITEL=document.title;document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=TITEL});
 
 // Går sidan att lägga på hemskärmen visas en knapp för det.
@@ -131,7 +139,7 @@ const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok
  for(let i=0;i<8;i++){const a=el('div','',$('lista'),'kort vantar');el('span','',a,'bild')}
  try{await las();ritaLage();for(const[v,n]of TYPER)$('typ').add(new Option(n,v));for(const[v,n]of[['','Alla språk'],...Object.entries(SPRAK)])$('sprak').add(new Option(n,v));
   if(!ETT)for(const[v,n]of[['','Alla spel'],...Object.entries(SPEL)]){const b=el('button',n,$('spel'));b.type='button';b.value=v;b.onclick=()=>{spel=v;om()}}
-  $('verktyg').hidden=false;if(START)ritaHyllor();rita();const p=viaId.get(q.get('vara'));if(p)visa(p,true);else if(q.get('vara')){saga('Den varan är slut just nu. Här är det som finns.');history.replaceState(null,'',location.pathname)}setInterval(farskt,18e4)}
+  $('verktyg').hidden=false;if(START)ritaHyllor();rita();if(KORGSIDA)KORG.rita();const p=viaId.get(q.get('vara'));if(p)visa(p,true);else if(q.get('vara')){saga('Den varan är slut just nu. Här är det som finns.');history.replaceState(null,'',location.pathname)}setInterval(farskt,18e4)}
  catch(e){FEL='Lagret gick inte att hämta just nu. Prova att ladda om sidan om en stund.';$('lage').textContent='';rita()}};
-start();
+if(KORGSIDA)korgen();start();
 }
