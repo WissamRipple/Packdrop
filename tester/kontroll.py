@@ -8,7 +8,7 @@ import vakt
 def webhallen(v):
     """Webhallens sidor ritas i webbläsaren. Samma uppgifter finns i deras produktsvar: pris, nätlager och antal i varje butik."""
     p = json.loads(vakt.hamta("https://www.webhallen.com/api/product/" + v["url"].split("/product/")[1].split("-")[0]))["product"]
-    nr = {h: n for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8")) for n, h in b.get("hus", {}).items()}
+    nr = {h: n for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8")) if b["typ"] == "webhallenhus" for n, h in b["hus"].items()}
     return float(p["price"]["price"]), all((p["stock"].get(nr[h]) or 0) > 0 for h in v["hus"]) if v.get("hus") else (p["stock"].get("web") or 0) > 0
 
 def sf(v):
