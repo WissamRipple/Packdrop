@@ -98,7 +98,7 @@ def bildlank(img, bas):
             val = [(int(w), u) for u, w in re.findall(r"(\S+)\s+(\d+)w", varde)]
             varde = (min((v for v in val if v[0] >= 300), default=None) or max(val))[1] if val else varde.split()[0].rstrip(",")
         url = urllib.parse.urljoin(bas, varde.replace(" ", "%20"))
-        if url.startswith("https://"):
+        if url.startswith("https://") and "NoPicture" not in url:  # World of Board Games har en ruta med "Bild saknas"
             # Wix visar först en suddig miniatyr, samma bild finns i läsbar storlek.
             return re.sub(r"(static\.wixstatic\.com/media/[^/]+)/v1/(?:fill|fit)/[^/]+/", r"\1/v1/fit/w_500,h_500,q_85/", url)
     return ""
