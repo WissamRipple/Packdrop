@@ -36,7 +36,7 @@ const CSS=`.amat{--yta:#1b1a17;--linje:#3a3832;--dov:#bdb8aa;--gul:#ffd500;--rod
 @media(hover:hover){.alan button:hover{border-color:var(--gul)}}`;
 
 const alla=()=>D.platser.filter(p=>p.la&&p.lo&&p.adress),star=()=>alla().filter(p=>!p.snart),antal=l=>l.reduce((s,p)=>s+(p.antal||1),0);
-const vag=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([p.namn,p.adress,(p.postnr+' '+p.ort).trim()].join(', ')),tidlank=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.namn.replace(/^Vid /,''),p.adress,p.ort].join(', '));
+const vag=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.sok||[p.namn,p.adress,(p.postnr+' '+p.ort).trim()].join(', ')),tidlank=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.sokt||[p.namn,p.adress,p.ort].join(', '));
 const kmText=(k,cirka)=>cirka?(k<1.5?'1 km':Math.round(k)+' km'):k<.95?Math.max(1,Math.round(k*10))*100+' m':k<9.95?k.toFixed(1).replace('.',',')+' km':Math.round(k)+' km';
 const lank=(t,f,u)=>{const a=el('a',t,f);H.lank(a,u);return a};
 
