@@ -5,10 +5,12 @@ import urllib.request,ssl
 def spara(n,t): open('ut/'+n,'w',encoding='utf-8').write(t)
 logg=[]
 def zon(z):
-    r=subprocess.run(f'dig @zonedata.iis.se {z}. AXFR +onesoa +noall +answer +time=120',shell=True,capture_output=True,text=True,timeout=400)
+    r=subprocess.run(f'dig @zonedata.iis.se {z}. AXFR +onesoa +noall +answer +time=60 +retry=1',shell=True,capture_output=True,text=True,timeout=240)
     s={l.split()[0].rstrip('.').lower() for l in r.stdout.splitlines() if '\tNS\t' in l or ' NS ' in l};logg.append(f'{z}: {len(s)} adresser {r.stderr[:200]} {r.stdout[:200] if len(s)<10 else ""}');return {x for x in s if x.count('.')==1}
 alla=set()
-for z in('se','nu'):
+for z in('se','nu')*3:
+    if any(x.endswith('.'+z) for x in alla): continue
+    time.sleep(2)
     try: alla|=zon(z)
     except Exception as e: logg.append(f'{z}: {e}')
 spara('logg.txt','\n'.join(logg))
@@ -60,11 +62,11 @@ def info(d):
         h=vakt.hamta(f'https://{d}/');r['lankar']=sorted({x for x in re.findall(r'href="([^"#?]{3,120})"',h) if re.search(r'pok|tcg|samlarkort|booster|kortspel|elite',x,re.I)})[:14];r['txt']=len(h)
     except Exception as e:r['hem']=str(e)[:80]
     return r
-gamla=json.load(open('traffar1.json'));lista={}
+gamla=[];redanprov=json.load(open('prov1.json'));lista={}
 for x in gamla+bra:
     if x.get('fel') or x.get('p',0)+x.get('a',0)<2: continue
     u=re.sub(r'^https?://(www\.)?','',x['u']).split('/')[0]
-    if u in kanda or 'energybooster' in u or 'tradera' in u or (x.get('p',0)==0 and re.search('boost',u) and 'valvet' not in u and u!='boosters.se'): continue
+    if u in kanda or any(y['d']==u for y in redanprov) or 'energybooster' in u or 'tradera' in u or (x.get('p',0)==0 and re.search('boost',u) and 'valvet' not in u and u!='boosters.se'): continue
     lista[u]=x
 lista=sorted(lista,key=lambda u:-(lista[u].get('p',0)*2+lista[u].get('a',0)))[:420]
 logg.append(f'{len(lista)} provas');spara('logg.txt','\n'.join(logg));prov=[]
