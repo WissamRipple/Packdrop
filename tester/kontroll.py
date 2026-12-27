@@ -5,11 +5,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
 import vakt
 
+def webhallen(v):
+    """Webhallens sidor ritas i webbläsaren. Samma uppgifter finns i deras produktsvar: pris, nätlager och antal i varje butik."""
+    p = json.loads(vakt.hamta("https://www.webhallen.com/api/product/" + v["url"].split("/product/")[1].split("-")[0]))["product"]
+    nr = {h: n for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8")) for n, h in b.get("hus", {}).items()}
+    return float(p["price"]["price"]), all((p["stock"].get(nr[h]) or 0) > 0 for h in v["hus"]) if v.get("hus") else (p["stock"].get("web") or 0) > 0
+
 def butik(namn, varor):
     ut, ratt, fel, oklart = [], 0, 0, 0
     for v in varor:
         try:
-            kr, finns = vakt.fakta(vakt.hamta(v["url"]))
+            kr, finns = webhallen(v) if v["butik"].startswith("Webhallen") else vakt.fakta(vakt.hamta(v["url"]))
             if kr is None: kr, finns = vakt.varans_sida(v, vakt.hamta)
         except Exception as e:
             ut.append(f"  OKLART {v['namn'][:60]}: {e}"); oklart += 1; continue

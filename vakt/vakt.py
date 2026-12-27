@@ -4,7 +4,7 @@ Kör: python vakt/vakt.py data
 Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
 eller när en ny vara dyker upp.
 """
-import hashlib, html as tecken, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +32,7 @@ GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
+HUS = ("ahlens", "webhallenhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -54,6 +55,22 @@ def hamta(url):
     q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK"})
     with urllib.request.urlopen(q, timeout=30) as s:
         return s.read().decode("utf-8", "replace")
+
+
+_DELAT, _LAS = {}, threading.Lock()
+
+
+def delad(b, hamta_):
+    """Webhallens nätlager och hyllor står på samma sidor. De hämtas en gång och delas, så att butiken slipper dubbla besök."""
+    if not b["typ"].startswith("webhallen") or hamta_ is not hamta:
+        return hamta_
+
+    def f(url):
+        with _LAS:
+            if time.time() - _DELAT.get(url, (0,))[0] > 240:
+                _DELAT[url] = (time.time(), hamta(url))
+            return _DELAT[url][1]
+    return f
 
 
 def bildlank(img, bas):
@@ -319,7 +336,8 @@ def varor_woo(text, b, andra=False, tvinga=""):
 
 
 def varor_webhallen(text, b, andra=False, tvinga=""):
-    """Webhallens egen produktsökning. Bara samlarkorten tas med, och bara det som finns i webblagret räknas som i lager."""
+    """Webhallens egen produktsökning. Bara samlarkorten tas med, och bara det som finns i webblagret räknas som i lager.
+    Har butiken "hus" läses i stället hyllan i varje butik: en rad per vara och butik."""
     ut = {}
     for p in json.loads(text).get("products") or []:
         trad, namn, pr = p.get("categoryTree") or "", p["name"].strip(), p.get("price") or {}
@@ -336,9 +354,14 @@ def varor_webhallen(text, b, andra=False, tvinga=""):
             raise Fel(f"priset är i {pr.get('currency')}, inte kronor")
         lager, slapps = p.get("stock"), (p.get("release") or {}).get("timestamp") or 0
         kr = float(pr.get("price") or 0)
-        ut[f"/{p['id']}"] = {"namn": namn, "bild": p.get("image") or "", "pris": kronor(kr) if kr else "",
-                             "lager": isinstance(lager, dict) and (lager.get("web") or 0) > 0 and slapps < time.time() and not SLUT.search(namn),
-                             "url": f"https://www.webhallen.com/se/product/{p['id']}-{re.sub(r'[^A-Za-z0-9]+', '-', namn).strip('-')}", **({"spel": g} if g else {})}
+        lager, saljs = lager if isinstance(lager, dict) else {}, slapps < time.time() and not SLUT.search(namn)
+        rad = {"namn": namn, "bild": p.get("image") or "", "pris": kronor(kr) if kr else "", "lager": (lager.get("web") or 0) > 0 and saljs,
+               "url": f"https://www.webhallen.com/se/product/{p['id']}-{re.sub(r'[^A-Za-z0-9]+', '-', namn).strip('-')}", **({"spel": g} if g else {})}
+        if not b.get("hus"):
+            ut[f"/{p['id']}"] = rad
+        for nr, hus in b.get("hus", {}).items():
+            antal = lager.get(nr) or 0
+            ut[f"/{p['id']}|{hus}"] = {**rad, "hus": hus, "stad": hus.split()[0], "lager": antal > 0 and saljs, "fa": antal <= 2}
     return ut
 
 
@@ -388,6 +411,21 @@ def oppettider(hamta):
     return ut
 
 
+def oppettider_webhallen(b, hamta, dag):
+    """Dagens tider för Webhallens butiker, med helgdagarna som butiken själv lagt in."""
+    ut = {}
+    for h in json.loads(hamta("https://www.webhallen.com/api/store/se"))["stores"]:
+        if str(h["id"]) not in b["hus"]:
+            continue
+        t = next((o for o in h.get("abnormalOpenHours") or [] if o["date"] == f"{dag:%Y-%m-%d}"), None) or next(
+            (o for o in h["regularOpenHours"] if o["fromWeekday"] <= dag.isoweekday() <= (o["toWeekday"] or o["fromWeekday"])), None)
+        if t:
+            ut[b["hus"][str(h["id"])]] = f"{t['opening'][:5]}-{t['closing'][:5]}" if t["opening"] and t["closing"] else "stängt"
+    if not ut:
+        raise Fel("hittade inga öppettider")
+    return ut
+
+
 def skanna(b, hamta=hamta, vila=1.5, andra=None):
     """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt.
     I andra samlas varorna från andra kortspel, när hela butiken läses. Har butiken "spel" är det bara de andra spelen som läses."""
@@ -415,7 +453,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             nya = varor_woo(text, b, True, b["kollektioner"][kol]) if b.get("spel") else varor_woo(text, b)
             if andra is not None:
                 andra.update(varor_woo(text, b, True))
-        elif b["typ"] == "webhallen":
+        elif b["typ"].startswith("webhallen"):
             tomt = not json.loads(text).get("products")
             nya = varor_webhallen(text, b, bool(b.get("spel")), b["kollektioner"][kol] if b.get("spel") else "")
         elif b.get("spel"):
@@ -471,15 +509,17 @@ def jamfor(gammalt, varor, nu):
 
 def gor_larm(b, varor, nu):
     """Ett larm per butik, eller ett per stad när butiken har lager i varje varuhus."""
-    if b["typ"] != "ahlens":
+    if b["typ"] not in HUS:
         return [ett_larm(b, varor, nu)]
+    if b["typ"] == "webhallenhus":  # en enda låda som kommit tillbaka är ingen påfyllning
+        varor = [v for v in varor if not v["fa"]]
     ut = []
     for stad in sorted({v["stad"] for v in varor}):
         har, unika = [v for v in varor if v["stad"] == stad], {}
         for v in har:
             unika.setdefault(v["url"], v)
         hus = ", ".join(sorted({v["hus"] for v in har}))
-        ut.append({**ett_larm({**b, "stader": [stad], "plats": f"I varuhuset: {hus}"}, list(unika.values()), nu), "id": f"{b['id']}-{stad}-{int(nu)}"})
+        ut.append({**ett_larm({**b, "stader": [stad], "plats": f"{'I varuhuset' if b['typ'] == 'ahlens' else 'I butiken'}: {hus}"}, list(unika.values()), nu), "id": f"{b['id']}-{stad}-{int(nu)}"})
     return ut
 
 
@@ -517,7 +557,7 @@ def las_spelhyllor(butiker, priser, vila, hamta=hamta):
         try:
             if b["id"] in vila or id in vila:
                 raise Fel("får vara i fred en stund, den bad oss vänta")
-            varor = skanna(b, hamta)
+            varor = skanna(b, delad(b, hamta))
             if b["typ"] == "html":
                 priser[id] = redda_priser(varor, priser.get(id, {}), hamta, time.time(), timmar=b.get("koll", 24), lita=True)
             return varor
@@ -547,7 +587,7 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta):
             print(f"::warning::{b['namn']}, andra spel: {e}")
             continue
         lager = {k: v for k, v in lager.items() if k.split("@")[0] != id} | {nyckel: ny}
-        saker = bekrafta(b, larm, hamta) if larm else []
+        saker = larm if b["typ"] in HUS else bekrafta(b, larm, hamta) if larm else []
         for k, v in varor.items():
             if v in larm and v["url"] not in {s["url"] for s in saker}:
                 v["lager"] = ny[k]["lager"] = False
@@ -555,8 +595,8 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta):
         ok, svarade[b["id"]] = ok + 1, int(nu)
         hylla = [v for v in hylla if v["butik"] != b["namn"]] + i_lager(b, varor)
         for g in sorted({v["spel"] for v in saker}):
-            l = ett_larm(b, [v for v in saker if v["spel"] == g], nu)
-            ut["larm"].insert(0, {**l, "id": f"{b['id']}-{g}-{int(nu)}", "spel": g, "rubrik": f"{b['namn']} har fyllt på {spel.NAMN[g]}"})
+            for l in gor_larm(b, [v for v in saker if v["spel"] == g], nu):
+                ut["larm"].insert(0, {**l, "id": l["id"].replace(b["id"], f"{b['id']}-{g}", 1), "spel": g, "rubrik": f"{b['namn']} har fyllt på {spel.NAMN[g]}"})
         print(f"{b['namn']}, andra spel: {len(varor)} varor, {sum(v['lager'] is True for v in varor.values())} i lager, {len(saker)} larm")
     # En butik som inte svarat på en timme visas inte längre.
     namn = {butiker[id]["namn"] for id, t in svarade.items() if id in butiker and time.time() - t < GAMMALT}
@@ -602,7 +642,7 @@ def main(mapp):
                 raise Fel("får vara i fred en stund, den bad oss vänta")
             hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
-            varor = skanna(b, andra=sida)
+            varor = skanna(b, delad(b, hamta), andra=sida)
             if sida:
                 andra[b["id"]] = sida
             if b["typ"] in ("html", "lista"):
@@ -634,7 +674,7 @@ def main(mapp):
             if nu - status["svarade"] > GAMMALT:
                 hylla = [v for v in hylla if v["butik"] != b["namn"]]
             continue
-        if b["typ"] != "ahlens":
+        if b["typ"] not in HUS:
             saker = bekrafta(b, larm, hamta)
             for k, v in varor.items():  # det som inte gick att bekräfta räknas som slut och prövas igen nästa gång
                 if v in larm and v["url"] not in {s["url"] for s in saker}:
@@ -645,14 +685,14 @@ def main(mapp):
         # Svarar en butik inte ligger dess förra varor kvar, annars byts de ut.
         hylla = [v for v in hylla if v["butik"] != b["namn"]] + (i_lager(b, varor) if b["typ"] != "lista" else [])
         status.update(ok=True, svarade=int(nu), lager=-1 if b["typ"] == "lista" else sum(v["lager"] is True for v in varor.values()))
-        if b["typ"] == "ahlens":
+        if b["typ"] in HUS:
             stader = sorted({v["stad"] for v in varor.values()})
             status.update(stader=stader, lager=-1, lagerStad={s: len({v["url"] for v in varor.values() if v["stad"] == s and v["lager"]}) for s in stader})
             # Öppettiderna hämtas var tredje timme på dagen. Nattetid kan butikens sida visa gårdagens.
             gamla, dag = forr.get(b["namn"], {}).get("oppet") or {}, datetime.now(ZoneInfo("Europe/Stockholm"))
             if gamla.get("dag") != f"{dag:%Y-%m-%d}" or nu - gamla.get("hamtat", 0) > 3 * 3600:
                 try:
-                    gamla = {"dag": f"{dag:%Y-%m-%d}", "hamtat": int(nu), "hus": oppettider(hamta)} if dag.hour >= 5 else {}
+                    gamla = {"dag": f"{dag:%Y-%m-%d}", "hamtat": int(nu), "hus": oppettider(hamta) if b["typ"] == "ahlens" else oppettider_webhallen(b, hamta, dag)} if dag.hour >= 5 else {}
                 except Exception as e:
                     print(f"Öppettiderna gick inte att läsa: {e}")
                     gamla = gamla if gamla.get("dag") == f"{dag:%Y-%m-%d}" else {}
