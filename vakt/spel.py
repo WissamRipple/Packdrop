@@ -9,11 +9,11 @@ import sortera
 # id, namn i appen, hur det syns i varans namn, hur det syns i butikens kategori eller märke
 SPEL = [("magic", "Magic", r"^(?!.*(battle spirits|little pony)).*\bmagic\b|\bmtg\b", r"\bmagic\b|\bmtg\b"), ("onepiece", "One Piece", r"\bone ?piece\b", r"one ?piece (tcg|card game|booster|starter)|^one ?piece$"),
         ("weiss", "Weiss Schwarz", r"\bwei(ss|ß) ?-?schwart?z", r"\bwei(ss|ß) ?-?schwart?z"), ("lorcana", "Lorcana", r"\blorcana?\b", r"\blorcana?\b"),
-        ("yugioh", "Yu-Gi-Oh!", r"\byu-?gi-?oh\b|\bygo\b", r"\byu-?gi-?oh\b|\bygo\b"), ("riftbound", "Riftbound", r"\briftbound\b", r"\briftbound\b"),
+        ("yugioh", "Yu-Gi-Oh!", r"\byu[- ]?gi[- ]?oh\b|\bygo\b", r"\byu[- ]?gi[- ]?oh\b|\bygo\b"), ("riftbound", "Riftbound", r"\briftbound\b", r"\briftbound\b"),
         ("starwars", "Star Wars Unlimited", r"\bstar wars\W*unlimited\b|\bswu\b", r"\bstar wars\W*unlimited\b"),
         ("dragonball", "Dragon Ball", r"\bdragon ?ball\b", r"\bdragon ?ball (super|card|tcg)"), ("digimon", "Digimon", r"\bdigimon\b", r"\bdigimon (tcg|card game|booster|starter)"),
         ("gundam", "Gundam", r"\bgundam (cg|tcg|card|gd|st)|\bgundam\b.*\b(gd|st)-?\d\d", r"\bgundam (cg|tcg|card|booster|starter)"),
-        ("finalfantasy", "Final Fantasy", r"\bfinal fantasy (tcg|trading card)|\bfftcg\b", r"\bfinal fantasy (tcg|trading card)"), ("fab", "Flesh and Blood", r"\bflesh (and|&|och) blood\b", r"\bflesh (and|&|och) blood\b"),
+        ("finalfantasy", "Final Fantasy", r"\bfinal fantasy (tcg|trading card)|\bfftcg\b", r"\bfinal fantasy (tcg|trading card)"), ("fab", "Flesh and Blood", r"\bflesh (and |& |och )?blood\b", r"\bflesh (and |& |och )?blood\b"),
         ("unionarena", "Union Arena", r"\bunion arena\b", r"\bunion arena\b"),
         ("palworld", "Palworld", r"\bpalworld\b", r"\bpalworld\b"), ("naruto", "Naruto", r"\bnaruto\b", r"\bnaruto (mythos|kayou|tcg)|kayou naruto"),
         ("cyberpunk", "Cyberpunk", r"\bcyberpunk\b(?!.*(dice|tärning))", r"\bcyberpunk (tcg|trading)"),
@@ -61,13 +61,15 @@ def typ(namn):
 
 def kortnamn(spel, namn):
     """Spelets namn och tillverkarens tillägg tas bort först i namnet, det står redan ovanför varan."""
-    m = {"magic": r"magic:? ?-? ?(the gathering)?|mtg", "onepiece": r"one ?piece", "weiss": r"wei(?:ss|ß) ?-?schwart?z", "lorcana": r"disney lorcana|lorcana", "yugioh": r"yu-?gi-?oh!?|ygo",
+    m = {"magic": r"magic:? ?-? ?(the gathering)?|mtg", "onepiece": r"one ?piece", "weiss": r"wei(?:ss|ß) ?-?schwart?z", "lorcana": r"disney lorcana|lorcana", "yugioh": r"yu[- ]?gi[- ]?oh!?|ygo",
          "riftbound": r"riftbound(:? (?:the )?league of legends)?|league of legends:? riftbound", "starwars": r"star wars\W*unlimited|swu", "dragonball": r"dragon ?ball", "digimon": "digimon", "gundam": "gundam",
-         "finalfantasy": r"final fantasy|fftcg", "fab": r"flesh (?:and|&|och) blood", "unionarena": "union arena", "palworld": "palworld", "naruto": "naruto", "cyberpunk": r"cyberpunk(?: 2077)?"}.get(spel)
+         "finalfantasy": r"final fantasy|fftcg", "fab": r"flesh (?:and |& |och )?blood", "unionarena": "union arena", "palworld": "palworld", "naruto": "naruto", "cyberpunk": r"cyberpunk(?: 2077)?"}.get(spel)
     namn = namn.replace("\u2011", "-")
     if not m:  # under Fler kortspel måste spelets namn stå kvar
         return namn.strip()
     ut = re.sub(rf"^(?:{m})(?![a-z])(?:[\s:–-]*\(?(?:tcg|ccg|cg|card game|trading card game)\b\)?)?[\s:,|–-]*", "", namn.strip(), flags=re.I).strip()
+    kort = re.sub(rf"[\s:,|–-]+(?:{m})$", "", ut, flags=re.I).strip()  # vissa skriver spelets namn sist
+    ut = kort if len(kort) > 5 else ut
     if re.match(r"(19|20)\d\d\b", ut):  # Magic 2013, årtalet är setets namn
         return namn.strip()
     ut = ut[:1].upper() + ut[1:] if len(ut) > 5 else namn.strip()
