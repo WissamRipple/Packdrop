@@ -36,7 +36,7 @@ GAMMALT = 3600       # svarar en butik inte på så här länge (sekunder) visas
 VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"  # en butik som säger nej till en dator kan svara en annan
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742"}  # larm som gick ut av misstag och ska bort ur listan
-HUS = ("ahlens", "webhallenhus", "lekiahus")  # butiker där vi ser lagret i varje varuhus
+HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -65,8 +65,8 @@ _DELAT, _LAS = {}, threading.Lock()
 
 
 def delad(b, hamta_):
-    """Webhallens nätlager och hyllor står på samma sidor. De hämtas en gång och delas, så att butiken slipper dubbla besök."""
-    if not b["typ"].startswith("webhallen") or hamta_ is not hamta:
+    """Webhallens och SF Bokhandelns nätlager och hyllor står på samma sidor. De hämtas en gång och delas, så att butiken slipper dubbla besök."""
+    if not b["typ"].startswith(("webhallen", "sf")) or hamta_ is not hamta:
         return hamta_
 
     def f(url):
@@ -120,10 +120,10 @@ def varor_html(html, b):
         while kort.parent is not None and {nyckel(x) for x in kort.parent.find_all("a", href=True)} - {None} == {k}:
             kort = kort.parent
         text = kort.get_text(" ", strip=True)
-        rubrik = kort.find(["h1", "h2", "h3", "h4", "h5"])
+        rubrik = kort.find(["h1", "h2", "h3", "h4", "h5"], string=lambda s: not s or not re.fullmatch(r"\s*(sänkt pris|rea|nyhet|slutsåld|kampanj)\s*", s, re.I))
         lankar = [x.get_text(" ", strip=True) for x in kort.find_all("a", href=True) if nyckel(x) == k]
         bild = kort.find("img", alt=True)
-        namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or max(lankar, key=len, default="")
+        namn = (rubrik.get_text(" ", strip=True) if rubrik else "") or (bild["alt"].strip() if bild else "") or a.get("title", "").strip() or max(lankar, key=len, default="")
         namn = re.sub(r"\s+(ordinarie )?pris\s+\d.*$|\s+\|\s+[A-Z0-9-]{5,}$", "", namn, flags=re.I)  # Wix lägger priset i länken, andra sitt artikelnummer
         namn = re.sub(r"(?<=\D)\s+\d{1,3}(?:[ \u00a0\u202f]?\d{3})*(?:,\d\d)?\s*kr$", "", namn, flags=re.I)  # priset sist i rubriken
         if b.get("slugnamn") or not namn:
@@ -146,6 +146,9 @@ def varor_html(html, b):
             lager = True  # butiken skriver bara ut när något är slut
         if b.get("finns"):  # butiker där köpknappen syns även när varan är slut eller bara kan förbokas
             lager = False if SLUT.search(text) else True if re.search(b["finns"], text, re.I) else None
+        markt = kort.get("data-lager") or next((x["data-lager"] for x in kort.find_all(attrs={"data-lager": True})), "")
+        if markt:  # butiken skriver lagret i varans ruta: "i-lager" eller "slut"
+            lager = not re.search("slut|kommer|kommande", markt, re.I)
         if lager is None and not pris:
             continue
         hittade[k] = {"namn": namn, "bild": bildlank(kort.find("img"), b["url"]) or bakgrund(kort, b["url"]), "pris": kronor(tal(pris)) if pris else "", "lager": lager,
@@ -386,6 +389,36 @@ def varor_webhallen(text, b, andra=False, tvinga=""):
     return ut
 
 
+def varor_sf(text, b, andra=False, tvinga=""):
+    """SF Bokhandelns lista skriver ut hur många av varje vara som finns på nätet ("1") och i var och en av de fyra butikerna.
+    Har butiken "hus" läses hyllorna: en rad per vara och butik."""
+    data, ut = "".join(json.loads(f'"{m}"') for m in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', text, re.S)), {}
+    lankar = {m[1]: m[0] for m in re.findall(r'href="(/sv/spel/samlarkortspel-tcg-ccg/(?:[^/"]+/)?(\d+)/[^"?#]+)"', text)}
+    bilder = {m[1]: urllib.parse.unquote(m[0]) for m in re.findall(r'url=(https%3A%2F%2Fstscifibokhandeln[^"&]+%2F(\d+)\.(?:jpg|png|webp))', text)}
+    for m in re.finditer(r'\{"displayName":"(?:[^"\\]|\\.)*","slug"', data):
+        try:
+            p, _ = json.JSONDecoder().raw_decode(data[m.start():])
+        except ValueError:
+            continue
+        nr, namn = p.get("skuCode"), p["displayName"].strip()
+        if nr not in lankar or "warehouseInventories" not in p:
+            continue
+        g = spel.vilket(namn) or (tvinga if not spel._ANNAT.search(namn) else "")
+        if andra and (not g or not spel.duger(namn)) or not andra and not re.search("pok[eé]mon", namn, re.I):
+            continue
+        pr = p.get("price") or {}
+        if pr.get("currency") != "SEK":
+            raise Fel(f"priset är i {pr.get('currency')}, inte kronor")
+        antal, saljs = {w["warehouseCode"]: w.get("quantity") or 0 for w in p["warehouseInventories"] or []}, not p.get("isUpcoming") and not SLUT.search(namn)
+        rad = {"namn": namn, "bild": bilder.get(nr, ""), "pris": kronor(pr["bestPriceInclVat"]) if pr.get("bestPriceInclVat") else "", "lager": antal.get("1", 0) > 0 and saljs,
+               "url": "https://www.sfbok.se" + lankar[nr], **({"spel": g} if andra else {})}
+        if not b.get("hus"):
+            ut["/" + nr] = rad
+        for lada, hus in b.get("hus", {}).items():
+            ut[f"/{nr}|{hus}"] = {**rad, "hus": hus, "stad": hus.split()[0], "lager": antal.get(lada, 0) > 0 and saljs, "fa": antal.get(lada, 0) <= 2}
+    return ut
+
+
 def rad_shopify(p, rot):
     finns = [v for v in p["variants"] if v.get("available")]
     pris = min((v.get("price") for v in finns or p["variants"]), key=lambda x: float(x or 0), default=None)
@@ -499,7 +532,8 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
     """Alla sidor hos en butik. Går en sida fel avbryts butiken, hellre inget larm än ett falskt. Butiker som ber oss sakta ner har en egen vila.
     I andra samlas varorna från andra kortspel, när hela butiken läses. Har butiken "spel" är det bara de andra spelen som läses."""
     alla, klar, text, sedda = {}, "", "", set()
-    for kol, adress, sida in ((k, b["url"].replace("{kol}", k), s) for k in b.get("kollektioner", [""]) for s in range(1, b["sidor"] + 1)):
+    ovrigt = b.get("andra", {}) if andra is not None else {}  # hyllor med andra spel som läses i samma följd, hos butiker som inte tål två läsningar samtidigt
+    for kol, adress, sida in ((k, b["url"].replace("{kol}", k), s) for k in (*b.get("kollektioner", [""]), *ovrigt) for s in range(1, b["sidor"] + 1)):
         if adress == klar:
             continue
         try:
@@ -526,18 +560,24 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             return varor_nyheter(text, b)
         elif b["typ"] == "lekiahus":
             tomt, nya = False, varor_lekiahus(text, b, hamta, vila)
+        elif b["typ"].startswith("sf"):
+            tomt = '"warehouseInventories' not in text.replace("\\", "")
+            nya = varor_sf(text, b, bool(b.get("spel")), b["kollektioner"][kol] if b.get("spel") else "")
         elif b["typ"].startswith("webhallen"):
             tomt = not json.loads(text).get("products")
             nya = varor_webhallen(text, b, bool(b.get("spel")), b["kollektioner"][kol] if b.get("spel") else "")
-        elif b.get("spel"):
+        elif b.get("spel") or kol in ovrigt:
             hyllan = varor_html(text, b)
             tomt = not set(hyllan) - sedda  # en sida med bara tillbehör är inte den sista
             sedda |= set(hyllan)
             nya = {}
             for k, v in hyllan.items():
-                g = spel.vilket(v["namn"]) or (b["kollektioner"][kol] if not spel._ANNAT.search(v["namn"]) else "")
+                g = spel.vilket(v["namn"]) or ((ovrigt or b["kollektioner"])[kol] if not spel._ANNAT.search(v["namn"]) else "")
                 if g and spel.duger(v["namn"]):
                     nya[k] = {**v, "spel": g}
+            if kol in ovrigt:
+                andra.update(nya)
+                nya = {}
         else:
             nya = varor_html(text, b)
             tomt = not set(nya) - set(alla)
@@ -737,7 +777,7 @@ def main(mapp):
                 raise Fel("får vara i fred en stund, den bad oss vänta")
             if b.get("bara_spel"):  # säljer inte Pokémon, hyllorna läses med de andra spelen
                 return {}
-            hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
+            hela = bool(b.get("andra")) or b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
             varor = skanna(b, delad(b, hamta), andra=sida)
             if sida:

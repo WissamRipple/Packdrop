@@ -1,30 +1,17 @@
-# Läser nya och ändrade butiker som vakten gör det, och jämför med varje varas egen sida.
-import json,sys,time,random,collections,traceback
-from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,'vakt');import vakt,spel
-B={x['id']:x for x in json.load(open('vakt/butiker.json'))};SP=json.load(open('vakt/spelbutiker.json'))
-vill=set(open('vill.txt').read().split())
-jobb=[(i+'',B[i]) for i in B if i in vill]+[(x['id']+'~spel',{**B[x['id']],**x,'spel':True}) for x in SP if x['id']+'~spel' in vill or x['id'] in vill]
-def en(j):
-    id,b=j;r={'id':id,'namn':b['namn'],'typ':b['typ']};t=time.time()
+import json,re,sys,time,urllib.request,urllib.parse
+sys.path.insert(0,'vakt');import vakt
+from bs4 import BeautifulSoup
+ut={}
+for k,u in {'kortlabbet':'https://www.kortlabbet.se/om-oss','kortlabbet2':'https://www.kortlabbet.se/','mdcards':'https://mdcards.se/','nerdbutiken':'https://nerdbutiken.se/','gamedungeon':'https://gamedungeon.se/','spelbutiken':'https://spelbutiken.se/pages/about/','kortstugan':'https://kortstugan.se/','magicmick':'https://magicmick.se/','cardhub':'https://cardhubsweden.se/','rab':'https://rabtcg.se/','kortborsen':'https://kortborsen.se/','elitecard':'https://elitecard.se/','kortkojan':'https://kortkojan.se/','hobbyprofessorn':'https://hobbyprofessorn.se/','cardcottage':'https://cardcottage.se/','cardfreaks':'https://cardfreaks.se/','pokefeds':'https://pokefeds.se/','finesse':'https://finessetcg.se/','aaspel':'https://aaspel.se/om-oss'}.items():
     try:
-        a={};hela=b['typ'] in('shopify','woo') and b.get('bara') and '/collections/' not in b['url'] and not b.get('spel')
-        v=vakt.skanna(b,andra=a if hela else None)
-        r['s1']=round(time.time()-t)
-        if b['typ'] in('html','lista'):r['minne']=len(vakt.redda_priser(v,{},vakt.hamta,time.time(),timmar=b.get('koll',24),lita=True))
-        l=vakt.i_lager(b,{**v,**a})
-        r.update(varor=len(v),andra=len(a),lager=len(l),inget=sum(x['lager'] is None for x in v.values()),slut=[x['namn'][:60] for x in v.values() if x['lager'] is False][:6],namn_=[f"{x.get('spel','pok')[:5]}|{x['typ'][:4]}|{x['namn'][:75]}|{x['pris']}|{'B' if x['bild'] else 'utan bild'}" for x in l])
-        fel=[];ratt=0;okl=0
-        for x in random.sample(l,min(10,len(l))):
-            try:
-                kr,finns=vakt.fakta(vakt.hamta(x['url']))
-                if kr is None:kr,finns=vakt.varans_sida(x,vakt.hamta)
-            except Exception as e:okl+=1;fel.append('oklart '+str(e)[:60]+x['url'][-50:]);continue
-            if (kr and x['pris'] and abs(kr-vakt.tal(x['pris']))>=1) or finns is False:fel.append([x['namn'][:50],x['pris'],kr,finns,x['url']])
-            elif kr and x['pris']:ratt+=1
-            else:okl+=1
-            time.sleep(.8)
-        r.update(ratt=ratt,oklart=okl,fel=fel)
-    except Exception as e:r['stopp']=str(e)[:300]
-    r['tid']=round(time.time()-t);return r
-with ThreadPoolExecutor(45) as p:json.dump(list(p.map(en,jobb)),open('ut/prov.json','w'),ensure_ascii=False,indent=0)
+        S=BeautifulSoup(re.sub(r'(?is)<(script|style|svg).*?</\1>','',vakt.hamta(u)),'html.parser');t=re.sub(r'\s+',' ',S.get_text(' '))
+        ut[k]=[t[max(0,m.start()-110):m.end()+60] for m in re.finditer(r'\b\d{3} ?\d{2}\s+[A-ZÅÄÖ][A-Za-zåäö]+|[Ff]ysisk butik|[Bb]esök (?:vår|oss)|[Hh]ämta i |[Öö]ppettider|[Bb]utik i |gatan \d+|vägen \d+',t)][:7]
+    except Exception as e:ut[k]=str(e)[:80]
+    time.sleep(.5)
+for q in('Norra Stapeltorgsgatan 11, Gävle','Storgatan 18, Askersund','Sveavägen 14, Stockholm','Kungsgatan 21, Göteborg'):
+    try:
+        r=urllib.request.Request('https://nominatim.openstreetmap.org/search?format=json&limit=2&countrycodes=se&q='+urllib.parse.quote(q),headers={'User-Agent':'Packtown/1.0 (https://packtown.se)'})
+        ut['geo '+q]=[[x['display_name'][:120],x['lat'],x['lon']] for x in json.loads(urllib.request.urlopen(r,timeout=30).read())]
+    except Exception as e:ut['geo '+q]=str(e)[:80]
+    time.sleep(1.5)
+json.dump(ut,open('ut/adr.json','w'),ensure_ascii=False,indent=1)
