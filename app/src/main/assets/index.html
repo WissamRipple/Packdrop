@@ -454,7 +454,7 @@ const nyaHjartan=()=>{for(const h of document.querySelectorAll('.hjarta'))h.visa
 // En vara: stor bild, namn, pris och hur många butiker som har den.
 const kortet=(p,far,{lapp,rod,under,pris,slut,visa,foton,hylla}={})=>{const a=el('article','',far,'kort'+(slut?' slut':'')),k=el('button','',a,'oppna'),v=foton||p;a.varor=p.alla||[];if(a.varor.some(jagad))a.classList.add('j');
   bildruta(v,k,()=>{if(hylla&&!T.exempel&&!slut)a.remove()});if(lapp)el('i',lapp,k,'lapp'+(rod?' rod':slut?' slut':' svart'));el('b',v.namn||p.namn,k);
-  if(pris!==''&&(pris||p.kr))el('div',pris||kronor(p.kr),k,'siffra');el('span',under||[/^(pokemon|ovriga)$/.test(p.spel)||L.spelen.length<2?'':SPEL[p.spel],p.butiker>1?p.butiker+' butiker':kedja(p.v.butik),p.sprak&&p.sprak!=='en'?SPRAK[p.sprak].toLowerCase():''].filter(Boolean).join(', '),k);
+  if(pris!==''&&(pris||p.kr))el('div',pris||kronor(p.kr),k,'siffra');el('span',under||[/^(pokemon|ovriga)$/.test(p.spel)||L.spelen.length<2&&L.spelen.includes(p.spel)?'':SPEL[p.spel],p.butiker>1?p.butiker+' butiker':kedja(p.v.butik),p.sprak&&p.sprak!=='en'?SPRAK[p.sprak].toLowerCase():''].filter(Boolean).join(', '),k);
   k.onclick=visa||(()=>visaBlad(p));hjarta(v.alla?v.v:v,a);return a};
 // Bildväggen: blandad, så att man får se olika set och olika kortspel i stället för samma booster tio gånger.
 const blanda=l=>{const kvar=l.filter(p=>p.bild),sist=l.filter(p=>!p.bild),pok=kvar.filter(p=>p.spel==='pokemon'),andra=kvar.filter(p=>p.spel!=='pokemon'),ut=[],nyligen=[];
