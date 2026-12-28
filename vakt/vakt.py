@@ -39,6 +39,8 @@ VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
+LIVE = re.compile(r"[oö]?pp?nas-live", re.I)  # paketet öppnas i butikens sändning. Du får korten men inget oöppnat paket, så priset går inte att jämföra
+VALJER_SJALV = {"spelparken", "cardvalley", "cardgame"}  # samma länk men kunden väljer själv om paketet ska skickas oöppnat (kollat 28 dec 2026)
 SPARA = 400          # så många larm ligger kvar i listan
 
 
@@ -610,6 +612,10 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
         titel = (re.findall(r"<title[^>]*>([^<]{0,80})", text) or ["?"])[0].strip()
         raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, rubrik: {titel}, länkar: {exempel})")
+    if b["id"] not in VALJER_SJALV:
+        for d in (alla, andra or {}):
+            for k in [k for k, v in d.items() if LIVE.search(v["url"])]:
+                del d[k]
     if b.get("spel"):
         return alla
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.

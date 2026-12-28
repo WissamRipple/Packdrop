@@ -10,6 +10,17 @@ def cool(*rader):
         f"<div class='p'><a href='/product/{s}'><img src='x.jpg'></a><div><a href='https://www.coolcard.se/product/{s}?ref=1'>{n}</a>"
         f"<span>{pr}</span><em>{l}</em><button>{k}</button></div></div>" for s, n, pr, l, k in rader) + "</div>"
 
+class OppnasLive(unittest.TestCase):
+    def test_bara_i_sandning(self):
+        """Paket som butiken öppnar i sin sändning är inte till salu oöppnade. Får kunden välja själv är de kvar."""
+        rad = lambda namn, h: {"title": namn, "handle": h, "vendor": "Pokémon", "variants": [{"id": 1, "available": True, "price": "179"}], "images": []}
+        text = json.dumps({"products": [rad("Black Bolt Booster Pack", "black-bolt-oppnas-live"), rad("White Flare Booster Pack", "white-flare-booster-pack"), rad("One Piece OP13 Booster Pack", "op13-oppnas-live")]})
+        andra, svar = {}, lambda u, *a: text if "products.json" in u else '<meta property="og:price:currency" content="SEK">'
+        self.assertEqual([v["namn"] for v in vakt.skanna(B["tcgcardhouse"], svar, 0, andra).values()], ["White Flare Booster Pack"])
+        self.assertEqual(andra, {})
+        self.assertEqual(len(vakt.skanna(B["spelparken"], svar, 0)), 2)
+
+
 class Besked(unittest.TestCase):
     def test_en_gang_och_slut(self):
         b = [{"id": "besked-1", "till": "2026-12-28T20:00:00+01:00", "rubrik": "R", "text": "T", "url": "https://packtown.se/"}]
