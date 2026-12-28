@@ -45,7 +45,7 @@ def egna_lankar(rot):
         for a in re.findall(r'\b(?:href|src|poster|action)="([^"]+)"', re.sub(r"<script>.*?</script>", "", s, flags=re.S)):
             a = html.unescape(a)
             if a.startswith(("mailto:", "data:")):
-                if a.startswith("mailto:") and not re.fullmatch(r"mailto:[\w.+-]+@[\w-]+\.[\w.]+", a):
+                if a.startswith("mailto:") and not re.fullmatch(r"mailto:[\w.+-]+@[\w-]+\.[\w.]+(\?subject=[\w%.-]+(&body=[\w%.-]+)?)?", a):
                     fel.append(f"{vag}: konstig mejladress {a}")
                 continue
             hel = urllib.parse.urljoin(SAJT + vag, a)
