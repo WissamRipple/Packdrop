@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:magic-marvel-darkhold-destiny@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270409T070000Z
+DTEND:20270409T073000Z
+SUMMARY:Marvel: Darkhold Destiny (Magic) släpps
+DESCRIPTION:Marvel: Darkhold Destiny (Magic) släpps 9 april. Se vilka sv
+ enska butiker som har det och vad det kostar: https://packtown.se/forbok
+ a/\n\nDatumet kan ändras\, så titta gärna in på Packtown några daga
+ r innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Marvel: Darkhold Destiny (Magic) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

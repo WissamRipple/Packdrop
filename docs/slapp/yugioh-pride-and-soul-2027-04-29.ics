@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:yugioh-pride-and-soul@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270429T070000Z
+DTEND:20270429T073000Z
+SUMMARY:Pride and Soul (Yu-Gi-Oh!) släpps
+DESCRIPTION:Pride and Soul (Yu-Gi-Oh!) släpps 29 april. Se vilka svenska
+  butiker som har det och vad det kostar: https://packtown.se/forboka/\n\
+ nDatumet kan ändras\, så titta gärna in på Packtown några dagar inn
+ an.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Pride and Soul (Yu-Gi-Oh!) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:starwars-legacy-of-skywalker@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270219T080000Z
+DTEND:20270219T083000Z
+SUMMARY:Legacy of Skywalker (Star Wars Unlimited) släpps
+DESCRIPTION:Legacy of Skywalker (Star Wars Unlimited) släpps 19 februari
+ . Se vilka svenska butiker som har det och vad det kostar: https://packt
+ own.se/forboka/\n\nDatumet kan ändras\, så titta gärna in på Packtow
+ n några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Legacy of Skywalker (Star Wars Unlimited) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

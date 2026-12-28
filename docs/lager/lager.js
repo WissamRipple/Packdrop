@@ -10,7 +10,7 @@ const enkel=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),kronor=k=>
 const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
-const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset,FORBOKSIDA='forbok'in document.body.dataset,AUTOMATSIDA='automat'in document.body.dataset;
+const st=(n,a,b)=>n+' '+(n===1?a:b),saker=u=>/^https:\/\//.test(u||'')?u:null,SET=document.body.dataset.set||'',START='start'in document.body.dataset,KORGSIDA='korg'in document.body.dataset,FORBOKSIDA='forbok'in document.body.dataset,AUTOMATSIDA='automat'in document.body.dataset,LISTSIDA='onska'in document.body.dataset;
 const nyckelnamn=n=>{const[s,,f,...r]=n.split('|');return`${s} ${FORM[f]||''}${r.length?' '+r.join(' '):''}`.trim()};
 const SPEL={"pokemon": "Pokémon", "magic": "Magic", "onepiece": "One Piece", "weiss": "Weiss Schwarz", "lorcana": "Lorcana", "yugioh": "Yu-Gi-Oh!", "riftbound": "Riftbound", "starwars": "Star Wars Unlimited", "dragonball": "Dragon Ball", "digimon": "Digimon", "gundam": "Gundam", "finalfantasy": "Final Fantasy", "fab": "Flesh and Blood", "unionarena": "Union Arena", "palworld": "Palworld", "naruto": "Naruto", "cyberpunk": "Cyberpunk", "ovriga": "Fler kortspel"},ETT=document.body.dataset.spel||(SET?'pokemon':'');
 const STEG=48;
@@ -63,8 +63,10 @@ const fyll=p=>{blad.textContent='';const t=el('div','',blad,'topp'),y=el('div','
  const r=el('div','',blad,'val');if(v&&!p.bara)korgknapp(p,r);hjarta(p,r,true);const dela=el('button','Skicka till en vän',r);dela.type='button';dela.onclick=async()=>{const u='https://packtown.se/?vara='+p.id,t=`${p.namn}${p.kr?' från '+kronor(p.kr):''}. Kolla Packtown!`;try{if(navigator.share)await navigator.share({title:p.namn,text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);saga('Länken är kopierad.')}}catch{}};
  if(v){if(p.rabatt)el('p',`${Math.round(p.rabatt*100)} % under mittpriset, som är ${kronor(p.mitt)} hos ${p.butiker} butiker.`,blad,'fyndtext');const u=el('ul','',blad,'hos');for(const v of p.alla){const l=el('li','',u),a=el('a','',l),d=el('span','',a);a.href=v.url;a.target='_blank';a.rel='noopener'+(v.annons?' sponsored':'');d.append(kedja(v.butik)+(v.annons?' (annonslänk)':''));el('small',v.nat===false?hyllan(v):v.namn,d);el('em',kronor(v.kr),a)}
   el('p','Priserna är utan frakt och kan ha ändrats. Kolla alltid hos butiken.',blad,'fin')}};
-const visa=(p,tyst)=>{fyll(p);if(!blad.open)blad.showModal();blad.scrollTop=0;if(!tyst){const q=new URLSearchParams(location.search);q.set('vara',p.id);history.pushState({blad:1},'',location.pathname+'?'+q)}};
-const stang=()=>{if(history.state?.blad)return history.back();blad.close();const q=new URLSearchParams(location.search);q.delete('vara');history.replaceState(null,'',location.pathname+(q+''?'?'+q:''))};
+// På önskelistans sida ligger hela listan efter # i adressen, så den delen måste följa med.
+const EFTER=()=>LISTSIDA?location.hash:'';
+const visa=(p,tyst)=>{fyll(p);if(!blad.open)blad.showModal();blad.scrollTop=0;if(!tyst){const q=new URLSearchParams(location.search);q.set('vara',p.id);history.pushState({blad:1},'',location.pathname+'?'+q+EFTER())}};
+const stang=()=>{if(history.state?.blad)return history.back();blad.close();const q=new URLSearchParams(location.search);q.delete('vara');history.replaceState(null,'',location.pathname+(q+''?'?'+q:'')+EFTER())};
 blad.addEventListener('cancel',e=>{e.preventDefault();stang()});blad.addEventListener('click',e=>{if(e.target===blad)stang()});
 
 // Stavar man fel byts ordet mot det närmaste som finns i lagret: en bokstavs skillnad, två i långa ord.
@@ -104,7 +106,7 @@ const fler=()=>{const f=visat;visat+=STEG;ritaRest(f)};
 
 // ---- Startsidans hyllor ----
 const hylla=(namn,rubrik,under)=>{const h=$(namn);h.textContent='';const d=el('div','',h,'rubrik');el('h2',rubrik,d);if(under)el('p',under,d);h.hidden=false;return el('div','',h,'svep')};
-const ritaMina=()=>{const m=mina(),h=$('mina');if(!m.length){h.hidden=true;return}const r=hylla('mina','Dina hjärtan');for(const x of m){const p=viaId.get(x.id);if(p)kort(p,r,x.kr&&p.kr<x.kr?{lapp:'−'+kronor(x.kr-p.kr),rod:true,under:`Billigare än när du sparade`}:{});else kort({...x,kr:0,alla:[]},r,{lapp:'Slut just nu',under:'Vi håller utkik',slut:true})}};
+const ritaMina=()=>{const m=mina(),h=$('mina');if(!m.length){h.hidden=true;return}const r=hylla('mina','Dina hjärtan'),dl=el('a','Dela som önskelista',h.querySelector('.rubrik'),'delalank');dl.href='/lista/';for(const x of m){const p=viaId.get(x.id);if(p)kort(p,r,x.kr&&p.kr<x.kr?{lapp:'−'+kronor(x.kr-p.kr),rod:true,under:`Billigare än när du sparade`}:{});else kort({...x,kr:0,alla:[]},r,{lapp:'Slut just nu',under:'Vi håller utkik',slut:true})}};
 const pafyllt=()=>{const sett=new Set(),ut=[];for(const x of LARM.larm){if(x.butik==='Packtown'||x.forbok)continue;for(const v of x.varor){if(sett.has(v.url))continue;sett.add(v.url);const p=viaUrl.get(v.url),b=LARM.butiker.find(b=>b.namn===x.butik);
    // Slut säger vi bara när butiken svarat efter påfyllningen och varan inte längre finns med.
    ut.push({x,v,p,slut:!p&&b?.ok&&Date.now()-x.tid>12e5})}}return ut.filter(q=>q.p||q.slut).sort((a,b)=>a.slut-b.slut||b.x.tid-a.x.tid)};
@@ -117,7 +119,7 @@ const ritaLage=()=>{const n=viaUrl.size,g=Date.now()-LARM.kollat>108e5,l=$('lage
 const hamta=async f=>{for(let n=0;;n++)try{const r=await fetch(DATA+f);if(!r.ok)throw r.status;return await r.json()}catch(e){if(n>2)throw e;await new Promise(k=>setTimeout(k,1500*(n+1)))}};
 const las=async()=>{const[varor,larm,andra,spellarm]=await Promise.all([ETT&&ETT!=='pokemon'?[]:hamta('varor.json'),hamta('larm.json'),ETT==='pokemon'?[]:hamta('spelvaror.json'),START?hamta('spellarm.json').catch(()=>({larm:[]})):{larm:[]}]);
  larm.larm=[...larm.larm,...(spellarm.larm||[]).filter(x=>!larm.larm.some(y=>y.id===x.id))].sort((a,b)=>b.tid-a.tid);LARM=window.LARM=larm;ORDBOK=null;P=rakna([...varor,...andra.filter(v=>!ETT||v.spel===ETT)])};
-const farskt=async()=>{try{const nytt=await hamta('larm.json');if(nytt.kollat===LARM.kollat)return;const fore=new Set(LARM.larm.map(x=>x.id));await las();ritaLage();if(KORGSIDA)KORG.rita();if(!START)return;const n=pafyllt().find(q=>q.p&&!fore.has(q.x.id));ritaHyllor();if(n){saga(`${n.x.butik} fyllde precis på ${n.v.namn}`,()=>visa(n.p));if(document.hidden)document.title='(1) '+TITEL}}catch{}};
+const farskt=async()=>{try{const nytt=await hamta('larm.json');if(nytt.kollat===LARM.kollat)return;const fore=new Set(LARM.larm.map(x=>x.id));await las();ritaLage();if(KORGSIDA)KORG.rita();if(LISTSIDA&&LISTA.las(location.hash)&&!blad.open)ritaOnska();if(!START)return;const n=pafyllt().find(q=>q.p&&!fore.has(q.x.id));ritaHyllor();if(n){saga(`${n.x.butik} fyllde precis på ${n.v.namn}`,()=>visa(n.p));if(document.hidden)document.title='(1) '+TITEL}}catch{}};
 const TITEL=document.title;document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=TITEL});
 
 // Går sidan att lägga på hemskärmen visas en knapp för det.
@@ -127,7 +129,7 @@ addEventListener('beforeinstallprompt',e=>{const h=$('hemskarm');if(!h)return;e.
 const matt=()=>{const h=$('paket');h.style.setProperty('--upp',-Math.max(0,$('sokform').offsetTop-14)+'px')};
 const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok'))$('sok').value=q.get('sok').slice(0,80);
  const nu=Date.now(),b=minne('besok')||{};forra=b.nu&&nu-b.nu>18e5?b.nu:b.forra||0;minne('besok',{nu,forra});
- let vanta,hade=!!sokord().length;const adress=()=>{const o=$('sok').value.trim(),u=location.pathname+(o?'?sok='+encodeURIComponent(o):'');if(location.pathname+location.search===u)return;history[o&&!hade?'pushState':'replaceState'](null,'',u);hade=!!o};
+ let vanta,hade=!!sokord().length;const adress=()=>{const o=$('sok').value.trim(),u=location.pathname+(o?'?sok='+encodeURIComponent(o):'');if(location.pathname+location.search===u)return;history[o&&!hade?'pushState':'replaceState'](null,'',u+EFTER());hade=!!o};
  const sokt=()=>{visat=STEG;rita();if(sokord().length)scrollTo(0,0);adress()};
  $('sok').addEventListener('input',()=>{clearTimeout(vanta);vanta=setTimeout(sokt,90)});
  $('sokform').addEventListener('submit',e=>{e.preventDefault();clearTimeout(vanta);sokt();if(matchMedia('(pointer:coarse)').matches)$('sok').blur()});
@@ -136,13 +138,41 @@ const start=async()=>{const q=new URLSearchParams(location.search);if(q.get('sok
  matt();addEventListener('resize',matt);document.fonts?.ready.then(matt);
  // De första sidorna fylls på av sig själva när man bläddrar. Sedan får man trycka, så att man når botten.
  new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('fler').hidden&&visat<STEG*4)fler()},{rootMargin:'900px'}).observe($('fler'));
+ if(LISTSIDA)ritaOnska();
  for(let i=0;i<8;i++){const a=el('div','',$('lista'),'kort vantar');el('span','',a,'bild')}
  try{await las();ritaLage();for(const[v,n]of TYPER)$('typ').add(new Option(n,v));for(const[v,n]of[['','Alla språk'],...Object.entries(SPRAK)])$('sprak').add(new Option(n,v));
   if(!ETT)for(const[v,n]of[['','Alla spel'],...Object.entries(SPEL)]){const b=el('button',n,$('spel'));b.type='button';b.value=v;b.onclick=()=>{spel=v;om()}}
-  $('verktyg').hidden=false;if(START)ritaHyllor();rita();if(KORGSIDA)KORG.rita();const p=viaId.get(q.get('vara'));if(p)visa(p,true);else if(q.get('vara')){saga('Den varan är slut just nu. Här är det som finns.');history.replaceState(null,'',location.pathname)}setInterval(farskt,18e4)}
- catch(e){FEL='Lagret gick inte att hämta just nu. Prova att ladda om sidan om en stund.';$('lage').textContent='';rita()}};
+  $('verktyg').hidden=false;if(START)ritaHyllor();rita();if(KORGSIDA)KORG.rita();if(LISTSIDA)ritaOnska();const p=viaId.get(q.get('vara'));if(p)visa(p,true);else if(q.get('vara')){saga('Den varan är slut just nu. Här är det som finns.');history.replaceState(null,'',location.pathname+EFTER())}setInterval(farskt,18e4)}
+ catch(e){FEL='Lagret gick inte att hämta just nu. Prova att ladda om sidan om en stund.';$('lage').textContent='';rita();if(LISTSIDA)ritaOnska()}};
+// ---- Önskelistan. Utan lista i länken visas ens egna hjärtan, klara att dela. ----
+const samma=(a,b)=>enkel(a).replace(/[^a-z0-9]+/g,' ').trim()===enkel(b).replace(/[^a-z0-9]+/g,' ').trim();
+const letaUpp=x=>x.t==='n'?viaId.get(id(x.v))||P.filter(p=>p.nyckel===x.v).sort((a,b)=>a.bara-b.bara||a.kr-b.kr)[0]:x.id&&viaId.get(x.id)||x.v&&P.filter(p=>p.alla.some(v=>samma(v.namn,x.v))).sort((a,b)=>a.bara-b.bara||a.kr-b.kr)[0]||null;
+const kopiera=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=el('textarea','',document.body);a.value=t;a.style.cssText='position:fixed;opacity:0';a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}};
+const dela=async d=>{if(navigator.share)try{return await navigator.share({title:d.rubrik,text:d.text,url:d.url})}catch(e){if(e?.name==='AbortError')return}saga(await kopiera(d.text+' '+d.url)?'Länken är kopierad. Klistra in den i ett meddelande.':'Länken gick inte att kopiera i den här webbläsaren.')};
+const saknad=x=>{const n=x.t==='n',d=n?x.v.split('|'):[];return{id:n?id(x.v):x.id||id(x.v||'x'),namn:n?nyckelnamn(x.v):x.v||'En vara',bilder:[],set:d[0]||'',typ:'',spel:'pokemon',alla:[],kr:0}};
+const ritaOnska=()=>{const r=$('onska'),h=document.querySelector('h1'),l=LISTA.las(location.hash);r.textContent='';h.textContent=l?LISTA.rubrik(l.namn):'Önskelista';document.title=(l?LISTA.rubrik(l.namn):'Önskelista med samlarkort')+' | Packtown';matt();
+ if(!P.length&&!FEL){el('p','Hämtar lagret från butikerna.',r,'ltext');return}
+ if(!l){const m=mina();if(!m.length){const t=el('div','',r,'tom');el('b','Din önskelista är tom.',t);el('p','Tryck på hjärtat på det du önskar dig. Sedan kan du skicka listan till familj och vänner, så ser de var allt finns och vad som är billigast.',t);const a=el('a','Välj bland korten',t,'knapp gul');a.href='/';return}
+  el('p','Skicka dina hjärtan till familj och vänner. De ser var allt finns och vilken butik som är billigast.',r,'ltext');
+  LISTA.ruta(r,{dela,kopiera:async d=>saga(await kopiera(d.url)?'Länken är kopierad.':'Länken gick inte att kopiera i den här webbläsaren.'),saker:m.map(x=>{const p=viaId.get(x.id);return{namn:x.namn,under:p?`${kronor(p.kr)} hos ${kedja(p.alla[0].butik)}`:'Slut just nu',bild:f=>bild(p||{...x,bilder:x.bilder||[]},f),sak:p?.alla[0].jfr?{t:'n',v:p.nyckel}:{t:'v',id:x.id,v:p?p.alla[0].namn:x.namn}}})});return}
+ if(!l.saker.length){const t=el('div','',r,'tom');el('b','Den här listan gick inte att läsa.',t);el('p','Länken kan ha klippts av på vägen. Be om en ny.',t);const a=el('a','Se allt som finns i lager',t,'knapp gul');a.href='/';return}
+ if(!P.length){el('p',FEL,r,'tom');return}
+ const saker=l.saker.filter(x=>x.t!=='s').map(x=>({x,p:letaUpp(x)})),finns=saker.filter(s=>s.p),hem=finns.filter(s=>!s.p.bara),sok=l.saker.filter(x=>x.t==='s').map(x=>{const o=enkel(x.v).split(/\s+/).filter(Boolean),t=P.filter(p=>o.every(w=>p.sok.includes(w))).sort((a,b)=>b.butiker-a.butiker);return{x,t}});
+ const topp=el('p','',r,'ltext');if(saker.length){el('b',finns.length===saker.length?(saker.length===1?'Finns att köpa just nu.':`Alla ${saker.length} saker finns att köpa just nu.`):finns.length?`${finns.length} av ${saker.length} saker finns att köpa just nu.`:'Inget på listan finns i lager just nu.',topp);if(hem.length>1)topp.append(` Tar du billigaste butiken för varje sak kostar ${hem.length===saker.length?'allt':`de ${hem.length} som går att beställa`} ${kronor(hem.reduce((s,x)=>s+x.p.kr,0))}, utan frakt.`)}
+ else topp.append('Tryck på ett set för att se vad som finns i lager.');
+ if(hem.length){const k=el('div','',r,'lkop'),b=el('button',hem.length>1?`Lägg ${hem.length===saker.length?'allt':'de '+hem.length+' som finns'} i korgen`:'Lägg i korgen',k,'knapp gul');b.type='button';b.onclick=()=>{for(const s of hem)if(!KORG.har(s.p.id))KORG.lagg(s.p);location.href='/korgen/'};el('p','Korgen räknar ut vilka butiker som blir billigast tillsammans, med frakten inräknad.',k)}
+ const g=el('div','',r,'rutnat');for(const{x,p}of saker.sort((a,b)=>!a.p-!b.p))if(p)kort(p,g,{under:(p.bara?'I hyllan hos ':p.butiker>1?'Billigast hos ':'Hos ')+kedja(p.alla[0].butik)});else kort(saknad(x),g,{lapp:'Slut just nu',under:'Titta in igen om några dagar',slut:true});
+ for(const{x,t}of sok){const a=el('a','',g,'kort lset'),b=el('span','',a,'oppna');a.href='/?sok='+encodeURIComponent(x.v);bild(t.find(p=>p.bilder.length)||{bilder:[],set:x.v},el('span','',b,'bild'));el('b',x.v,b);if(t.length)el('span','från '+kronor(Math.min(...t.map(p=>p.kr))),b,'pris');el('small',t.length?'Något av '+st(t.length,'vara','varor')+' i lager':'Inget i lager just nu',b)}
+ const n=el('div','',r,'legen');el('h2','Gör en egen önskelista',n);el('p','Tryck på hjärtat på det du vill ha och skicka länken. Det är gratis och du behöver inget konto.',n);const a=el('a','Välj bland korten',n,'knapp gul');a.href='/'};
+addEventListener('hashchange',()=>{if(LISTSIDA){ritaOnska();scrollTo(0,0)}});
+
 const forboka=()=>FORBOK.starta({rot:()=>$('forbok'),hamta:()=>hamta('forbok.json'),spel:SPEL,lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},
- bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far)});
+ kalender,bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far)});
+// iPhone öppnar en kalenderfil direkt. Filerna ligger färdiga på sidan, för iPhone litar inte alltid på en som görs i webbläsaren. Alla andra får välja kalender, och det gör iPhone också om filen inte hunnit göras.
+const IPHONE=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let slappfiler=null;
+if(FORBOKSIDA&&IPHONE)fetch('/slapp/index.json').then(r=>r.ok?r.json():[]).then(l=>slappfiler=new Set(l)).catch(()=>{});
+const kalender=(s,k)=>{if(IPHONE&&slappfiler?.has(s.fil)){location.href='/slapp/'+s.fil;return}
+ const v=el('div','');v.className='fkalval';const g=el('a','Google Kalender',v),a=el('a','Annan kalender',v);g.href=FORBOK.google(s);g.target='_blank';g.rel='noopener';a.href=URL.createObjectURL(new Blob([FORBOK.ics(s)],{type:'text/calendar'}));a.download=s.fil;a.onclick=()=>saga('Öppna filen som laddas ner, så läggs släppet in i din kalender.');k.replaceWith(v);g.focus({preventScroll:true})};
 // Automaterna. Platsen frågas det efter först när man trycker på Närmast mig, och den lämnar aldrig webbläsaren.
 let harar=null,letar=false,platsfel='';
 const automater=()=>AUTOMAT.starta({rot:()=>$('automater'),hamta:async()=>{const r=await fetch('https://raw.githubusercontent.com/WissamRipple/Packdrop/automater/automater.json');if(!r.ok)throw r.status;return r.json()},lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},

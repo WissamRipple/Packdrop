@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:onepiece-eb-06-east-blue@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270129T080000Z
+DTEND:20270129T083000Z
+SUMMARY:EB-06 East Blue (One Piece) släpps
+DESCRIPTION:EB-06 East Blue (One Piece) släpps 29 januari. Se vilka sven
+ ska butiker som har det och vad det kostar: https://packtown.se/forboka/
+ \n\nDatumet kan ändras\, så titta gärna in på Packtown några dagar 
+ innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:EB-06 East Blue (One Piece) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

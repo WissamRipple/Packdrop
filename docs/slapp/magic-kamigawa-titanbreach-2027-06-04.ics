@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:magic-kamigawa-titanbreach@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270604T070000Z
+DTEND:20270604T073000Z
+SUMMARY:Kamigawa: Titanbreach (Magic) släpps
+DESCRIPTION:Kamigawa: Titanbreach (Magic) släpps 4 juni. Se vilka svensk
+ a butiker som har det och vad det kostar: https://packtown.se/forboka/\n
+ \nDatumet kan ändras\, så titta gärna in på Packtown några dagar in
+ nan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kamigawa: Titanbreach (Magic) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

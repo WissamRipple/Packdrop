@@ -11,6 +11,7 @@ import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.CalendarContract;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
@@ -318,6 +319,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void dela(String text) {
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Tipsa en vän"));
+        }
+
+        /** Från Förboka: kalendern öppnas med släppet ifyllt och man sparar själv, så appen behöver ingen behörighet. */
+        @JavascriptInterface
+        public void kalender(String titel, String text, double start, String reserv) {
+            try {
+                startActivity(new Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+                        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, (long) start)
+                        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, (long) start + 30 * 60 * 1000)
+                        .putExtra(CalendarContract.Events.TITLE, titel)
+                        .putExtra(CalendarContract.Events.DESCRIPTION, text)
+                        .putExtra(CalendarContract.Events.AVAILABILITY, CalendarContract.Events.AVAILABILITY_FREE));
+            } catch (ActivityNotFoundException e) {
+                oppna(reserv);
+            }
         }
 
         /** Från korgen: butiken och priserna står redan i mejlet, så att det går att kolla. */

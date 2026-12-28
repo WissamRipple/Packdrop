@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:onepiece-one-piece@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270423T070000Z
+DTEND:20270423T073000Z
+SUMMARY:Nya One Piece-produkter släpps
+DESCRIPTION:Nya One Piece-produkter släpps 23 april. Se vilka svenska bu
+ tiker som har det och vad det kostar: https://packtown.se/forboka/\n\nDa
+ tumet kan ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Nya One Piece-produkter släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:pokemon-flowing-fists@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270206T080000Z
+DTEND:20270206T083000Z
+SUMMARY:Flowing Fists (Pokémon) släpps
+DESCRIPTION:Flowing Fists (Pokémon) släpps 6 februari. Se vilka svenska
+  butiker som har det och vad det kostar: https://packtown.se/forboka/\n\
+ nDatumet kan ändras\, så titta gärna in på Packtown några dagar inn
+ an.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Flowing Fists (Pokémon) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

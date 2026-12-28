@@ -22,6 +22,7 @@ const CSS=`.fbok{--yta:#1b1a17;--linje:#3a3832;--dov:#bdb8aa;--gul:#ffd500;--rod
  --t:conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 0 0/11px 6px repeat-x;-webkit-mask:var(--t),linear-gradient(#000 0 0) 0 6px/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 100%/11px 6px repeat-x;mask:conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) 0 0/11px 6px repeat-x,linear-gradient(#000 0 0) 0 6px/100% calc(100% - 12px) no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,transparent 0) 0 100%/11px 6px repeat-x}
 .fdag b{font-weight:400;font-size:32px}.fdag i{font-style:normal;font-size:16px;margin-top:4px}.fdag.oviss{background:var(--linje);color:#fff}.fdag.oviss b{font-size:24px}
 .fhuvud h2{font-size:27px;overflow-wrap:anywhere}.fhuvud p{color:var(--dov);font-size:15px;margin-top:5px}
+.fbok .fkal,.fbok .fkalval a{display:inline-flex;align-items:center;min-height:44px;margin-top:9px;padding:0 14px;border:2px solid var(--gul);border-radius:12px;background:none;color:var(--gul);font-weight:700;font-size:15px;text-decoration:none}.fkalval{display:flex;flex-wrap:wrap;gap:0 9px}
 .fnat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 14px;margin-top:18px}
 .fkort{display:flex;flex-direction:column;position:relative;min-width:0;color:#fff;text-decoration:none}.fbild{display:grid;place-items:center;aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;background:var(--yta);color:var(--dov);text-align:center;padding:12px;font-size:14px}
 .fbild.klar{background:#fff}.fbild img{position:absolute;inset:0;width:100%;height:100%;padding:12px;object-fit:contain;box-sizing:border-box}
@@ -48,6 +49,9 @@ const grupper=l=>{const g=new Map(),till=(k,x,v)=>{let y=g.get(k);if(!y)g.set(k,
 // "Hellbreak TCG" säger mer än "Fler kortspel". Det som alla namn i gruppen börjar med blir rubrik.
 const borjan=l=>{const o=l.map(v=>v.namn.split(/\s+/));let n=0;while(n<8&&o.every(x=>x.length>n+1&&x[n]===o[0][n]))n++;const t=o[0].slice(0,n).join(' ').replace(/[\s:,(│|–-]+$/,'');return t.length>5?t:''};
 const alla=()=>(D?.varor||[]).filter(v=>/^https:\/\//.test(v.url||'')&&(!v.datum||v.datum>=idag()));
+// Alla släpp med datum, som sidan kan visa dem. Används när kalenderfilerna till iPhone görs färdiga (vakt/kalender.mjs).
+const slappen=(d,SPEL)=>{D=d;const ut=new Map(),lagg=(namn,spel,datum)=>{if(om(datum)<1)return;const s=slapp(namn,spel,datum,spel==='ovriga'?'':SPEL[spel]);ut.set(s.fil,s)};
+  for(const v of alla())if(v.set&&v.datum&&!v.text)lagg(v.set,v.spel,v.datum);for(const b of[0,1])for(const g of grupper(alla().filter(v=>v.boka===b)))if(!g.manad&&!g.utan)lagg(g.set||borjan(g.v)||(g.spel==='ovriga'?'Fler kortspel':SPEL[g.spel]),g.spel,g.datum);return[...ut.values()]};
 const urval=()=>alla().filter(v=>v.boka===boka);
 const kort=(v,g,far)=>{const a=el('a','',far,'fkort'+(v.boka?'':' snart')),y=el('span','',a,'fbild');H.lank(a,v.url);H.bild(v,y);
   if(v.lagst&&v.boka)el('span','Billigast',a,'flapp');else if(v.boka&&v.sedd&&Date.now()/1e3-v.sedd<172800&&v.sedd>(D.varor.reduce((m,x)=>Math.min(m,x.sedd||9e9),9e9)+3600))el('span','Ny',a,'flapp');
@@ -55,6 +59,16 @@ const kort=(v,g,far)=>{const a=el('a','',far,'fkort'+(v.boka?'':' snart')),y=el(
   if(g.manad||g.utan){if(!spel&&v.spel!=='ovriga')el('small',H.spel[v.spel],a);if(v.datum)el('small','Släpps '+(v.text||dag(v.datum)),a)}else if(v.datum!==g.datum)el('small','Butiken skriver '+dag(v.datum),a);
   if(v.sprak&&v.sprak!=='en')el('small',{ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'}[v.sprak]||'',a);const k=el('span','',a,'fknapp');el('span',v.boka?'Förboka':'Se hos butiken',k)};
 const VISA=()=>matchMedia('(min-width:900px)').matches?10:6;
+
+// ---- Släppet i mobilens kalender. Påminnelsen läggs klockan 9 svensk tid, för kalendrar plingar sällan för heldagar. ----
+const klocka9=d=>{const t=Date.parse(d+'T08:00:00Z'),h=+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Stockholm',hour:'numeric',hourCycle:'h23'}).format(t);return t-(h-9)*36e5};
+const slug=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),utc=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,'');
+const slapp=(namn,spel,datum,spelnamn)=>{const heter=namn===spelnamn?`Nya ${namn}-produkter`:namn==='Fler kortspel'?'Nya kortspel':spelnamn&&!namn.toLowerCase().includes(spelnamn.toLowerCase())?`${namn} (${spelnamn})`:namn;return{titel:heter+' släpps',datum,start:klocka9(datum),fil:`${spel}-${slug(namn)}-${datum}.ics`,lank:'https://packtown.se/forboka/',
+  text:`${heter} släpps ${+datum.slice(8)} ${MANAD[+datum.slice(5,7)-1]}. Se vilka svenska butiker som har det och vad det kostar: https://packtown.se/forboka/\n\nDatumet kan ändras, så titta gärna in på Packtown några dagar innan.`}};
+// Kalenderfilen som iPhone, Samsung och Outlook läser. Raderna får vara högst 75 tecken, så långa rader viks.
+const ics=(s,nu=Date.now())=>{const fri=t=>t.replace(/\\/g,'\\\\').replace(/([;,])/g,'\\$1').replace(/\n/g,'\\n'),vik=r=>{const b=new TextEncoder(),ut=[];let rad='',n=0;for(const c of r){const m=b.encode(c).length;if(n+m>73){ut.push(rad);rad=' ';n=1}rad+=c;n+=m}return[...ut,rad].join('\r\n')};
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Packtown//Slapp//SV','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+s.fil.replace(/-\d{4}-\d\d-\d\d\.ics$/,'')+'@packtown.se','DTSTAMP:'+utc(nu),'DTSTART:'+utc(s.start),'DTEND:'+utc(s.start+18e5),'SUMMARY:'+fri(s.titel),'DESCRIPTION:'+fri(s.text),'URL:'+s.lank,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+fri(s.titel),'END:VALARM','END:VEVENT','END:VCALENDAR'].map(vik).join('\r\n')+'\r\n'};
+const google=s=>{const t=x=>utc(x);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(s.titel)+'&dates='+t(s.start)+'/'+t(s.start+18e5)+'&ctz=Europe/Stockholm&details='+encodeURIComponent(s.text)};
 
 const ladda=async()=>{if(hamtar)return;hamtar=true;fel=false;try{const s=await H.hamta(),d=typeof s==='string'?JSON.parse(s):s;if(!Array.isArray(d?.varor))throw 0;D=d}catch{fel=!D}hamtar=false;rita()};
 const rita=()=>{const r=H?.rot();if(!r)return;if(!document.getElementById('fbokcss')){const s=el('style',CSS,document.head);s.id='fbokcss'}
@@ -73,9 +87,10 @@ const rita=()=>{const r=H?.rot();if(!r)return;if(!document.getElementById('fbokc
     el('b',g.utan?'?':g.manad?MAN[m-1]:x,d);if(!g.manad&&!g.utan)el('i',MAN[m-1],d);
     const t=el('div','',h),namn=g.utan?'Utan datum':g.manad?(G.some(x=>x!==g&&x.datum.slice(0,7)===g.datum.slice(0,7))?'Mer i ':'Släpps i ')+MANAD[m-1]:g.set||borjan(g.v)||(g.spel==='ovriga'?'Fler kortspel':H.spel[g.spel]);el('h2',namn,t);
     el('p',g.utan?'Butiken har inte skrivit när de släpps':g.manad?st(g.v.length,'vara','varor'):(namn!==H.spel[g.spel]&&g.spel!=='ovriga'?H.spel[g.spel].replace(/([^!])$/,'$1.')+' ':'')+`Släpps ${dag(g.datum)}, ${nar(om(g.datum))}`,t);
+    if(H.kalender&&!g.manad&&!g.utan&&om(g.datum)>0){const s=slapp(namn,g.spel,g.datum,g.spel==='ovriga'?'':H.spel[g.spel]),k=el('button','Lägg i kalendern',t,'fkal');k.type='button';k.setAttribute('aria-label',`Lägg in när ${namn} släpps i kalendern`);k.onclick=()=>H.kalender(s,k)}
     const f=el('div','',s,'fnat'),max=oppna.has(g.k)||g.v.length<=VISA()+1?g.v.length:VISA();for(const v of g.v.slice(0,max))kort(v,g,f);
     if(max<g.v.length){const b=el('button',`Visa alla ${g.v.length}`+(g.set?' från '+g.set:''),s,'fler');b.type='button';b.onclick=()=>{oppna.add(g.k);b.remove();for(const v of g.v.slice(max))kort(v,g,f)}}}
   if(boka&&D.lankar?.length){const s=el('section','',r,'fset');el('h2','Fler butiker med förbokningar',s);el('p','De här läser Packtown inte av sig själv. Kolla deras egna sidor.',s,'funder');const u=el('ul','',s,'flank');for(const x of D.lankar){const a=el('a','',el('li','',u));H.lank(a,x.spel?.[spel]||x.url);el('b',x.namn,a);el('small',x.om,a)}}
   el('p','Du bokar hos butiken, och det är deras villkor som gäller. Datum och priser är butikernas egna och kan ändras.',r,'ffin')};
-return{starta(h){H=h;rita();ladda()},rita,ladda,antal:()=>alla().filter(v=>v.boka).length};
+return{slapp,slappen,ics,google,starta(h){H=h;rita();ladda()},rita,ladda,antal:()=>alla().filter(v=>v.boka).length};
 })();

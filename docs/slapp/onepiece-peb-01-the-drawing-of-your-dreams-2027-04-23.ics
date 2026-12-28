@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:onepiece-peb-01-the-drawing-of-your-dreams@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270423T070000Z
+DTEND:20270423T073000Z
+SUMMARY:PEB-01 The Drawing of Your Dreams (One Piece) släpps
+DESCRIPTION:PEB-01 The Drawing of Your Dreams (One Piece) släpps 23 apri
+ l. Se vilka svenska butiker som har det och vad det kostar: https://pack
+ town.se/forboka/\n\nDatumet kan ändras\, så titta gärna in på Packto
+ wn några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:PEB-01 The Drawing of Your Dreams (One Piece) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

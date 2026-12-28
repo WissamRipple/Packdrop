@@ -1,6 +1,6 @@
 # Integritetspolicy för Packtown
 
-Gäller från den 26 december 2026. Appen Packtown ges ut på Google Play av EGMT.
+Gäller från den 28 december 2026. Appen Packtown ges ut på Google Play av EGMT.
 
 Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt telefonnummer. Vi säljer inga uppgifter.
 
@@ -9,6 +9,10 @@ Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt
 Vad du jagar, vilka varutyper du valt och dina andra inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
 
 **Din plats** används bara om du själv trycker på Använd min plats i fliken Nära eller Närmast mig i fliken Automater, eller vill tipsa i fliken Spana, och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna och automaterna, och om du står i den butik du vill tipsa om. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med adressen, och där gäller Googles egen policy.
+
+**Önskelistan** delar du själv, med vem du vill. Det du jagar och namnet du själv väljer att skriva hamnar då i länken. Listan sparas inte hos oss, och den del av länken där den står skickas aldrig till vår hemsida. Alla som får länken kan läsa den, så skriv inget där som du inte vill att andra ska se.
+
+**Kalendern** öppnas med släppet ifyllt när du trycker på Lägg i kalendern, och du väljer själv om du vill spara. Appen kan inte läsa din kalender.
 
 ## Det som skickas från telefonen
 
@@ -29,7 +33,7 @@ Du väljer själv om du vill tipsa. Gör du det sparas tipset i en databas hos G
 
 ## Hemsidan packtown.se
 
-Hemsidan har inga egna kakor och ingen inloggning. Vi räknar hur många besök sidan får per dag, vilken av våra sidor det gäller, ungefär varifrån besöket kom (till exempel Google eller TikTok), om det var från en mobil och om någon söker eller trycker på en knapp som Bli testare. Vad någon söker på sparas inte. Bara summorna sparas, i Googles tjänst Firebase i Belgien. Inget som visar vem du är sparas, men Google ser din IP-adress när räkningen skickas. Det du sparar med hjärtat, när du senast var här och om du gömt maskoten Bosse ligger bara i din egen webbläsare och skickas inte vidare. Sidan ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
+Hemsidan har inga egna kakor och ingen inloggning. Vi räknar hur många besök sidan får per dag, vilken av våra sidor det gäller, ungefär varifrån besöket kom (till exempel Google eller TikTok), om det var från en mobil och om någon söker eller trycker på en knapp som Bli testare. Vad någon söker på sparas inte. Bara summorna sparas, i Googles tjänst Firebase i Belgien. Inget som visar vem du är sparas, men Google ser din IP-adress när räkningen skickas. Det du sparar med hjärtat, när du senast var här, namnet på din önskelista och om du gömt maskoten Bosse ligger bara i din egen webbläsare och skickas inte vidare. Sidan ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
 
 ## Annonser
 

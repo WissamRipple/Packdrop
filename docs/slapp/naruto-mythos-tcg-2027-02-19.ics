@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:naruto-mythos-tcg@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270219T080000Z
+DTEND:20270219T083000Z
+SUMMARY:Mythos TCG (Naruto) släpps
+DESCRIPTION:Mythos TCG (Naruto) släpps 19 februari. Se vilka svenska but
+ iker som har det och vad det kostar: https://packtown.se/forboka/\n\nDat
+ umet kan ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Mythos TCG (Naruto) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

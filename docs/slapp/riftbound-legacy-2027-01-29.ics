@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:riftbound-legacy@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270129T080000Z
+DTEND:20270129T083000Z
+SUMMARY:Legacy (Riftbound) släpps
+DESCRIPTION:Legacy (Riftbound) släpps 29 januari. Se vilka svenska butik
+ er som har det och vad det kostar: https://packtown.se/forboka/\n\nDatum
+ et kan ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Legacy (Riftbound) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

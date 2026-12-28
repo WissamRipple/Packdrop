@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cyberpunk-edgerunners-burn-bright@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270402T070000Z
+DTEND:20270402T073000Z
+SUMMARY:Edgerunners Burn Bright (Cyberpunk) släpps
+DESCRIPTION:Edgerunners Burn Bright (Cyberpunk) släpps 2 april. Se vilka
+  svenska butiker som har det och vad det kostar: https://packtown.se/for
+ boka/\n\nDatumet kan ändras\, så titta gärna in på Packtown några d
+ agar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Edgerunners Burn Bright (Cyberpunk) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

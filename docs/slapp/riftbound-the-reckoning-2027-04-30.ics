@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:riftbound-the-reckoning@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270430T070000Z
+DTEND:20270430T073000Z
+SUMMARY:The Reckoning (Riftbound) släpps
+DESCRIPTION:The Reckoning (Riftbound) släpps 30 april. Se vilka svenska 
+ butiker som har det och vad det kostar: https://packtown.se/forboka/\n\n
+ Datumet kan ändras\, så titta gärna in på Packtown några dagar inna
+ n.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:The Reckoning (Riftbound) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

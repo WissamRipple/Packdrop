@@ -1,0 +1,22 @@
+name: Gör kalenderfilerna
+# Släppen som kalenderfiler på hemsidan, för iPhone. En gång om dygnet, för datumen ändras sällan. Hemsidan byggs om bara när något ändrats.
+on:
+  schedule: [{ cron: '41 3 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['vakt/kalender.mjs', 'docs/forboka.js', '.github/workflows/kalender.yml'] }
+permissions: { contents: write, pages: write }
+concurrency: { group: kalender }
+jobs:
+  kalender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env: { TZ: Europe/Stockholm, GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q --depth 1 origin data; git show FETCH_HEAD:forbok.json > /tmp/forbok.json
+          node vakt/kalender.mjs /tmp/forbok.json docs/slapp
+          git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add -A docs/slapp
+          if git diff --cached --quiet; then echo "Inget ändrat"; exit 0; fi
+          git commit -qm "Släppen till kalendern $(date +%F)"; git pull -q --rebase origin main; git push -q origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
