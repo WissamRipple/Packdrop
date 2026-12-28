@@ -4,7 +4,7 @@ let egen=false;try{egen=localStorage.getItem('raknainte')==='1'}catch{}
 if(egen||navigator.webdriver||/bot|crawl|spider|inspection|lighthouse|headless|preview|facebookexternal|slurp|monitor/i.test(navigator.userAgent)||navigator.globalPrivacyControl||location.hostname!=='packtown.se')return;
 const DB='https://packtown-26b4e-default-rtdb.europe-west1.firebasedatabase.app/besok/',ETT={'.sv':{increment:1}};
 const skicka=(...falt)=>fetch(DB+Math.floor((Date.now()+36e5)/864e5)+'.json?print=silent',{method:'PATCH',body:JSON.stringify(Object.fromEntries(falt.map(f=>[f,ETT]))),keepalive:true}).catch(()=>{});
-const sida=/^\/(lager|korgen|forboka|automater|testa)\//.test(location.pathname)?'lager':/^\/uppdatera\//.test(location.pathname)?'uppdatera':/^\/appen\//.test(location.pathname)?'appen':'start';
+const sida=/^\/(lager|korgen|forboka|automater|testa|lista)\//.test(location.pathname)?'lager':/^\/uppdatera\//.test(location.pathname)?'uppdatera':/^\/appen\//.test(location.pathname)?'appen':'start';
 let fran='';try{fran=document.referrer?new URL(document.referrer).hostname:''}catch{}
 const typ=performance.getEntriesByType?.('navigation')[0]?.type,ny=fran!=='packtown.se'&&typ!=='reload'&&typ!=='back_forward';
 const markt=(new URLSearchParams(location.search).get('fran')||'').toLowerCase(),KALLOR=[['tiktok',/tiktok/],['instagram',/instagram/],['facebook',/facebook|fb\.|messenger/],['youtube',/youtu/],['google',/(^|\.)google\.|googlequicksearch/],['sok',/bing|duckduckgo|ecosia|yahoo|brave|qwant/],['rarefinds',/rarefinds/]];

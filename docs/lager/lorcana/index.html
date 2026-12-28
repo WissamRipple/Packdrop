@@ -26,7 +26,7 @@
 <footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till butikerna eller till någon som gör samlarkort, som The Pokémon Company, Bandai, Bushiroad eller Wizards of the Coast. <a href="/appen/#integritet">Integritetspolicy</a></p></div></footer>
 <dialog id="blad" aria-labelledby="bladnamn"></dialog><div id="sagt" role="status" hidden></div>
 <script>{let i=0;const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':Math.round(m/60)+' tim'};
-window.BOSSE={ytor:'#sokform,h1,h2:not(.korgen h2,.fbok h2,.amat h2),.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
+window.BOSSE={ytor:'#sokform,h1,h2:not(.korgen h2,.fbok h2,.amat h2,#onska h2),.larm,.vanner,footer',repliker:['Tjena! Bosse heter jag. Kul att du kollar Packtown.',
  ()=>{const l=(window.LARM?.larm||[]).filter(x=>x.butik!=='Packtown'&&!x.forbok&&x.varor?.length&&Date.now()-x.tid<864e5),x=l[i++%l.length];return x?`${x.varor[0].namn} fylldes på för ${sedan(x.tid)} sedan. ${x.butik}.`:null},
  'Tryck på hjärtat på det du vill ha, så ligger det överst nästa gång.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}</script>
 <script src="/korg.js"></script><script src="/lager/lager.js"></script><script src="/maskot.js" defer></script><script src="/rakna.js" defer></script></body></html>

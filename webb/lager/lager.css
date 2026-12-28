@@ -86,3 +86,11 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 [data-automat] #allt,[data-automat] .larm,[data-automat] #lage{display:none}.soker[data-automat] #allt{display:block}.soker[data-automat] #automater{display:none}
 [data-automat] #automater{padding:26px 0 40px;--kant:20px;--akant:128px}
 .astat h2{font-size:30px;margin:34px 0 8px}.astat h2:first-child{margin-top:0}.astat li{padding:14px 0;border-bottom:1px solid var(--linje);color:var(--dov)}.astat b{display:block;color:#fff}
+
+/* Önskelistan */
+[data-onska] #allt,[data-onska] .larm,[data-onska] #lage{display:none}.soker[data-onska] #allt{display:block}.soker[data-onska] #onska{display:none}
+#onska{padding:26px 0 30px}#onska .ltext{max-width:38em;font-size:18px;margin-bottom:24px}#onska .ltext b{font-weight:700}[data-onska] h1{overflow-wrap:anywhere}
+.lkop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 0 28px}.lkop p{color:var(--dov);font-size:15px;flex:1 1 240px;max-width:30em}
+.lset .oppna{text-decoration:none}
+.legen{margin-top:52px;padding-top:30px;border-top:1px solid var(--linje)}.legen h2{font-size:28px}.legen p{margin:8px 0 18px;max-width:36em;color:#e6e2d6}
+.delalank{color:var(--gul);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-block:-8px}
