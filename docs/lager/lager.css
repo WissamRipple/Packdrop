@@ -91,7 +91,7 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 [data-onska] #allt,[data-onska] .larm,[data-onska] #lage{display:none}.soker[data-onska] #allt{display:block}.soker[data-onska] #onska{display:none}
 #onska{padding:26px 0 30px}#onska .ltext{max-width:38em;font-size:18px;margin-bottom:24px}#onska .ltext b{font-weight:700}[data-onska] h1{overflow-wrap:anywhere}
 .lkop{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:0 0 28px}.lkop p{color:var(--dov);font-size:15px;flex:1 1 240px;max-width:30em}
-.lset .oppna{text-decoration:none}
+.lset{text-decoration:none}
 .legen{margin-top:52px;padding-top:30px;border-top:1px solid var(--linje)}.legen h2{font-size:28px}.legen p{margin:8px 0 18px;max-width:36em;color:#e6e2d6}
 .delalank{color:var(--gul);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-block:-8px}
 .vanner{background:var(--gul);color:#000;padding-block:56px}.vanner .mitt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;align-items:end}
