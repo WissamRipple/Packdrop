@@ -3,16 +3,12 @@ from urllib.request import Request,urlopen
 os.makedirs('ut',exist_ok=True);UA={'User-Agent':'PacktownBot/1.0 (+https://packtown.se)','Accept-Language':'sv'}
 def h(u):
     with urlopen(Request(u,None,UA),timeout=40) as r:return r.read().decode('utf-8','replace')
-R=[]
-for v in json.load(open('live.json')):
-    x=dict(v)
-    try:
-        if '/products/' in v['url']:
-            j=json.loads(h(v['url']+'.js'));x['titel']=j['title'];x['val']=[(a['title'],a['available'],a['price']/100) for a in j['variants']][:8];x['taggar']=j.get('tags',[])[:15]
-            x['text']=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',j.get('description') or '')))
-        else:
-            t=h(v['url']);t=re.sub(r'(?s)<(style|script)\b.*?</\1>',' ',t);x['text']=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',t)))
-        t=x.pop('text');x['live']=[t[max(0,m.start()-90):m.end()+110] for m in list(re.finditer(r'(?i)\blive\b|stream|öppna[sr]?\b|oöppna|sealed|twitch|tiktok',t))[:5]];x['langd']=len(t)
-    except Exception as e:x['fel']=str(e)[:100]
-    R.append(x);time.sleep(1.2)
-json.dump(R,open('ut/r.json','w'),ensure_ascii=False)
+def text(t):return re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'(?s)<(style|script)\b.*?</\1>',' ',t))))
+R={}
+for u in ['https://spelparken.se/','https://spelparken.se/robots.txt','https://spelparken.se/products/destined-rivals-booster-box-oppnas-live','https://spelparken.se/products/mega-evolution-oppnas-live','https://spelparken.se/products/prismatic-upc-oppnas-live','https://tcgcardhouse.se/','https://tcgcardhouse.se/products/inferno-x-booster-pack-oppnas-live','https://cardvalley.se/produkter/surging-sparks-booster-bundle-oppnas-live','https://cardvalley.se/produkter/shining-fates-booster-pack-oppnas-live','https://cardgame.se/engelska-pokmon-produkter/engelskaboosterpacks/pokemon-scarlet-violet-prismatic-evolutions-booster-pack-oppnas-live','https://spelparken.se/pages/live','https://spelparken.se/pages/faq','https://spelparken.se/policies/terms-of-service','https://spelparken.se/collections.json?limit=250']:
+    try:t=h(u)
+    except Exception as e:R[u]={'fel':str(e)[:90]};continue
+    s=text(t) if not u.endswith(('txt','250')) else t
+    R[u]={'langd':len(s),'live':[s[max(0,m.start()-140):m.end()+200] for m in list(re.finditer(r'(?i)(?<!TCG )\blive\b|twitch|livestream|\bström|öppnar vi|oöppna',s))[:14]],'lankar':sorted(set(re.findall(r'href="([^"]*(?:live|faq|fraga|villkor|sa-funkar)[^"]*)"',t)))[:25]}
+    time.sleep(1.5)
+json.dump(R,open('ut/r.json','w'),ensure_ascii=False,indent=1)
