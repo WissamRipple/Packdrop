@@ -28,7 +28,7 @@ def sida(path,titel,besk,h1,sett_,mer,spel='',korg=False,forbok=False,automat=''
 <html lang="sv"><head><meta charset="utf-8">
 <title>{esc(titel)}</title>
 <meta name="description" content="{esc(besk)}">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffd500">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffd500"><meta name="4482a12799d1fee" content="b14659c6f9f7049a540e5d55d80b4f14" />
 <meta property="og:title" content="{esc(titel)}"><meta property="og:description" content="{esc(besk)}">
 {meta}
 <link rel="icon" type="image/png" href="/img/ikon.png"><link rel="apple-touch-icon" href="/img/ikon.png"><link rel="manifest" href="/manifest.json"><link rel="search" type="application/opensearchdescription+xml" title="Packtown" href="/sok.xml"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><link rel="preload" href="/anton.woff" as="font" type="font/woff" crossorigin>
