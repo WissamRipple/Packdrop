@@ -37,7 +37,7 @@ Blev något fel: öppna filen, tryck **History** och ta tillbaka den gamla versi
 
 ## Appen
 
-1. Skärmen ligger i `skarm/app.js` (det som händer) och `skarm/delar.py` (utseende och text). Kör `python3 skarm/bygg.py`, så hamnar den i `app/`. Resten av appen är Java i `app/src/main/java/`.
+1. Skärmen ligger i `skarm/app.js` (det som händer) och `skarm/delar.py` (utseende och text). Kör `python3 skarm/bygg.py`, så hamnar den i `app/`. Resten av appen är Java i `app/src/main/java/`. Samma skärm visas i mobilens webbläsare på packtown.se. Det som skiljer webbläsaren från appen ligger i `webb/telefon.js`, så kör också `./hemsida.sh` när du ändrat skärmen.
 2. När ändringen är skickad hit bygger GitHub appen och provar den på en telefon. Resultatet hamnar i grenen `bygge`, filen till Google Play heter `play/Packtown-osignerad.aab`.
 3. Signera filen med nyckeln till Packtown. Den ligger inte här, utan hos den som äger appen:
    `jarsigner -keystore packtown-nyckel.jks -sigalg SHA256withRSA -digestalg SHA-256 Packtown.aab packtown`
