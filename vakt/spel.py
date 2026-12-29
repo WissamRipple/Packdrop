@@ -48,8 +48,12 @@ def vilket(namn, kategori=""):
     return next((id for id, m in _I_KAT if any(m.search(k.strip()) for k in kategori.split("|"))), "") or next((id for id, m in _BARA_KOD if m.search(namn) and MED.search(namn)), "")
 
 
+# Löskort heter "Kortets namn [Setet]" hos vissa butiker. "Vault of Champions [Star Trek Commander]" är alltså ett kort, ingen låda.
+_LOSKORT = re.compile(r"^(?!.*\b(deck|booster|box|display|set|collection|edition|bundle|blister|pack|tin)s?\b.*\[).*\[[^\]]+\]\s*$", re.I)
+
+
 def duger(namn):
-    return bool(MED.search(namn)) and not UTAN.search(namn)
+    return bool(MED.search(namn)) and not UTAN.search(namn) and not _LOSKORT.search(namn)
 
 
 def typ(namn):

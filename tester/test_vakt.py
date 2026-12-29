@@ -127,6 +127,12 @@ class AndraSpel(unittest.TestCase):
                              ("Star Wars: Unlimited - Homeworlds Booster Box", "", "starwars"), ("Topps Star Wars Booster", "", "")):
             self.assertEqual(spel.vilket(namn, kat), v, namn)
 
+    def test_loskort_ar_ingen_lada(self):
+        for n in ("Vault of Champions [Star Trek Commander]", "Gandalf, Spark Starter (Borderless) [The Hobbit]", "Potioner's Trove [Secrets of Strixhaven]"):
+            self.assertFalse(spel.duger(n), n)
+        for n in ("Starter Deck Heavy Dominion [ST-14]", "Shadow Specters, Special Edition [3 Boosters + Promo i en liten låda]", "Premium Heroines Set [PB-18]", "Into the Inklands - Deck - Ruby/Sapphire [ Moana & Scrooge McDuck ]"):
+            self.assertTrue(spel.duger(n), n)
+
     def test_nya_spel_och_koder(self):
         for namn, kat, v in (("Star Wars™: Unlimited - Icons Booster Pack", "", "starwars"), ("OP-18 The Dominance of God – Booster Box (JP)", "Booster Box|Bandai Namco", "onepiece"), ("EB-05 Heroines Edition Vol. 2 – Booster Pack (ENG)", "", "onepiece"),
                              ("Gundam Card Game EB01 Booster", "", "gundam"), ("Raging Roar (FB03) Booster Pack", "", "dragonball"), ("Lorcan: Ursula's Return Booster Pack", "", "lorcana"), ("Secrets of Strixhaven Play Booster Pack", "", "magic"),
