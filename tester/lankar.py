@@ -41,6 +41,10 @@ def egna_lankar(rot):
     sidor = {("/" + str(f.relative_to(rot)).replace("index.html", "")): f.read_text("utf-8") for f in rot.rglob("*.html")}
     for vag, s in sidor.items():
         idn[vag] = set(re.findall(r'\bid="([^"]+)"', s))
+    # Flikarna i mobilens skärm: startsidan öppnar dem från adressen, till exempel /#nara.
+    flikar = re.search(r"FLIK=\{([^}]*)\}", sidor.get("/app/", ""))
+    if flikar:
+        idn["/"] |= set(re.findall(r"(\w+):", flikar.group(1)))
     for vag, s in sidor.items():
         for a in re.findall(r'\b(?:href|src|poster|action)="([^"]+)"', re.sub(r"<script>.*?</script>", "", s, flags=re.S)):
             a = html.unescape(a)
