@@ -21,14 +21,17 @@ INTE = R(r"loungefly|magsafe|korthållare \w+ \d+ cm|\bak interactive|\bvallejo|
          r"fotoalbum|photo album|skivalbum|vinyl|\bcd\b|t-shirt|tröja|mössa|väska\b|ryggsäck|backpack|tote|plånbok|wallet|pennfodral|pencil|barnrum|hylla\b|möbel|lampa|matlåda|vattenflaska|smycke|konsol|controller|switch|playstation|manga box|funko|"
          r"för miniatyrer|warhammer|40k|kill team|skärmatta|cutting mat|mouse ?pad|musmatta|dörrmatta|doormat|badrum|battle ?mat|hobby ?mat|terrain|water ?brush|pensel|lim\b|primer|begagnad|skadad|damaged|b-?ware|\(kopia\)|kopia av|presentkort|gift ?card|"
          r"deck ?pod|squishy|plush|gosedjur|monopol|\blego\b|harry potter|jurassic park tcg deck|escape|pussel|puzzle|\bmålar|"
+         r"samlarbild|photocard|mobilställ|surprise|buddycolle|vitrin|pennhåll|azur lane|metal earth|akrylställ(?!.*(psa|kort))|akrylglas|manhua|manga|magneter|anteckningsbok|simpsons|konstportfolio|shadowrun|brainroot|belly|magstöd|tripp trapp|flaska|hama beads|pokermark|"
+         r"paw patrol|totoro|vikbar|hopfällbar|tvätt|pouch|korg\b|förvaringstank|warlock|multi game mat|skrivbordsmatta|lekmattan|hextech|deep-cut|välkomstpaket|korthållare (?!\d+-pack).*\b\d+ cm|jolly roger|codex:|codex supplement|blind box(?!.*(squaroe|baggins))|"
+         r"paladin sleeves|hegemony|war of the ring|galactic renaissance|dale of merchants|world order|bluthelden|neverrift|"
          r"european|tarot|mini (american|euro|chimera)|\bchimera|dixit|7 wonders|catan|square sleeves|splendor|oversized|large sleeves|comic|serietidning|\bdvd|blu-?ray|sedel|\bmynt\b|\bcoins?\b|frimärk|foto\b")
 _SKYDD = r"(skydd|låda|lådor|case|cases|box|boxar|display|stand|ställ|fodral|holder|hållare|protector|cover|ram\b|frame|kub|cube)"
 REGLER = [  # första träffen gäller
-    ("akryl", R(rf"(akryl|acrylic|plexi)(?=.*{_SKYDD}|{_SKYDD})|{_SKYDD}.*(akryl|acrylic|plexi)|protective case.*(booster|elite trainer)|\b(etb|elite trainer box|booster (box|bundle|pack)|upc) (protector|display case)|protector.*(elite trainer box|booster (box|bundle))")),
-    ("parm", R(r"pärm|binder|portfolio|zipfolio|\balbum\b|samlaralbum|kortalbum|(\d+|four|nine)[- ]?pocket (pages?|sida|sidor|platinum|secure|silver|side)|pocket pages|platinum pages?|plastfickor för pärm|album ?blad|pärmblad|toploader pages?|page .*pocket|flexxfolio|quadrow|card ?codex|codex")),
+    ("akryl", R(rf"^(?!.*sleeves).*(protective case.*(booster|elite trainer)|\b(etb|elite trainer box|booster (box|bundle|pack)|upc) (protector|display case)|protector.*(elite trainer box|booster (box|bundle)))|(akryl|acrylic|plexi)(?=.*{_SKYDD}|{_SKYDD})|{_SKYDD}.*(akryl|acrylic|plexi)")),
+    ("parm", R(r"pärm|plastfick.*\b9-?p\b|binder|portfolio|zipfolio|\balbum\b|samlaralbum|kortalbum|(\d+|four|nine)[- ]?pocket (pages?|sida|sidor|platinum|secure|silver|side)|pocket pages|platinum pages?|plastfickor för pärm|album ?blad|pärmblad|toploader pages?|page .*pocket|flexxfolio|quadrow|card ?codex|dragon shield.*codex")),
     ("toploader", R(r"^(?!.*(divider|avdelare|sleeves? (for|för) |soft sleeves|(fit|soft) toploader sleeve)).*(top ?-?loaders?(?! ?(pärm|binder|album|box|case|låda|förvaring|storage))|semi-? ?rigid|card ?saver|one-?touch|magnet(ic|isk|iska|holder|hållare)?.*(holder|hållare|korthållare|card case)|screwdown|snap card|mag(netic)? ?case|gemloader(?!.*binder))")),
     ("matta", R(r"play ?-?mats?\b|spelmatt|lekmatt|kortmatta|game ?mat\b|\bprime (playmat|2mm|4mm)|stadium mat|mat\b.*(ultra ?pro|gamegenic|dragon shield|ultimate guard)|(ultra ?pro|gamegenic|dragon shield|ultimate guard).*\bmat\b")),
-    ("sleeves", R(r"sleeves?\b|kortfick|kortskydd|kortplast|plastfick|deck protectors?|penny ?sleeve|perfect fit|\bpro-?fit\b|inner ?fit|undercover|precise-?fit|soft card")),
+    ("sleeves", R(r"sleeves?\b|kortfick|kortskydd|kortplast|plastfick|deck protectors?|penny ?sleeve|perfect fit|\bpro-?fit\b|inner ?fit|undercover(?=.*(sleeve|guard))|precise-?fit|soft card")),
     ("deckbox", R(r"deck ?-?box|deck ?case|deck holder|deckhållare|kortlek ?box|leklåd|side ?holder|side ?winder|sidewinder|\bboulder\b|alcove|satin (tower|cube)|\bsquire\b|stronghold|watchtower|\bbastion\b|academic \d|star ?mate|omnihive|flip.?n.?tray|deck shell|cube shell|double shell|strongbox|\bnest\b.*(dragon|box)|(dragon shield).*\b(nest|shell|vault)\b|squaroe|deck vault|soul-?bound")),
     ("forvaring", R(r"förvaring|storage|\bcard ?(box|house|case|vault|carrying)|kortlåd|kortbox|arkhive|twin ?flip|superhive|dungeon (s )?\d|toploader ?(box|case|låda)|divider|avskiljare|avdelare|team ?bags?|\bslabs?\b|graded ?guard|plastlåda.*kort|graded card|graderade? kort|\bpsa\b.*(case|protector|guard|stand|låda|box|sleeve|bag|bumper|skydd)|card stand|kortställ|korthållare|display stand|sorting tray")),
 ]
@@ -44,12 +47,17 @@ LOSKORT = R(r"\(\d{1,4}\)|\b\d{1,3}/\d{2,3}\b|\bfoil\b(?!.*(sleeve|mat|binder|p�
 TILLVERKARE = R(r"gamegenic|ultimate guard|dragon shield|ultra ?-?pro|\bup\b|\bggs?\d|\bxl\b|\d{2,3}\+|deck ?box|convertible|kortlåd|squaroe|flip|sidewinder|deck (case|shell)|alcove|vault ?x")
 
 
+# Akryl och lådor finns till allt möjligt. Namnet måste säga att det är till kort.
+TILL_KORT = R(r"kort|card|\btcg|booster|bundle|elite trainer|\betb\b|\bupc\b|\btins?\b|trove|psa|slab|\bbgs\b|beckett|graded|graderad|acrylic box|pok[eé]|magic|lorcana|one piece|deck|toploader|one-?touch|team ?bags?|divider|avdelare|avskiljare|display stand|"
+              r"gamegenic|ultimate guard|ultra ?-?pro|\bup\b|dragon shield|\bbcw\b|bushiroad|arkhive|superhive|twin ?flip|dungeon|sorting tray")
+
+
 def sort(namn, hylla=""):
     """Vilken sorts tillbehör varan är, eller tomt när den inte är något korttillbehör."""
     if INTE.search(namn) or (HYLLA_UT.search(hylla) and not HYLLA_IN.search(hylla)) or ((KORT.search(namn) or LOSKORT.search(namn)) and not SKYDD.search(namn)):
         return ""
     s = next((s for s, m in REGLER if m.search(namn)), "")
-    return "" if s == "deckbox" and not TILLVERKARE.search(namn) else s  # "Ebon Stronghold" är ett Magickort
+    return "" if s == "deckbox" and not TILLVERKARE.search(namn) or s in ("akryl", "forvaring") and not TILL_KORT.search(namn) else s  # "Ebon Stronghold" är ett Magickort
 
 
 def kod(sku):
@@ -245,7 +253,7 @@ def main(mapp):
             return "får vara i fred en stund, den bad oss vänta"
         try:
             nya = las(b, vakt.hamta, m)
-            if len(nya) < len(m.get("rader", [])) / 3 and m.get("fa", 0) < 2:  # en halv sida ska inte tömma hyllan
+            if len(m.get("rader", [])) > 5 and len(nya) < len(m["rader"]) / 3 and m.get("fa", 0) < 2:  # en halv sida ska inte tömma hyllan
                 m["fa"] = m.get("fa", 0) + 1
                 raise vakt.Fel(f"bara {len(nya)} tillbehör mot {len(m['rader'])} förra gången")
             m.update(rader=nya, tid=int(time.time()), fa=0)
