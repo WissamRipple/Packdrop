@@ -6,12 +6,14 @@ Bara samlarkorten sparas, bredvid vaktens andra filer. Listan är stor och läse
 
 Kör: python vakt/flode.py <mapp>
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import hashlib, json, os, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 import spel, vakt
 
-LISTOR = {"leksaksaffaren": {"hemlig": "LEKSAK_FLODE", "nr": "987009", "sida": "leksaksaffaren.com", "slut": r"\s+-\s+Leksaksaffären\s*$"}}
+LISTOR = {"leksaksaffaren": {"hemlig": "LEKSAK_FLODE", "nr": "987009", "sida": "leksaksaffaren.com", "slut": r"\s+-\s+Leksaksaffären\s*$",
+                             "hyllor": r"^/[^/]*(samlarkort|pokemon-?box|pokemon-?booster)[^/]*/"}}  # pysslet "Decoden Magic" är inget kortspel
+KOD = hashlib.sha1(Path(__file__).read_bytes() + Path(spel.__file__).read_bytes()).hexdigest()[:8]  # ändras filtren läses listan om direkt
 
 
 def adress(hemlig, nr):
@@ -32,7 +34,7 @@ def kort(rader, lista):
             namn = namn[:-len(marke) - 3]
         namn = re.sub(r"\s+", " ", re.sub(r"\bSamlarbilder\b|(?<=\bDisplay )36 ?st\b", "", re.sub(r"\s*\(max \d+ per [^)]*\)", "", namn, flags=re.I))).strip(" -")
         url, bild = str(p.get("original_link") or ""), str(p.get("image_link") or "")
-        if urllib.parse.urlsplit(url).netloc.removeprefix("www.") != lista["sida"] or not url.startswith("https://") or str(p.get("hidden") or "0") != "0":
+        if urllib.parse.urlsplit(url).netloc.removeprefix("www.") != lista["sida"] or not url.startswith("https://") or str(p.get("hidden") or "0") != "0" or not re.search(lista["hyllor"], urllib.parse.urlsplit(url).path):
             continue
         pok = bool(re.search(r"pok[eé]mon", f"{namn} {marke}", re.I))
         g = "" if pok else spel.vilket(namn, marke)
@@ -55,7 +57,7 @@ def main(mapp):
             continue
         fil = mapp / f"{id}.json"
         forr = json.loads(fil.read_text("utf-8")) if fil.exists() else {}
-        if time.time() - forr.get("tid", 0) < 25 * 60:
+        if time.time() - forr.get("tid", 0) < 25 * 60 and forr.get("kod") == KOD:
             continue
         try:
             with urllib.request.urlopen(urllib.request.Request(adress(hemlig, lista["nr"]), headers={"User-Agent": vakt.BOT}), timeout=120) as s:
@@ -67,7 +69,7 @@ def main(mapp):
             print(f"::warning::{id}: {e if isinstance(e, vakt.Fel) else type(e).__name__} {getattr(e, 'code', '')}")
             fel = 1
             continue
-        fil.write_text(json.dumps({"tid": int(time.time()), "alla": len(rader), "varor": varor}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+        fil.write_text(json.dumps({"tid": int(time.time()), "alla": len(rader), "kod": KOD, "varor": varor}, ensure_ascii=False, separators=(",", ":")), "utf-8")
         print(f"{id}: {len(rader)} varor i listan, {len(varor)} är samlarkort, {sum(v['lager'] for v in varor)} i lager")
     return fel
 

@@ -16,14 +16,14 @@ class Varulistor(unittest.TestCase):
 
     def rad(self, namn, marke, **k):
         return {"title": f"{namn} - {marke} -  Leksaksaffären", "brand": marke, "price": 229, "sale_price": 229, "currency": "SEK", "availability": "in_stock", "hidden": "0",
-                "original_link": f"https://leksaksaffaren.com/x/{abs(hash(namn))}.html", "image_link": "https://leksaksaffaren.b-cdn.net/1/x.jpg", **k}
+                "original_link": f"https://leksaksaffaren.com/oevriga-samlarkort/{abs(hash(namn))}.html", "image_link": "https://leksaksaffaren.b-cdn.net/1/x.jpg", **k}
 
     def test_bara_korten(self):
         r = [self.rad("Pokemon Delta Reign Booster Display 36st (Max 1 per kund/Hushåll)", "Pokemon TCG", price=3199, sale_price=3199), self.rad("Yu-Gi-Oh! Burst Protocol Booster", "Yu-Gi-Oh!", price=69, sale_price=59),
              self.rad("Star Wars Unlimited Jump to Lightspeed Booster Samlarbilder Hel Box 24-pack", "Panini", availability="out_of_stock"),
              self.rad("One Piece The Great Age of Pirates Booster Hel Box 18 paket", "One Piece"), self.rad("One Piece Stickers 5-Pack Hel Box 30 paket", "One Piece"), self.rad("Pokemon pärm 9-pocket Trick Room", "Pokemon TCG"),
              self.rad("Pokemon Mini Portfolio med Booster Pitch Black", "Pokemon TCG"), self.rad("Pokemon Mjukdjur (20cm) Emolga", "Pokemon", sale_price=160), self.rad("Funko POP! Animation Yu-Gi-Oh! Jaden Yuki 1603", "Funko!"),
-             self.rad("Pokemon Delta Reign Booster", "Pokemon TCG", original_link="https://annan.se/x"), self.rad("Pokemon Pitch Black Booster", "Pokemon TCG", hidden="1")]
+             self.rad("Decoden Magic Classic Trinket Box Creator", "Decoden Magic", original_link="https://leksaksaffaren.com/skapande/1.html"), self.rad("Pokemon Delta Reign Booster", "Pokemon TCG", original_link="https://annan.se/oevriga-samlarkort/x"), self.rad("Pokemon Pitch Black Booster", "Pokemon TCG", hidden="1")]
         self.assertEqual([(v["namn"], v["spel"], v["kr"], v["lager"]) for v in flode.kort(r, self.L)],
                          [("Pokemon Delta Reign Booster Display", "", 3199, True), ("Yu-Gi-Oh! Burst Protocol Booster", "yugioh", 59, True), ("Star Wars Unlimited Jump to Lightspeed Booster Hel Box 24-pack", "starwars", 229, False)])
         with self.assertRaises(vakt.Fel):
