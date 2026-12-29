@@ -1,10 +1,12 @@
-import sys,json,os,time,re
-sys.path.insert(0,'vakt');import vakt
-os.makedirs('ut',exist_ok=True);R={}
-for u in('https://www.webhallen.com/api/product/','https://www.webhallen.com/api/productdiscovery/search/toploader?page=1'):
-    try:
-        if u.endswith('/'):continue
-        d=json.loads(vakt.hamta(u));p=d['products'][0];R['nycklar']=list(d);R['p']={k:v for k,v in p.items() if 'categ' in k.lower() or k in('id','name','mainCategoryPath')}
-        q=json.loads(vakt.hamta('https://www.webhallen.com/api/product/%d'%p['id']))['product'];R['kat']={k:v for k,v in q.items() if 'categ' in k.lower() or 'path' in k.lower()}
-    except Exception as e:R['fel']=str(e)
-json.dump(R,open('ut/r.json','w'),ensure_ascii=False,indent=0)
+import sys,json,os,time
+sys.path.insert(0,'vakt');import vakt,tillbehor as t
+from concurrent.futures import ThreadPoolExecutor
+os.makedirs('ut',exist_ok=True)
+H={h[0] for h in t.HYLLOR}
+B=[b for b in json.load(open('vakt/butiker.json')) if b['typ'] in('shopify','woo','webhallen') or b['id'] in H]
+def kor(b):
+    m={};t0=time.time()
+    try:return b['id'],t.las(b,vakt.hamta,m),'',round(time.time()-t0),m
+    except Exception as e:return b['id'],[],f'{type(e).__name__} {e}'[:160],round(time.time()-t0),m
+with ThreadPoolExecutor(60) as p:R={i:{'r':r,'fel':f,'tid':s,'m':m} for i,r,f,s,m in p.map(kor,B)}
+json.dump(R,open('ut/r.json','w'),ensure_ascii=False)
