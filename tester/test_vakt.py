@@ -1,7 +1,7 @@
 import json, sys, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import besked, historik, sortera, spel, tips, vakt
+import besked, flode, historik, sortera, spel, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -9,6 +9,66 @@ def cool(*rader):
     return "<nav><a href='/category/pokmon'>Pokémon</a></nav><div class='grid'>" + "".join(
         f"<div class='p'><a href='/product/{s}'><img src='x.jpg'></a><div><a href='https://www.coolcard.se/product/{s}?ref=1'>{n}</a>"
         f"<span>{pr}</span><em>{l}</em><button>{k}</button></div></div>" for s, n, pr, l, k in rader) + "</div>"
+
+class Varulistor(unittest.TestCase):
+    """Leksaksaffärens lista innehåller hela leksaksbutiken. Bara oöppnade kort får komma med."""
+    L = flode.LISTOR["leksaksaffaren"]
+
+    def rad(self, namn, marke, **k):
+        return {"title": f"{namn} - {marke} -  Leksaksaffären", "brand": marke, "price": 229, "sale_price": 229, "currency": "SEK", "availability": "in_stock", "hidden": "0",
+                "original_link": f"https://leksaksaffaren.com/x/{abs(hash(namn))}.html", "image_link": "https://leksaksaffaren.b-cdn.net/1/x.jpg", **k}
+
+    def test_bara_korten(self):
+        r = [self.rad("Pokemon Delta Reign Booster Display 36st (Max 1 per kund/Hushåll)", "Pokemon TCG", price=3199, sale_price=3199), self.rad("Yu-Gi-Oh! Burst Protocol Booster", "Yu-Gi-Oh!", price=69, sale_price=59),
+             self.rad("Star Wars Unlimited Jump to Lightspeed Booster Samlarbilder Hel Box 24-pack", "Panini", availability="out_of_stock"),
+             self.rad("One Piece The Great Age of Pirates Booster Hel Box 18 paket", "One Piece"), self.rad("One Piece Stickers 5-Pack Hel Box 30 paket", "One Piece"), self.rad("Pokemon pärm 9-pocket Trick Room", "Pokemon TCG"),
+             self.rad("Pokemon Mini Portfolio med Booster Pitch Black", "Pokemon TCG"), self.rad("Pokemon Mjukdjur (20cm) Emolga", "Pokemon", sale_price=160), self.rad("Funko POP! Animation Yu-Gi-Oh! Jaden Yuki 1603", "Funko!"),
+             self.rad("Pokemon Delta Reign Booster", "Pokemon TCG", original_link="https://annan.se/x"), self.rad("Pokemon Pitch Black Booster", "Pokemon TCG", hidden="1")]
+        self.assertEqual([(v["namn"], v["spel"], v["kr"], v["lager"]) for v in flode.kort(r, self.L)],
+                         [("Pokemon Delta Reign Booster Display", "", 3199, True), ("Yu-Gi-Oh! Burst Protocol Booster", "yugioh", 59, True), ("Star Wars Unlimited Jump to Lightspeed Booster Hel Box 24-pack", "starwars", 229, False)])
+        with self.assertRaises(vakt.Fel):
+            flode.kort([self.rad("Pokemon Delta Reign Booster", "Pokemon TCG", currency="EUR")], self.L)
+
+    def test_adressen(self):
+        self.assertEqual(flode.adress(" https://addrevenue.io/productfeed?c=1&a=987009&m=SE&f=xml&k=prov ", "987009"), "https://addrevenue.io/productfeed?c=1&a=987009&m=SE&f=json&k=prov")
+        for u in ("", "https://addrevenue.io/productfeed?c=1&a=988665&f=xml&k=prov", "https://annan.se/productfeed?a=987009&k=prov"):
+            with self.assertRaises(vakt.Fel) as f:
+                flode.adress(u, "987009")
+            self.assertNotIn("prov", str(f.exception))
+
+    def test_vakten_laser_listan(self):
+        import tempfile
+        b, spara = B["leksaksaffaren"], vakt.MAPP
+        with tempfile.TemporaryDirectory() as m:
+            vakt.MAPP = Path(m)
+            skriv = lambda tid, *r: (Path(m) / b["url"]).write_text(json.dumps({"tid": tid, "alla": 10000, "varor": flode.kort(r, self.L)}))
+            try:
+                skriv(time.time(), self.rad("Pokemon Delta Reign Booster Display 36st", "Pokemon TCG", price=3199, sale_price=3199), self.rad("Yu-Gi-Oh! Burst Protocol Booster", "Yu-Gi-Oh!"))
+                andra = {}
+                v, = vakt.skanna(b, None, 0, andra=andra).values()
+                self.assertEqual((v["namn"], vakt.tal(v["pris"]), v["lager"], [x["spel"] for x in andra.values()]), ("Delta Reign Booster Display", 3199, True, ["yugioh"]))
+                self.assertEqual(vakt.bekrafta(b, [v], None), [v])  # får inte försöka öppna butikens sida
+                self.assertEqual(len(vakt.i_lager(b, andra)), 1)
+                skriv(time.time())
+                self.assertEqual(vakt.skanna(b, None, 0), {})
+                skriv(time.time() - 4 * 3600)
+                with self.assertRaises(vakt.Fel):
+                    vakt.skanna(b, None, 0)
+            finally:
+                vakt.MAPP = spara
+
+    def test_tom_korthylla(self):
+        """HobbyHeroes har tomma korthyllor. Det är inget fel, och det första kortet ska larma."""
+        b = B["hobbyheroes"]
+        p = lambda n: {"name": n, "permalink": "https://www.hobbyheroes.se/" + n.lower().replace(" ", "-") + "/", "is_in_stock": True, "is_purchasable": True, "categories": [{"name": "Samlarkort &amp; tillbehör"}], "images": [],
+                       "prices": {"price": "6900", "currency_code": "SEK", "currency_minor_unit": 2}}
+        sida = lambda *n: lambda u: json.dumps([p(x) for x in n]) if "wc/store" in u else '"priceCurrency":"SEK" "price":"69.00"'
+        self.assertEqual(vakt.skanna(b, sida("Vattentätt samlarkortsalbum 20 x 25 cm med blå drakar"), 0), {})
+        lage, larm = vakt.jamfor(None, {}, 1e6, True)
+        self.assertEqual((lage, larm), ({}, []))
+        _, larm = vakt.jamfor(lage, vakt.skanna(b, sida("Pokémon Delta Reign Booster"), 0), 2e6, True)
+        self.assertEqual([v["namn"] for v in larm], ["Delta Reign Booster"])
+
 
 class OppnasLive(unittest.TestCase):
     def test_bara_i_sandning(self):
