@@ -32,6 +32,8 @@ public class JaktTest {
         ska(true, "30 år upc", "Mega: 30th Celebration Night Ultra Premium Collection Box (30 Pack) (ENG)", "", "", "999 kr");
         ska(true, "ultra premium charizard", "Charizard UPC (Ultra-Premium Collection) - Sword & Shield", "", "", "999 kr");
         ska(true, "prismatic etb", "Scarlet & Violet 8.5: Prismatic Evolutions Elite Trainer Box", "", "", "999 kr");
+        ska(true, "champions path", "Champion's Path Elite Trainer Box", "", "", "999 kr");
+        ska(true, "champion's path", "Champion’s Path Booster Pack", "", "", "219 kr");
         ska(true, "elite trainer box pitch", "Pitch Black ETB", "", "", "999 kr");
         ska(false, "30th upc", "30th Celebration - Ditto Premium Collection", "", "", "999 kr");
         ska(false, "30th upc", "Team Rocket’s Moltres ex. Ultra-Premium Collection", "", "", "999 kr");

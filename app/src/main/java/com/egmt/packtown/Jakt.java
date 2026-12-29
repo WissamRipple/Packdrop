@@ -52,6 +52,6 @@ final class Jakt {
     }
 
     static String enkel(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("[\\p{M}'’‘´`]", "").toLowerCase(Locale.ROOT);
     }
 }
