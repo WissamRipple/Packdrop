@@ -84,7 +84,10 @@ class Tillbehor(unittest.TestCase):
                            # Allt det här ligger bland tillbehören hos någon butik men är något annat.
                            "AK Interactive - 3GEN Acrylics - Graphite": "", "Pokémon TCG: 151 Ultra-Premium Collection + akrylskydd (Engelsk)": "", "Delta Reign - Sleeved Booster Display (24)": "", "Pokemon Card 151 Booster Display Box (sv2a) (Japansk)": "",
                            "Pokémon 30th Celebration Binder Collection": "", "Panini FIFA World Cup 2026 Officiellt Sticker Album": "", "Ebon Stronghold": "", "Savvy Profiteer (171) - TRK": "", "Demon Slayer - Holografisk Akryl Ställ - Tanjiro - 15cm": "",
-                           "Hot Wheels Akrylfodral för Premium Card i 1:64": "", "Pokemon 30th Celebration set Sylveon EX Card Box (Kinesisk)": "", "7 Wonders Duel Insats V2 – Effektiv Förvaring": ""}.items():
+                           "Hot Wheels Akrylfodral för Premium Card i 1:64": "", "Pokemon 30th Celebration set Sylveon EX Card Box (Kinesisk)": "", "7 Wonders Duel Insats V2 – Effektiv Förvaring": "",
+                           "Codex: Space Marines (11TH Edition)": "", "Codie, Ravenous Codex": "", "Belly Binder Magstöd Svart L/Xl": "", "Genshin Impact - Klee - Acrylic Mobilställ - 17cm": "", "Metal Earth Displaykub i Akryl 1 – 10,15×12,7×10,15 cm": "",
+                           "Förvaringsflaska 2 Fack Croco Green": "", "Paladin Sleeves - Marcus 67x67": "", "One Piece Manga Sleeve Logo 21 x 16 cm": "", "One Piece Korthållare Luffy Jolly Roger Svart 10 cm": "",
+                           "Evoretro korthållare 50-pack semi-rigid 8 x 12 cm": "toploader", "Evoretro akrylställ för PSA-graderade kort 3 mm": "akryl", "Pokemon 151 Sleeves / Deck Protectors - 65st [Från Elite Trainer Box]": "sleeves", "Dragon Shield Card Codex 360 Portfolio": "parm"}.items():
             self.assertEqual(tillbehor.sort(namn), sort, namn)
 
     def test_samma_vara(self):
