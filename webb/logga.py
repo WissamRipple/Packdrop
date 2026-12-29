@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
-F=TTFont('/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf');G=F.getGlyphSet();C=F.getBestCmap();U=F['head'].unitsPerEm
+import os;F=TTFont(os.path.join(os.path.dirname(os.path.realpath(__file__)),'..','docs','anton.woff'));G=F.getGlyphSet();C=F.getBestCmap();U=F['head'].unitsPerEm
 ADV={"PACK":[0,457.52,942.87,1416.99],"TOWN":[0,395.51,881.84,1593.75],"PACKTOWN":[0,457.52,942.87,1416.99,1889.16,2284.67,2771.0,3482.91]}
 def n(v): return f'{v:.2f}'.rstrip('0').rstrip('.')
 def ord_(s,x,y,b,h,k=1,ox=0,oy=0):

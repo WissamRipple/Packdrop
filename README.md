@@ -16,6 +16,8 @@ Fristående app. Inte kopplad till Nintendo, The Pokémon Company eller butikern
 
 ## Om projektet
 
+Ta över eller ändra något? Läs [Så kör du Packtown vidare](KOR-VIDARE.md).
+
 Välj stad, få en notis när en butik fyller på Pokémonkort. Man kan jaga särskilda set, söka i allt som finns i lager och välja varutyper.
 
 - `app/` Androidappen. Skärmen ligger i `app/src/main/assets/index.html`. Frågar efter nya larm ungefär var 15:e minut i bakgrunden.

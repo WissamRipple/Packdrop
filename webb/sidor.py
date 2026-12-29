@@ -1,10 +1,11 @@
 # Bygger packtown.se/lager/ och en sida för varje set. Inga priser skrivs i sidorna, de hämtas alltid färska när någon öppnar dem.
 import json,re,html,collections,os,shutil,sys,unicodedata,datetime
-sys.path.insert(0,'/home/claude/logga');from logga import ordbild
+import os;R=os.path.dirname(os.path.dirname(os.path.realpath(__file__)))+'/'  # projektets mapp, var den än ligger
+from logga import ordbild
 esc=html.escape;UT=sys.argv[1];v=json.load(open(sys.argv[2],encoding='utf-8'));o,oh=ordbild(860,200)
 LOGGA=f'<svg viewBox="0 0 860 200" aria-hidden="true"><path d="{oh}" fill="#e3170a"/><path d="{o}"/></svg>'
 RARE=open('rarefinds.html',encoding='utf-8').read()
-sys.path.insert(0,'/home/claude/packdrop/vakt');import spel as _spel;SPEL={'pokemon':'Pokémon',**_spel.NAMN}
+sys.path.insert(0,R+'vakt');import spel as _spel;SPEL={'pokemon':'Pokémon',**_spel.NAMN}
 sv=json.load(open(sys.argv[3],encoding='utf-8')) if len(sys.argv)>3 else []
 from tillbehor import SORTER as TILL
 SERIER={'Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon',''}
@@ -57,7 +58,7 @@ window.BOSSE={ytor:'#sokform,h1,h2:not(.korgen h2,.fbok h2,.amat h2,#onska h2),.
  'Tryck på hjärtat på det du vill ha, så ligger det överst nästa gång.','Ser du kort i en butik? Tipsa i appen, så hinner fler dit.','Ja, jag är öppnad. Nej, du får inte se vad jag drog.']}}</script>
 '''
 shutil.rmtree(f'{UT}/lager',ignore_errors=True)
-ANTAL=len([x for x in json.load(open('/home/claude/packdrop/vakt/butiker.json',encoding='utf-8')) if x['typ'] not in ('webhallenhus','lekiahus','sfhus')])
+ANTAL=len([x for x in json.load(open(R+'vakt/butiker.json',encoding='utf-8')) if x['typ'] not in ('webhallenhus','lekiahus','sfhus')])
 sida('','Packtown: samlarkort i lager just nu i svenska butiker',f'Se bilder och priser på allt som finns i lager hos {ANTAL} svenska butiker. Pokémon, One Piece, Magic, Lorcana och fler. Se vad som precis fyllts på och vem som är billigast.','<span>Kolla Packtown</span> först','',
  f'<h2>Välj kortspel</h2><div class="rad">{spellankar()}</div><h2>Skydda korten</h2><div class="rad">{tillankar()}</div><h2>Välj ett Pokémonset</h2><div class="rad">{lankar()}</div><h2>Så funkar Packtown</h2><p>Packtown läser {ANTAL} svenska butiker flera gånger i timmen, dygnet runt. Du ser bara det som går att köpa just nu, med butikernas egna bilder och priser. Tryck på en vara för att se vilka som har den och vem som är billigast.</p><p>Några länkar till butiker är annonslänkar, och då står det så. Handlar du via en sådan kan butiken ge Packtown en liten del. Du betalar samma pris, och det påverkar aldrig vilken butik som visas först.</p><p>Tryck på hjärtat på det du vill ha, så kan du skicka det som en <a href="/lista/">önskelista</a> till familj och vänner.</p><p id="hemskarm" hidden><button type="button" class="knapp gul">Lägg Packtown på hemskärmen</button></p>')
 sida('lista','Önskelista med samlarkort | Packtown','Gör en önskelista med Pokémon, One Piece, Magic och andra samlarkort och skicka den till familj och vänner. De ser var allt finns i Sverige och vilken butik som är billigast.','Önskelista','',
@@ -65,14 +66,14 @@ sida('lista','Önskelista med samlarkort | Packtown','Gör en önskelista med Po
 sida('forboka','Förhandsboka Pokémon, Magic, One Piece och andra kort | Packtown','Alla förhandsbokningar av samlarkort hos svenska butiker på ett ställe. Se vad som går att boka nu, vad det kostar, vilken butik som har det och när det släpps.','Förboka','',
  f'<h2>Så hittar Packtown förbokningarna</h2><p>Packtown läser förbokningshyllorna hos butikerna flera gånger i timmen och samlar det som går att boka, för Pokémon, Magic, One Piece och alla andra kortspel. Kort som inte släppts än hamnar här även när butiken skriver att de finns i lager.</p><p>Under Kommer snart står det som är på gång men inte går att boka just nu, eller som är fullbokat.</p><p>Tryck på Lägg i kalendern vid ett släpp, så påminner mobilen dig samma dag som det kommer.</p><h2>Finns i lager nu</h2><div class="rad">{spellankar()}</div>',forbok=True)
 # Adresserna står i själva sidan, så att den som googlar hittar dem och så att de syns direkt. Sedan tar automater.js över.
-_a=json.load(open('/home/claude/packdrop/vakt/automater.json',encoding='utf-8'))['platser'];_s=[p for p in _a if 'snart' not in p];_n=sum(p.get('antal',1) for p in _s);_o=len({p['ort'] for p in _s})
+_a=json.load(open(R+'vakt/automater.json',encoding='utf-8'))['platser'];_s=[p for p in _a if 'snart' not in p];_n=sum(p.get('antal',1) for p in _s);_o=len({p['ort'] for p in _s})
 _l=collections.Counter(p['lan'] for p in _s)
 AUTOMATER='<div class="astat">'+''.join(f'<h2>{esc(k)}</h2><ul>'+''.join(f'<li><b>{esc(p["namn"])}</b> {esc(p["adress"])}, {esc(p["postnr"])} {esc(p["ort"])}</li>' for p in sorted(_s,key=lambda p:(p['ort'],p['namn'])) if p['lan']==k)+'</ul>' for k,_ in _l.most_common())+'</div>'
 sida('automater','Pokémonautomater i Sverige: karta och adresser | Packtown',f'{_n} automater med Pokémonkort och andra samlarkort i {_o} svenska orter. Se adress, karta och vägbeskrivning, och hitta den som är närmast dig.','Kortautomater','',
  f'<h2>Så håller Packtown koll på automaterna</h2><p>Varje adress är hämtad från den som äger automaten eller från stället där den står. Automater som vi inte kan bekräfta tar vi inte med. Några ägare visar vad som ligger i automaten just nu, och då läser Packtown det två gånger i timmen.</p><p>Din plats används bara i din egen webbläsare för att räkna ut avståndet. Den sparas inte och skickas inte till oss.</p><h2>Finns i lager i butikerna</h2><div class="rad">{spellankar()}</div>',automat=AUTOMATER)
 sida('korgen','Korgen: hela köpet billigast med frakt | Packtown',f'Lägg korten i korgen, så räknar Packtown ut vilka av {ANTAL} svenska butiker som blir billigast för hela köpet, med frakten inräknad.','Korgen','',
  f'<h2>Så räknar korgen</h2><p>Packtown jämför hur köpet kan delas upp mellan butikerna och lägger på frakten som butikerna skriver på sina egna sidor, även när den blir fri över en viss summa. Frakten kollas en gång om dagen. Visar en butik den först i kassan står det så, i stället för en gissning.</p><p>Du handlar och betalar hos butikerna. Det du lägger i korgen sparas bara i din egen webbläsare.</p>',korg=True)
-_t=json.load(open('/tmp/d/tillbehor.json',encoding='utf-8'));_tb=len(_t['butiker'])
+_t=json.load(open(sys.argv[4] if len(sys.argv)>4 else '/tmp/d/tillbehor.json',encoding='utf-8'));_tb=len(_t['butiker'])
 sida('tillbehor','Sleeves, toploaders, pärmar och akrylboxar: jämför pris | Packtown',f'Se allt som skyddar dina samlarkort hos {_tb} svenska butiker: akrylboxar, sleeves, toploaders, pärmar, deckboxar och spelmattor. Bilder, priser och vem som är billigast.','Tillbehör','',
  f'<h2>Så jämförs tillbehören</h2><p>Packtown läser tillbehören hos {_tb} svenska butiker ungefär en gång i timmen och visar bara det som går att köpa. Säljer flera butiker exakt samma vara, som Ultra Pros toploaders i 25-pack, står de på en rad med den billigaste först.</p><p>Lägg tillbehören i korgen tillsammans med korten, så räknar den ut vilka butiker som blir billigast för allt, med frakten inräknad.</p><p>Några länkar till butiker är annonslänkar, och då står det så. Handlar du via en sådan kan butiken ge Packtown en liten del. Du betalar samma pris.</p><h2>Välj sort</h2><div class="rad">{tillankar()}</div><h2>Finns i lager bland korten</h2><div class="rad">{spellankar()}</div>',till=True)
 OMTILL={'akryl':('Akrylboxar för Pokémon, One Piece och andra kort','En akrylbox skyddar en oöppnad låda mot stötar, damm och solljus. Kolla vilken modell den passar innan du beställer: engelska och japanska booster boxar har olika mått, och nyare booster bundles är högre än de gamla.','akrylskydd för Elite Trainer Box, booster box, booster bundle och UPC'),

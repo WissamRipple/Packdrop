@@ -1,17 +1,17 @@
 import json,re,html,subprocess,urllib.parse
-R='/home/claude/packdrop/'
-d=eval(open('/home/claude/wow/delar.py',encoding='utf-8').read())
+import os;R=os.path.dirname(os.path.dirname(os.path.realpath(__file__)))+'/'  # projektets mapp, var den än ligger
+d=eval(open(R+'skarm/delar.py',encoding='utf-8').read())
 P=re.search(r'const PLATSER=(\[.*?\]);\n',d['platser']).group(1);O=re.search(r'const ORTLAGE=(\{.*?\});',d['platser']).group(1)
 pl=json.loads(P);ort=json.loads(O);b=json.load(open(R+'vakt/butiker.json',encoding='utf-8'));b=[x for x in b if x['typ'] not in ('webhallenhus','lekiahus','sfhus')]
 import sys;sys.path.insert(0,R+'vakt');import spel as _spel;SPEL={'pokemon':'Pokémon',**_spel.NAMN};SLUG=lambda n:re.sub('[^a-z0-9]+','-',n.lower().replace('é','e')).strip('-')
-import sys;sys.path.insert(0,'/home/claude/logga');from logga import ordbild
+from logga import ordbild
 _o,_h=ordbild(860,200)
 def m(f): return f'<svg viewBox="0 0 860 200" aria-hidden="true"><path d="{_h}" fill="#e3170a"/><path d="{_o}" fill="{f}"/></svg>'
 alf='abcdefghijklmnopqrstuvwxyzåäö'
 sort=sorted(b,key=lambda x:[alf.find(c) if c in alf else -1 for c in x['namn'].lower()])
 esc=html.escape
 but=''.join(f'<li><a href="{esc(x.get("hem") or x["url"])}">{esc(x["namn"])}</a></li>' for x in sort)
-q=json.load(open('/home/claude/reklam/qr.json'));n=len(q)
+q=json.load(open('qr.json'));n=len(q)
 qr=f'<svg viewBox="0 0 {n} {n}" shape-rendering="crispEdges" role="img" aria-label="QR-kod till packtown.se/testa"><path d="'+''.join(f'M{x} {y}h1v1h-1z' for y in range(n) for x in range(n) if q[y][x])+'"/></svg>'
 def inl(t):
     t=esc(t,quote=False);t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t);return re.sub(r'\[(.+?)\]\((.+?)\)',r'<a href="\2">\1</a>',t)

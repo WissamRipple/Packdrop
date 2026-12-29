@@ -4,3 +4,11 @@ local.properties
 .idea/
 *.iml
 __pycache__/
+webb/ut/
+webb/s/
+webb/maskot/
+webb/*.cjs
+webb/start.html
+webb/**/*-innan-*
+webb/delning.jpg
+skarm/x.js
