@@ -95,3 +95,4 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 .legen{margin-top:52px;padding-top:30px;border-top:1px solid var(--linje)}.legen h2{font-size:28px}.legen p{margin:8px 0 18px;max-width:36em;color:#e6e2d6}
 .delalank{color:var(--gul);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-block:-8px}
 .ktill{flex:none;text-align:center}.kopa .ktill small{font-size:14px;margin-top:6px}.hos .amark{display:inline-block;margin-left:8px;font-style:normal;font-weight:400;font-size:13px;color:var(--dov);border:1px solid var(--linje);border-radius:6px;padding:1px 6px;vertical-align:1px}
+.fakta .rad+h2{margin-top:36px}
