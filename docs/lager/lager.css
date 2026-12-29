@@ -51,7 +51,7 @@ h1{font-size:clamp(42px,6vw,72px);margin:14px 0 16px;max-width:9em}h1 span{white
 body:has(dialog[open]){overflow:hidden}
 #blad{width:100%;max-width:620px;max-height:90vh;max-height:90dvh;margin:auto auto 0;padding:0 0 24px;border:0;background:var(--yta);color:#fff;overflow-y:auto;overscroll-behavior:contain}#blad::backdrop{background:rgba(0,0,0,.72)}#blad[open]{animation:upp .24s cubic-bezier(.2,.9,.3,1)}@keyframes upp{from{transform:translateY(40%)}}
 #blad .topp{position:relative;display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;padding:30px 20px 28px;color:#000;background:repeating-conic-gradient(from 6deg at 20% 50%,#ffc000 0 8deg,var(--gul) 8deg 16deg)}#blad .topp::before,#blad .topp::after{content:"";position:absolute;left:0;right:0;height:12px;background:var(--krus)}#blad .topp::before{top:0}#blad .topp::after{bottom:0;transform:scaleY(-1)}
-#blad .bild{border:4px solid #000}#blad h2{font-size:26px;padding-right:26px}#blad .topp p{font-weight:700;margin-top:6px}
+#blad .bild{border:4px solid #000}#blad h2{font-size:26px;padding-right:46px}#blad .topp p{font-weight:700;margin-top:6px}
 .stang{position:absolute;right:6px;top:12px;width:46px;height:46px;border:0;background:none;color:#000;font-size:30px;line-height:1;cursor:pointer}
 .kopa{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 20px 4px}.kopa .pris{display:block;font-size:40px;line-height:1.05}.kopa small,.hos small{display:block;color:var(--dov);font-size:15px}
 .val{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px 0}.val button{position:static;width:auto;min-height:48px;border:2px solid #fff;border-radius:12px;background:none;color:#fff;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}.val .hjarta svg{width:22px;height:22px;stroke:#fff;fill:none}.val .hjarta[aria-pressed=true]{background:var(--rod);border-color:var(--rod)}.val .hjarta[aria-pressed=true] svg{fill:#fff}
@@ -96,6 +96,10 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 .delalank{color:var(--gul);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-block:-8px}
 .ktill{flex:none;text-align:center}.kopa .ktill small{font-size:14px;margin-top:6px}.hos .amark{display:inline-block;margin-left:8px;font-style:normal;font-weight:400;font-size:13px;color:var(--dov);border:1px solid var(--linje);border-radius:6px;padding:1px 6px;vertical-align:1px}
 .fakta .rad+h2{margin-top:36px}
+#tilltraff{display:block;margin:0 0 18px;padding:14px 18px;border:2px solid var(--gul);border-radius:14px;color:#fff;text-decoration:none;font-size:16px}#tilltraff b{color:var(--gul)}#tilltraff[hidden]{display:none}#tilltraff:hover{background:var(--yta)}
+.skydd{display:block;margin:14px 20px 0;padding:13px 0;border-top:1px solid var(--linje);font-weight:600;text-underline-offset:4px;text-decoration-color:var(--gul);text-decoration-thickness:2px}
+#valen select[hidden]{display:none}
+@media(max-width:560px){.paket nav a:first-child{flex:1 0 calc(100% - 74px)}.paket nav a:last-child{order:1}.paket nav a:not(:first-child):not(:last-child){order:2}}
 .vanner{background:var(--gul);color:#000;padding-block:56px}.vanner .mitt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;align-items:end}
 .vanner h2{font-size:clamp(32px,4.6vw,50px);margin:0}.vanner p{font-weight:500;margin:12px 0 0;max-width:34em}.hamta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .hamta a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:12px;background:#000;color:var(--gul);font-weight:700;text-decoration:none}.vanner a:focus-visible{outline-color:#000}
