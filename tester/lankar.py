@@ -64,7 +64,7 @@ def egna_lankar(rot):
                 ut[html.unescape(a).partition("#")[0]].add(vag)
     for f in [*rot.rglob("*.js"), HAR / "app/src/main/assets/index.html", *(HAR / "app/src/main/java").rglob("*.java")]:
         for a in re.findall(r'https://[^\s"\'<>\\`)]+', f.read_text("utf-8")):
-            if "${" not in a and not re.search(r"w3\.org|example\.com|googleapis\.com|raw\.githubusercontent|google\.com/(maps|search)", a):
+            if "${" not in a and not re.search(r"w3\.org|example\.com|googleapis\.com|raw\.githubusercontent|google\.com/(maps|search)|cdn\.shopify\.com/s/files/1/$", a):
                 ut[a.partition("#")[0]].add(f.name)
     return ut, fel, sidor
 
