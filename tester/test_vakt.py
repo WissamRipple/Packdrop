@@ -1,7 +1,7 @@
 import json, sys, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import besked, flode, historik, sortera, spel, tips, vakt
+import besked, flode, historik, sortera, spel, tillbehor, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -68,6 +68,44 @@ class Varulistor(unittest.TestCase):
         self.assertEqual((lage, larm), ({}, []))
         _, larm = vakt.jamfor(lage, vakt.skanna(b, sida("Pokémon Delta Reign Booster"), 0), 2e6, True)
         self.assertEqual([v["namn"] for v in larm], ["Delta Reign Booster"])
+
+
+class Tillbehor(unittest.TestCase):
+    def test_sorter(self):
+        for namn, sort in {"Akrylskydd för Pokémon Elite Trainer Box (ETB) – 6 mm": "akryl", "The Acrylic Box: Pokemon Booster Bundle v2": "akryl", "Dragon Shield Matte Sleeves (100) – Black": "sleeves", "Penny Sleeves – 100-pack · 66 × 91 mm": "sleeves",
+                           "Dragon Shield Perfect Fit Toploader Sleeve (100-pack)": "sleeves", "Ultra Pro Regular Toploader (25-pack)": "toploader", "Ultra PRO: ONE-TOUCH UV Magnetic Holder - 55pt": "toploader", "Toploader-pärm – 9-Pocket · 288 kort": "parm",
+                           "Ultra Pro 9-Pocket Platinum Pages Standard - Clear (10-pack)": "parm", "Deck Box – 100 dubbelsleevade kort": "deckbox", "Ultimate Guard Sidewinder 100+ Xenoskin Orange": "deckbox", "Ultra PRO: Pokémon Spelmatta - Charmander": "matta",
+                           "Förvaringslåda för samlarkort – ca 4 000 kort": "forvaring", "Team Bags – 100-pack · 130 × 90 mm": "forvaring", "Slab Case – för PSA, Beckett och CGC": "forvaring",
+                           # Allt det här ligger bland tillbehören hos någon butik men är något annat.
+                           "AK Interactive - 3GEN Acrylics - Graphite": "", "Pokémon TCG: 151 Ultra-Premium Collection + akrylskydd (Engelsk)": "", "Delta Reign - Sleeved Booster Display (24)": "", "Pokemon Card 151 Booster Display Box (sv2a) (Japansk)": "",
+                           "Pokémon 30th Celebration Binder Collection": "", "Panini FIFA World Cup 2026 Officiellt Sticker Album": "", "Ebon Stronghold": "", "Savvy Profiteer (171) - TRK": "", "Demon Slayer - Holografisk Akryl Ställ - Tanjiro - 15cm": "",
+                           "Hot Wheels Akrylfodral för Premium Card i 1:64": "", "Pokemon 30th Celebration set Sylveon EX Card Box (Kinesisk)": "", "7 Wonders Duel Insats V2 – Effektiv Förvaring": ""}.items():
+            self.assertEqual(tillbehor.sort(namn), sort, namn)
+
+    def test_samma_vara(self):
+        lika = lambda kod, *namn: [self.assertEqual(tillbehor.samma(n), kod, n) for n in namn]
+        lika("ULT81222", 'Ultra Pro: Clear Regular 3" x 4" Toploaders (25st)', "Ultra PRO – Regular Toploaders (25-pack)", 'Ultra PRO: 3" x 4" Clear Regular TOPLOADER (25ct)')
+        lika("", "Ultra PRO: Toploader Rookie (25st)", "Ultra Pro Toploaders 100pt (25-pack)", "Ultra Pro Regular Toploaders & Card Sleeves (100 pack)", 'Ultra Pro ULTRA CLEAR PLATINUM 3" x 4" Toploader (25-pack)', "Beckett Shield: Toploaders 35pt - 25st")
+        lika("ULT81126", "Ultra Pro Penny Sleeves (100st)", "Ultra PRO: Card Sleeves (Penny Sleeves) - 100st")
+        lika("DSMBLACK", "Dragon Shield: Matte Black Sleeves (100 ST)", "Dragon Shield Matte Sleeves (100) – Black")
+        self.assertNotEqual(tillbehor.samma("Dragon Shield - Matte Midnight Blue (100 Sleeves)"), tillbehor.samma("Dragon Shield - Matte Blue (100 Sleeves)"))
+        lika("", "Dragon Shield Matte Dual Sleeves (100-pack) – Blue", "Dragon Shield Japanese size Matte Black (60)", "Dragon Shield Non Glare Matte Black (100)")
+        lika("TABETB", "The Acrylic Box - Premium Case for Pokemon Elite Trainer Box (ETB)", "The Acrylic Box: Pokemon Elite Trainer Box")
+        self.assertEqual((tillbehor.titel("DSMBLUEMIDNIGHT"), tillbehor.titel("UPOT35"), tillbehor.titel("GGS1")), ("Dragon Shield Matte Midnight Blue, 100-pack", "Ultra Pro One-Touch 35pt", ""))
+        self.assertEqual([tillbehor.kod(x) for x in ("AT-11002", "UGD-010108", "GGS40182ML", "12345", "LAGER-0001")], ["AT11002", "UGD010108", "GGS40182ML", "", ""])
+
+    def test_varianter_och_filen(self):
+        b = {"namn": "X", "url": "https://x.se/collections/a", "typ": "shopify"}
+        v = lambda t, pris, sku="", finns=True, id=1: {"id": id, "title": t, "price": pris, "sku": sku, "available": finns}
+        p = lambda titel, *vs: {"title": titel, "handle": tillbehor.sortera.enkel(titel).replace(" ", "-"), "product_type": "", "images": [{"src": "https://cdn.shopify.com/s/files/1/a.jpg"}], "variants": list(vs)}
+        r = tillbehor.shopify(json.dumps({"products": [p("Dragon Shield Matte Sleeves (100)", v("Black", "119.00", "AT-11002", id=5), v("Ruby", "109.00", "AT-11037", id=6), v("Blue", "119.00", "AT-11003", False)),
+                                                       p("Ultra Pro Toploader (st/flerpack)", v("1st", "4.00"), v("25-pack", "45.00")), p("FÖRHANDSBOKNING – Akrylskydd för ETB", v("Default Title", "199.00")), p("Akrylskydd för ETB", v("Default Title", "199.00", id=9))]}), b)
+        self.assertEqual([(x["namn"], x["kr"], x["kod"]) for x in r], [("Dragon Shield Matte Sleeves (100) – Black", 119, "DSMBLACK"), ("Dragon Shield Matte Sleeves (100) – Ruby", 109, "DSMRUBY"), ("Ultra Pro Toploader (st/flerpack) – 1st", 4, ""), ("Akrylskydd för ETB", 199, "")])
+        ihop = tillbehor.ihop([dict(x) for x in r] + [{**r[0], "butik": "Y", "kr": 89, "url": "https://y.se/1", "grund": "https://y.se/1"}])
+        self.assertEqual(sorted((x["butik"], x["kr"], bool(x.get("jfr"))) for x in ihop if x["kod"] == "DSMBLACK"), [("X", 119, True), ("Y", 89, True)])
+        fil = tillbehor.packa(ihop, 2)
+        self.assertEqual((fil["butiker"], fil["titlar"]), ([["X", "https://x.se"], ["Y", "https://y.se"]], {"DSMBLACK": "Dragon Shield Matte Black, 100-pack"}))
+        self.assertIn(["akryl", 0, "Akrylskydd för ETB", 199, "/products/akrylskydd-for-etb", "~a.jpg", 9], fil["varor"])
 
 
 class OppnasLive(unittest.TestCase):

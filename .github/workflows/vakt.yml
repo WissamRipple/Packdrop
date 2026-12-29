@@ -3,7 +3,7 @@ on:
   schedule: [{ cron: '3-59/10 * * * *' }]
   workflow_dispatch:
   push: { branches: [main], paths: ['vakt/**', '.github/workflows/vakt.yml'] }
-permissions: { contents: write, id-token: write }  # id-token: för direktnotiserna, se vakt/notis.py
+permissions: { contents: write, id-token: write, actions: write }  # id-token: för direktnotiserna, se vakt/notis.py
 concurrency: { group: vakt }
 jobs:
   vakt:
@@ -56,3 +56,9 @@ jobs:
       - run: |
           python vakt/notis.py /tmp/fore.json data/larm.json "$SHA"
           python vakt/notis.py /tmp/fore-spel.json data/spellarm.json "$SHA"
+      - name: Starta tillbehören om de är äldre än 70 minuter
+        continue-on-error: true
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          GAMMAL=$(git fetch -q --depth 1 origin tillbehor && git show FETCH_HEAD:tillbehor.json | python -c "import json,sys,time; print(int(time.time() - json.load(sys.stdin)['kollat'] / 1000 > 4200))" || echo 1)
+          if [ "$GAMMAL" = 1 ]; then gh workflow run tillbehor.yml --ref main; fi

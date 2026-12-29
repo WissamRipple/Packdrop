@@ -1,0 +1,25 @@
+name: Läs tillbehören
+# Sleeves, toploaders, pärmar, akrylboxar och annat, en gång i timmen. För sig, så att korten aldrig får vänta på det här.
+# GitHubs scheman blir ofta sena, därför startar även vakten det här när det gått för lång tid.
+on:
+  schedule: [{ cron: '22 * * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['vakt/tillbehor.py', '.github/workflows/tillbehor.yml'] }
+permissions: { contents: write }
+concurrency: { group: tillbehor }
+jobs:
+  tillbehor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          set -o pipefail
+          pip install -q beautifulsoup4==4.13.4
+          if git fetch -q --depth 1 origin tillbehor; then git worktree add -q -B tillbehor ut FETCH_HEAD; else git worktree add -q --orphan -b tillbehor ut; fi
+          python -u vakt/tillbehor.py ut 2>&1 | tee ut/logg.txt
+          cd ut; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add tillbehor.json minne.json logg.txt
+          if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Tillbehören nu"; else git commit -q -m "Tillbehören nu"; fi
+          git push -q --force origin tillbehor
