@@ -253,7 +253,7 @@ def main(mapp):
             return "får vara i fred en stund, den bad oss vänta"
         try:
             nya = las(b, vakt.hamta, m)
-            if len(nya) < len(m.get("rader", [])) / 3 and m.get("fa", 0) < 2:  # en halv sida ska inte tömma hyllan
+            if len(m.get("rader", [])) > 5 and len(nya) < len(m["rader"]) / 3 and m.get("fa", 0) < 2:  # en halv sida ska inte tömma hyllan
                 m["fa"] = m.get("fa", 0) + 1
                 raise vakt.Fel(f"bara {len(nya)} tillbehör mot {len(m['rader'])} förra gången")
             m.update(rader=nya, tid=int(time.time()), fa=0)
