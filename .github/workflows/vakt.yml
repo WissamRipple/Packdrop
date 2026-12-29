@@ -29,12 +29,17 @@ jobs:
           if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Tipsen nu"; else git commit -q -m "Tipsen nu"; fi
           git push -q --force origin tips; SHA=$(git rev-parse HEAD); cd ..
           python vakt/tips.py tips "$SHA"
+      # Leksaksaffären lämnar själv ut sin varulista till oss. Adressen är en hemlighet och får aldrig stå i koden.
+      - name: Utlämnade varulistor
+        continue-on-error: true
+        timeout-minutes: 2
+        env: { LEKSAK_FLODE: '${{ secrets.LEKSAK_FLODE }}' }
+        run: python vakt/flode.py data
       - run: |
           set -o pipefail
           cp data/larm.json /tmp/fore.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore.json
           cp data/spellarm.json /tmp/fore-spel.json 2>/dev/null || echo '{"larm":[]}' > /tmp/fore-spel.json
           git fetch -q --depth 1 origin forbok && git show FETCH_HEAD:minne.json > data/forbokminne.json || echo "Inga förbokningshyllor än"
-          git fetch -q --depth 1 origin flode && git archive FETCH_HEAD | tar x -C data || echo "Inga varulistor än"
           python -u vakt/vakt.py data 2>&1 | tee data/logg.txt
           python vakt/besked.py data
       - name: Spara läget och larmen
@@ -42,7 +47,7 @@ jobs:
         run: |
           git config user.name vakt; git config user.email vakt@users.noreply.github.com
           git add lager.json larm.json varor.json spellarm.json spelvaror.json priser.json vila-github.json logg.txt
-          for f in forbok.json forboklage.json forbokkolla.json; do if [ -f $f ]; then git add $f; fi; done
+          for f in forbok.json forboklage.json forbokkolla.json leksaksaffaren.json; do if [ -f $f ]; then git add $f; fi; done
           FORE=$(git rev-parse -q --verify HEAD || true)
           # En enda commit som byts ut, annars växer repot med hundra commits om dagen.
           if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Läget nu"; else git commit -q -m "Läget nu"; fi

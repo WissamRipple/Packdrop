@@ -2,7 +2,7 @@
 
 Leksaksaffären släpper inte in vår läsare på sidan men delar sin lista via Addrevenue, där de har godkänt Packtown.
 Listans adress har en egen nyckel. Den ligger som hemlighet på GitHub (LEKSAK_FLODE) och får aldrig skrivas ut eller sparas här.
-Bara samlarkorten sparas, i grenen flode. Vakten läser dem där. Utan hemligheten händer ingenting och butiken visas inte.
+Bara samlarkorten sparas, bredvid vaktens andra filer. Listan är stor och läses högst en gång i halvtimmen. Utan hemligheten händer ingenting och butiken visas inte.
 
 Kör: python vakt/flode.py <mapp>
 """
@@ -54,12 +54,14 @@ def main(mapp):
             print(f"{id}: ingen adress inlagd än")
             continue
         fil = mapp / f"{id}.json"
+        forr = json.loads(fil.read_text("utf-8")) if fil.exists() else {}
+        if time.time() - forr.get("tid", 0) < 25 * 60:
+            continue
         try:
             with urllib.request.urlopen(urllib.request.Request(adress(hemlig, lista["nr"]), headers={"User-Agent": vakt.BOT}), timeout=120) as s:
                 rader = json.loads(s.read().decode("utf-8"))
-            forr = json.loads(fil.read_text("utf-8"))["alla"] if fil.exists() else 0
-            if not isinstance(rader, list) or len(rader) < max(100, forr / 2):
-                raise vakt.Fel(f"listan är inte hel, {len(rader)} varor mot {forr} förut")
+            if not isinstance(rader, list) or len(rader) < max(100, forr.get("alla", 0) / 2):
+                raise vakt.Fel(f"listan är inte hel, {len(rader)} varor mot {forr.get('alla', 0)} förut")
             varor = kort(rader, lista)
         except Exception as e:  # bara sorten, felet kan innehålla adressen
             print(f"::warning::{id}: {e if isinstance(e, vakt.Fel) else type(e).__name__} {getattr(e, 'code', '')}")
