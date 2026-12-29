@@ -1,6 +1,6 @@
 # Integritetspolicy för Packtown
 
-Gäller från den 28 december 2026. Appen Packtown ges ut på Google Play av EGMT.
+Gäller från den 29 december 2026. Appen Packtown ges ut på Google Play av EGMT.
 
 Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt telefonnummer. Vi säljer inga uppgifter.
 
@@ -34,6 +34,8 @@ Du väljer själv om du vill tipsa. Gör du det sparas tipset i en databas hos G
 ## Hemsidan packtown.se
 
 Hemsidan har inga egna kakor och ingen inloggning. Vi räknar hur många besök sidan får per dag, vilken av våra sidor det gäller, ungefär varifrån besöket kom (till exempel Google eller TikTok), om det var från en mobil och om någon söker eller trycker på en knapp som Bli testare. Vad någon söker på sparas inte. Bara summorna sparas, i Googles tjänst Firebase i Belgien. Inget som visar vem du är sparas, men Google ser din IP-adress när räkningen skickas. Det du sparar med hjärtat, när du senast var här, namnet på din önskelista och om du gömt maskoten Bosse ligger bara i din egen webbläsare och skickas inte vidare. Sidan ligger hos GitHub, som ser din IP-adress. Lagret hämtas från GitHub och produktbilderna direkt från butikerna, som då också ser din IP-adress. Orten du skriver i sökrutan stannar i webbläsaren.
+
+**Annonslänkar.** Några länkar till butiker på hemsidan är märkta "Annonslänk". Trycker du på en sådan går du via det svenska företaget Addrevenue AB till butiken. Addrevenue sparar när du tryckte, vilken länk det var, vilket land du är i och vilken sorts enhet och webbläsare du har, men inte din IP-adress. Butiken kan spara ett slumpat id i din webbläsare, i upp till 45 dagar, så att den vet att besöket kom från Packtown. Vi kan se att ett köp gjorts och vad vi får för det, men inte vem du är. Läs [hur Addrevenue hanterar uppgifter](https://addrevenue.io/sv/privacy-policy). Ingenting skickas till Addrevenue om du inte trycker på en sådan länk.
 
 ## Annonser
 
