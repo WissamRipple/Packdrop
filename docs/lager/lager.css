@@ -94,6 +94,7 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 .lset{text-decoration:none}
 .legen{margin-top:52px;padding-top:30px;border-top:1px solid var(--linje)}.legen h2{font-size:28px}.legen p{margin:8px 0 18px;max-width:36em;color:#e6e2d6}
 .delalank{color:var(--gul);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:3px;margin-block:-8px}
+.ktill{flex:none;text-align:center}.kopa .ktill small{font-size:14px;margin-top:6px}.hos .amark{display:inline-block;margin-left:8px;font-style:normal;font-weight:400;font-size:13px;color:var(--dov);border:1px solid var(--linje);border-radius:6px;padding:1px 6px;vertical-align:1px}
 .vanner{background:var(--gul);color:#000;padding-block:56px}.vanner .mitt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;align-items:end}
 .vanner h2{font-size:clamp(32px,4.6vw,50px);margin:0}.vanner p{font-weight:500;margin:12px 0 0;max-width:34em}.hamta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .hamta a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:12px;background:#000;color:var(--gul);font-weight:700;text-decoration:none}.vanner a:focus-visible{outline-color:#000}

@@ -17,6 +17,12 @@ const STEG=48;
 let P=[],LARM=null,typ='',spel=ETT,sprak='',visat=STEG,FEL='',viaUrl=new Map(),viaId=new Map(),forra=0;
 // Webhallens nätlager och Webhallens hyllor är två rader i listan men en och samma butik. Samma sak för SF Bokhandeln.
 const kedja=b=>b.replace(/ butik$/,''),hyllan=v=>{const h=(v.hus?Object.keys(v.hus).map(h=>h.replace(/ \([^)]*\)$/,'')):v.stader||[]);return'I hyllan: '+h.slice(0,8).join(', ')+(h.length>8?` och ${h.length-8} till`:'')};
+// ---- Annonslänkar till butiker som ger oss en del av köpet. Bara här på hemsidan, aldrig i appen, och alltid märkta. De ändrar inte ordningen: billigast ligger först. ----
+const ANNONS={'pokeboxsverige.com':988665,'hobbyheroes.se':988779,'leksaksaffaren.com':987009};
+const annons=u=>{try{const n=ANNONS[new URL(u).hostname.replace(/^www\./,'')];return n?`https://addrevenue.io/t?a=${n}&c=3473877&u=${encodeURIComponent(u)}`:''}catch{return''}};
+const tillButik=(a,u)=>{const x=annons(u);a.href=x||u;a.target='_blank';a.rel='noopener'+(x?' sponsored':'');
+ // Stoppar besökarens annonsblockerare länken går den raka vägen till butiken i stället för till en tom sida.
+ if(x)a.addEventListener('pointerdown',()=>{fetch('https://addrevenue.io/favicon.ico',{mode:'no-cors',credentials:'omit',cache:'no-store'}).catch(()=>{a.href=u;a.rel='noopener'})});return!!x};
 const minne=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const id=t=>{let a=3735928559,b=1103547991;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const sedan=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min':m<2880?Math.round(m/60)+' tim':Math.round(m/1440)+' dagar'};
@@ -51,18 +57,18 @@ const korgknapp=(p,far)=>{const i=KORG.har(p.id),b=el(i?'a':'button',i?'Ligger i
 const korgantal=()=>{const n=KORG.antal();for(const e of document.querySelectorAll('.korgantal')){e.textContent=n;e.hidden=!n}};KORG.lyssna(korgantal);korgantal();addEventListener('storage',e=>{if(e.key==='korg'){korgantal();KORG.rita()}});
 const FRAKT='https://raw.githubusercontent.com/WissamRipple/Packdrop/frakt/frakt.json';
 const korgen=()=>KORG.starta({rot:()=>$('korg'),hitta:x=>viaId.get(x),erbjudanden:p=>p.alla.filter(v=>v.nat!==false&&v.kr).map(v=>({butik:kedja(v.butik),kr:v.kr,url:v.url,namn:v.namn,vid:v.vid})),bild:(x,far)=>bild({...x,bilder:x.bilder||[]},far),
- lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},visa:p=>visa(p),saga,klar:()=>!!P.length,frakt:async()=>{const r=await fetch(FRAKT);if(!r.ok)throw r.status;return r.json()},bladdra:()=>location.href='/',upp:()=>scrollTo(0,0),bred:matchMedia('(min-width:900px)').matches,
+ lank:(a,u)=>{a.classList.contains('kknapp')?tillButik(a,u):(a.href=u,a.target='_blank',a.rel='noopener')},annons,visa:p=>visa(p),saga,klar:()=>!!P.length,frakt:async()=>{const r=await fetch(FRAKT);if(!r.ok)throw r.status;return r.json()},bladdra:()=>location.href='/',upp:()=>scrollTo(0,0),bred:matchMedia('(min-width:900px)').matches,
  kollat:()=>LARM?sedan(LARM.kollat):'',dela:async t=>{try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);saga('Korgen är kopierad.')}}catch{}},fel:t=>location.href='mailto:egmtindustries@gmail.com?subject='+encodeURIComponent('Fel pris i korgen')+'&body='+encodeURIComponent(t)});
 
 // ---- Varan: alla butiker som har den, billigast först ----
 const blad=$('blad');
 const fyll=p=>{blad.textContent='';const t=el('div','',blad,'topp'),y=el('div','',t,'bild');bild(p,y);const o=el('div','',t);el('h2',p.namn,o).id='bladnamn';el('p',[p.spel==='ovriga'?'':SPEL[p.spel],SPRAK[p.sprak],p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
  const x=el('button','×',t,'stang');x.type='button';x.setAttribute('aria-label','Stäng');x.onclick=stang;const v=p.alla?.[0];
- if(v){const k=el('div','',blad,'kopa'),d=el('div','',k);el('b',kronor(p.kr),d,'pris');el('small',(p.bara?'I hyllan hos ':p.butiker>1?'Billigast hos ':'Hos ')+kedja(v.butik),d);const a=el('a','Till butiken',k,'knapp gul');a.href=v.url;a.target='_blank';a.rel='noopener'+(v.annons?' sponsored':'')}
+ if(v){const k=el('div','',blad,'kopa'),d=el('div','',k);el('b',kronor(p.kr),d,'pris');el('small',(p.bara?'I hyllan hos ':p.butiker>1?'Billigast hos ':'Hos ')+kedja(v.butik),d);const m=el('div','',k,'ktill'),a=el('a','Till butiken',m,'knapp gul');if(tillButik(a,v.url))el('small','Annonslänk',m)}
  else{const k=el('div','',blad,'kopa');const d=el('div','',k);el('b','Slut just nu',d,'pris');el('small','Appen plingar när den fylls på. Gratis, för Android.',d);const a=el('a','Bli testare',k,'knapp gul');a.href='/testa/'}
  const r=el('div','',blad,'val');if(v&&!p.bara)korgknapp(p,r);hjarta(p,r,true);const dela=el('button','Skicka till en vän',r);dela.type='button';dela.onclick=async()=>{const u='https://packtown.se/?vara='+p.id,t=`${p.namn}${p.kr?' från '+kronor(p.kr):''}. Kolla Packtown!`;try{if(navigator.share)await navigator.share({title:p.namn,text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);saga('Länken är kopierad.')}}catch{}};
- if(v){if(p.rabatt)el('p',`${Math.round(p.rabatt*100)} % under mittpriset, som är ${kronor(p.mitt)} hos ${p.butiker} butiker.`,blad,'fyndtext');const u=el('ul','',blad,'hos');for(const v of p.alla){const l=el('li','',u),a=el('a','',l),d=el('span','',a);a.href=v.url;a.target='_blank';a.rel='noopener'+(v.annons?' sponsored':'');d.append(kedja(v.butik)+(v.annons?' (annonslänk)':''));el('small',v.nat===false?hyllan(v):v.namn,d);el('em',kronor(v.kr),a)}
-  el('p','Priserna är utan frakt och kan ha ändrats. Kolla alltid hos butiken.',blad,'fin')}};
+ if(v){if(p.rabatt)el('p',`${Math.round(p.rabatt*100)} % under mittpriset, som är ${kronor(p.mitt)} hos ${p.butiker} butiker.`,blad,'fyndtext');const u=el('ul','',blad,'hos');for(const v of p.alla){const l=el('li','',u),a=el('a','',l),d=el('span','',a),x=tillButik(a,v.url);d.append(kedja(v.butik));if(x)el('i','Annonslänk',d,'amark');el('small',v.nat===false?hyllan(v):v.namn,d);el('em',kronor(v.kr),a)}
+  el('p','Priserna är utan frakt och kan ha ändrats. Kolla alltid hos butiken.'+(p.alla.some(v=>annons(v.url))?' Handlar du via en annonslänk kan butiken ge Packtown en liten del. Du betalar samma pris, och det påverkar inte ordningen här.':''),blad,'fin')}};
 // På önskelistans sida ligger hela listan efter # i adressen, så den delen måste följa med.
 const EFTER=()=>LISTSIDA?location.hash:'';
 const visa=(p,tyst)=>{fyll(p);if(!blad.open)blad.showModal();blad.scrollTop=0;if(!tyst){const q=new URLSearchParams(location.search);q.set('vara',p.id);history.pushState({blad:1},'',location.pathname+'?'+q+EFTER())}};
@@ -166,7 +172,7 @@ const ritaOnska=()=>{const r=$('onska'),h=document.querySelector('h1'),l=LISTA.l
  const n=el('div','',r,'legen');el('h2','Gör en egen önskelista',n);el('p','Tryck på hjärtat på det du vill ha och skicka länken. Det är gratis och du behöver inget konto.',n);const a=el('a','Välj bland korten',n,'knapp gul');a.href='/'};
 addEventListener('hashchange',()=>{if(LISTSIDA){ritaOnska();scrollTo(0,0)}});
 
-const forboka=()=>FORBOK.starta({rot:()=>$('forbok'),hamta:()=>hamta('forbok.json'),spel:SPEL,lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'},
+const forboka=()=>FORBOK.starta({rot:()=>$('forbok'),hamta:()=>hamta('forbok.json'),spel:SPEL,annons,lank:(a,u)=>{a.classList.contains('fkort')?tillButik(a,u):(a.href=u,a.target='_blank',a.rel='noopener')},
  kalender,bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far)});
 // iPhone öppnar en kalenderfil direkt. Filerna ligger färdiga på sidan, för iPhone litar inte alltid på en som görs i webbläsaren. Alla andra får välja kalender, och det gör iPhone också om filen inte hunnit göras.
 const IPHONE=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;let slappfiler=null;
