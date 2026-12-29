@@ -9,11 +9,12 @@ Kör: python vakt/flode.py <mapp>
 import hashlib, json, os, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
-import spel, vakt
+import spel, tillbehor, vakt
 
 LISTOR = {"leksaksaffaren": {"hemlig": "LEKSAK_FLODE", "nr": "987009", "sida": "leksaksaffaren.com", "slut": r"\s+-\s+Leksaksaffären\s*$",
-                             "hyllor": r"^/[^/]*(samlarkort|pokemon-?box|pokemon-?booster)[^/]*/"}}  # pysslet "Decoden Magic" är inget kortspel
-KOD = hashlib.sha1(Path(__file__).read_bytes() + Path(spel.__file__).read_bytes()).hexdigest()[:8]  # ändras filtren läses listan om direkt
+                             "hyllor": r"^/[^/]*(samlarkort|pokemon-?box|pokemon-?booster)[^/]*/",
+                             "tillbehor": r"^/[^/]*(samlarkort|pokemon|tcg|protection|p(ae|a)rm)[^/]*/"}}  # pysslet "Decoden Magic" är inget kortspel
+KOD = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (__file__, spel.__file__, tillbehor.__file__))).hexdigest()[:8]  # ändras filtren läses listan om direkt
 
 
 def adress(hemlig, nr):
@@ -47,6 +48,21 @@ def kort(rader, lista):
     return ut
 
 
+def skydd(rader, lista):
+    """Pärmar, toploaders och annat ur samma lista. Bara det som finns i lager, för vakt/tillbehor.py."""
+    ut = []
+    for p in rader:
+        url, marke = str(p.get("original_link") or ""), str(p.get("brand") or "").strip()
+        if p.get("availability") != "in_stock" or not url.startswith(f"https://{lista['sida']}/") or str(p.get("hidden") or "0") != "0" or not re.search(lista["tillbehor"], urllib.parse.urlsplit(url).path):
+            continue
+        namn = re.sub(lista["slut"], "", str(p.get("title") or "")).strip()
+        namn = namn[:-len(marke) - 3] if marke and namn.endswith(" - " + marke) else namn
+        s, pris, rea = tillbehor.sort(namn), float(p.get("price") or 0), float(p.get("sale_price") or 0)
+        if s and pris and p.get("currency") == "SEK":
+            ut.append({"sort": s, "namn": namn, "kr": rea if 0 < rea < pris else pris, "url": url, "bild": str(p.get("image_link") or ""), "nr": tillbehor.kod(p.get("mpn") or p.get("sku"))})
+    return ut
+
+
 def main(mapp):
     mapp, fel = Path(mapp), 0
     mapp.mkdir(parents=True, exist_ok=True)
@@ -64,13 +80,13 @@ def main(mapp):
                 rader = json.loads(s.read().decode("utf-8"))
             if not isinstance(rader, list) or len(rader) < max(100, forr.get("alla", 0) / 2):
                 raise vakt.Fel(f"listan är inte hel, {len(rader)} varor mot {forr.get('alla', 0)} förut")
-            varor = kort(rader, lista)
+            varor, till = kort(rader, lista), skydd(rader, lista)
         except Exception as e:  # bara sorten, felet kan innehålla adressen
             print(f"::warning::{id}: {e if isinstance(e, vakt.Fel) else type(e).__name__} {getattr(e, 'code', '')}")
             fel = 1
             continue
-        fil.write_text(json.dumps({"tid": int(time.time()), "alla": len(rader), "kod": KOD, "varor": varor}, ensure_ascii=False, separators=(",", ":")), "utf-8")
-        print(f"{id}: {len(rader)} varor i listan, {len(varor)} är samlarkort, {sum(v['lager'] for v in varor)} i lager")
+        fil.write_text(json.dumps({"tid": int(time.time()), "alla": len(rader), "kod": KOD, "varor": varor, "tillbehor": till}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+        print(f"{id}: {len(rader)} varor i listan, {len(varor)} är samlarkort, {sum(v['lager'] for v in varor)} i lager, {len(till)} tillbehör")
     return fel
 
 

@@ -11,11 +11,11 @@ from pathlib import Path
 
 import sortera, vakt
 
-SORTER = {"akryl": "Akrylskydd", "sleeves": "Sleeves", "toploader": "Toploaders", "parm": "Pärmar", "deckbox": "Deckboxar", "matta": "Spelmattor", "forvaring": "Förvaring"}
+SORTER = {"akryl": "Akrylboxar", "sleeves": "Sleeves", "toploader": "Toploaders", "parm": "Pärmar", "deckbox": "Deckboxar", "matta": "Spelmattor", "forvaring": "Förvaring"}
 
 R = lambda m: re.compile(m, re.I)
 # Sådant som delar ord med korttillbehör men är något annat: färg, figurer, brädspel, prylar, eller en låda kort där skyddet följer med.
-INTE = R(r"\bak interactive|\bvallejo|\bacrylics\b|\bpaints?\b|\bfärg\b|varnish|\bmedium\b|citadel|army painter|scale ?75|miniatyr|miniature|standee|holografisk akryl|sängförv|hot wheels|1:64|värdepaket|mystery|gift box|blaster|hobby trading|trading card box|card box \((kinesisk|japansk|engelsk)|tom elite|\(tom |landslag|& card set|arkham|wingspan|chroma arcana|diorama|chibi|nendoroid|nyckelring|key ?(ring|chain)|akryltryck|akrylfigur|acrylic (figure|stand figure|key|charm|token)|\btokens?\b|"
+INTE = R(r"loungefly|magsafe|korthållare \w+ \d+ cm|\bak interactive|\bvallejo|\bacrylics\b|\bpaints?\b|\bfärg\b|varnish|\bmedium\b|citadel|army painter|scale ?75|miniatyr|miniature|standee|holografisk akryl|sängförv|hot wheels|1:64|värdepaket|mystery|gift box|blaster|hobby trading|trading card box|card box \((kinesisk|japansk|engelsk)|tom elite|\(tom |landslag|& card set|arkham|wingspan|chroma arcana|diorama|chibi|nendoroid|nyckelring|key ?(ring|chain)|akryltryck|akrylfigur|acrylic (figure|stand figure|key|charm|token)|\btokens?\b|"
          r"stretch goal|character sheet|\brpg\b|dungeons ?& ?dragons|\bd&d\b|pathfinder|rollspel|brädspel|board ?game|sällskapsspel|\binsert\b|insats|folded space|expansion\b|dice|tärning|\bmugg|tallrik|poster|affisch|klistermärk|sticker|panini|topps|fotboll|hockey|fifa|premier league|"
          r"sleeved (booster|blister|pack|display)|booster (pack|display) \(|blister|öppnas live|binder collection|collection box|\+ ?(akryl|acrylic|\d* ?booster)|inkl\.? ?(akryl|booster|1 booster)|med booster|mini portfolio|mini-portfolio|with booster|\bpromo\b|"
          r"fotoalbum|photo album|skivalbum|vinyl|\bcd\b|t-shirt|tröja|mössa|väska\b|ryggsäck|backpack|tote|plånbok|wallet|pennfodral|pencil|barnrum|hylla\b|möbel|lampa|matlåda|vattenflaska|smycke|konsol|controller|switch|playstation|manga box|funko|"
@@ -24,24 +24,32 @@ INTE = R(r"\bak interactive|\bvallejo|\bacrylics\b|\bpaints?\b|\bfärg\b|varnish
          r"european|tarot|mini (american|euro|chimera)|\bchimera|dixit|7 wonders|catan|square sleeves|splendor|oversized|large sleeves|comic|serietidning|\bdvd|blu-?ray|sedel|\bmynt\b|\bcoins?\b|frimärk|foto\b")
 _SKYDD = r"(skydd|låda|lådor|case|cases|box|boxar|display|stand|ställ|fodral|holder|hållare|protector|cover|ram\b|frame|kub|cube)"
 REGLER = [  # första träffen gäller
-    ("akryl", R(rf"(akryl|acrylic|plexi)(?=.*{_SKYDD}|{_SKYDD})|{_SKYDD}.*(akryl|acrylic|plexi)|\b(etb|elite trainer box|booster (box|bundle|pack)|upc) (protector|display case)|protector.*(elite trainer box|booster (box|bundle))")),
+    ("akryl", R(rf"(akryl|acrylic|plexi)(?=.*{_SKYDD}|{_SKYDD})|{_SKYDD}.*(akryl|acrylic|plexi)|protective case.*(booster|elite trainer)|\b(etb|elite trainer box|booster (box|bundle|pack)|upc) (protector|display case)|protector.*(elite trainer box|booster (box|bundle))")),
     ("parm", R(r"pärm|binder|portfolio|zipfolio|\balbum\b|samlaralbum|kortalbum|(\d+|four|nine)[- ]?pocket (pages?|sida|sidor|platinum|secure|silver|side)|pocket pages|platinum pages?|plastfickor för pärm|album ?blad|pärmblad|toploader pages?|page .*pocket|flexxfolio|quadrow|card ?codex|codex")),
-    ("toploader", R(r"^(?!.*(divider|avdelare|sleeves? (for|för) |soft sleeves)).*(top ?-?loaders?(?! ?(pärm|binder|album|box|case|låda|förvaring|storage))|semi-? ?rigid|card ?saver|one-?touch|magnet(ic|isk|iska|holder|hållare)?.*(holder|hållare|korthållare|card case)|screwdown|snap card|mag(netic)? ?case|gemloader(?!.*binder))")),
+    ("toploader", R(r"^(?!.*(divider|avdelare|sleeves? (for|för) |soft sleeves|(fit|soft) toploader sleeve)).*(top ?-?loaders?(?! ?(pärm|binder|album|box|case|låda|förvaring|storage))|semi-? ?rigid|card ?saver|one-?touch|magnet(ic|isk|iska|holder|hållare)?.*(holder|hållare|korthållare|card case)|screwdown|snap card|mag(netic)? ?case|gemloader(?!.*binder))")),
     ("matta", R(r"play ?-?mats?\b|spelmatt|lekmatt|kortmatta|game ?mat\b|\bprime (playmat|2mm|4mm)|stadium mat|mat\b.*(ultra ?pro|gamegenic|dragon shield|ultimate guard)|(ultra ?pro|gamegenic|dragon shield|ultimate guard).*\bmat\b")),
-    ("sleeves", R(r"sleeves?\b|kortfick|kortskydd|kortplast|plastfick|deck protectors?|penny ?sleeve|perfect fit|pro-?fit|inner ?fit|undercover|precise-?fit|soft card")),
-    ("deckbox", R(r"deck ?-?box|deck ?case|deck holder|deckhållare|kortlek ?box|leklåd|side ?holder|side ?winder|sidewinder|\bboulder\b|alcove|satin (tower|cube)|\bsquire\b|stronghold|watchtower|\bbastion\b|academic \d|star ?mate|omnihive|flip ?n ?tray|flip'n'tray|deck shell|cube shell|double shell|strongbox|\bnest\b.*(dragon|box)|(dragon shield).*\b(nest|shell|vault)\b|squaroe|deck vault|soul-?bound")),
-    ("forvaring", R(r"((förvaring|storage|kortlåda|kortbox|card ?box|kartong|låda|\bcase\b|arkhive|twin ?flip|superhive|dungeon \d|vault|toploader ?(box|case|låda)|carrying|resväska|koffert|house|divider|avskiljare|avdelare).*(\bkort|card|slab|graded|psa|tcg|toploader|\d{2,4}\+?\b))|((\bkort|card|slab|graded|psa|tcg|toploader).*(förvaring|storage|låda|box\b|case\b|divider|avskiljare|avdelare))|team ?bags?|slab|graded|gradera(de|t) kort|card stand|kortställ|korthållare|display stand")),
+    ("sleeves", R(r"sleeves?\b|kortfick|kortskydd|kortplast|plastfick|deck protectors?|penny ?sleeve|perfect fit|\bpro-?fit\b|inner ?fit|undercover|precise-?fit|soft card")),
+    ("deckbox", R(r"deck ?-?box|deck ?case|deck holder|deckhållare|kortlek ?box|leklåd|side ?holder|side ?winder|sidewinder|\bboulder\b|alcove|satin (tower|cube)|\bsquire\b|stronghold|watchtower|\bbastion\b|academic \d|star ?mate|omnihive|flip.?n.?tray|deck shell|cube shell|double shell|strongbox|\bnest\b.*(dragon|box)|(dragon shield).*\b(nest|shell|vault)\b|squaroe|deck vault|soul-?bound")),
+    ("forvaring", R(r"förvaring|storage|\bcard ?(box|house|case|vault|carrying)|kortlåd|kortbox|arkhive|twin ?flip|superhive|dungeon (s )?\d|toploader ?(box|case|låda)|divider|avskiljare|avdelare|team ?bags?|\bslabs?\b|graded ?guard|plastlåda.*kort|graded card|graderade? kort|\bpsa\b.*(case|protector|guard|stand|låda|box|sleeve|bag|bumper|skydd)|card stand|kortställ|korthållare|display stand|sorting tray")),
 ]
 # Butikernas egna hyllor som bara innehåller annat.
 HYLLA_UT = R(r"paint|modellfärg|miniatur|miniatyr|figur|poster|wall art|decoration|barnrum|books?\b|böcker|brädspel|board|rollspel|dice|tärning|merchandise|kläder|gadgets|leksak|trading card game$|booster|fotbollskort|sällskap|pussel")
 HYLLA_IN = R(r"sleeve|pärm|binder|deck ?box|playmat|spelmatt|akryl|acrylic|toploader|förvaring|card (boxes|sleeves|binders)|kortspeltillbehör|samlarkort ?tillbehör|tcg|one ?touch|kort")
 
 
+# Förseglade lådor och lösa kort hör hemma bland korten, inte här.
+KORT = R(r"booster|elite trainer|\betb\b|\bupc\b|premium collection|trainer kit|starter|commander deck|theme deck|battle deck|structure deck|premium deck|trading card game|\bcase box\b|\d+ ?(boxar|packs|paket)\b|\b(ex|v|vmax|vstar|gx) (card )?box|energy box|classic box|special box|gift")
+SKYDD = R(r"sleeves?\b|fick|pages?\b|skydd|protect|play-?mat|play mat|squaroe|sidewinder|boulder|\bdeck (case|shell)|gamegenic|ultimate guard|flip.?n.?tray|alcove|akryl|acrylic|pärm|binder|portfolio|album|deck ?box|playmat|spelmatt|toploader|förvaringslåda|storage")
+LOSKORT = R(r"\(\d{1,4}\)|\b\d{1,3}/\d{2,3}\b|\bfoil\b(?!.*(sleeve|mat|binder|pärm|deck))|hyperspace|showcase\)|borderless|\(eng?\) ?\)|\b(common|uncommon|rare|mythic)\b| // |\bUC \(")
+TILLVERKARE = R(r"gamegenic|ultimate guard|dragon shield|ultra ?-?pro|\bup\b|\bggs?\d|\bxl\b|\d{2,3}\+|deck ?box|convertible|kortlåd|squaroe|flip|sidewinder|deck (case|shell)|alcove|vault ?x")
+
+
 def sort(namn, hylla=""):
     """Vilken sorts tillbehör varan är, eller tomt när den inte är något korttillbehör."""
-    if INTE.search(namn) or (HYLLA_UT.search(hylla) and not HYLLA_IN.search(hylla)):
+    if INTE.search(namn) or (HYLLA_UT.search(hylla) and not HYLLA_IN.search(hylla)) or ((KORT.search(namn) or LOSKORT.search(namn)) and not SKYDD.search(namn)):
         return ""
-    return next((s for s, m in REGLER if m.search(namn)), "")
+    s = next((s for s, m in REGLER if m.search(namn)), "")
+    return "" if s == "deckbox" and not TILLVERKARE.search(namn) else s  # "Ebon Stronghold" är ett Magickort
 
 
 def kod(sku):
@@ -52,6 +60,45 @@ def kod(sku):
     s = re.sub(r"^(ULP|ULTP|ULTRAPRO|UP)(?=E?\d{5})", "ULT", re.sub(r"^ART(?=\d{5})", "AT", s))
     s = re.sub(r"^E(?=\d{5}$)|^(?=\d{5}$)", "ULT", s) if re.fullmatch(r"E?(1[0-9]|8[0-9]|3[0-9]|4[0-9])\d{3}", s) and s.startswith("E") else s
     return s if re.fullmatch(r"(AT|UGD|GGS|ULTE?|VX[A-Z]{2}|RB|BCW|TF|GG)[A-Z0-9]*\d{4}[A-Z0-9]*", s) else ""
+
+
+FARG = "clear black blue white red green pink purple yellow orange gold silver brown petrol turquoise mint lime sapphire emerald crimson ruby copper magenta lilac slate umber tangerine coral amazonite smoke sky night lapis jet forest olive wisteria metallic".split()
+ANDRA_FARGER = {"svart": "black", "blå": "blue", "vit": "white", "röd": "red", "grön": "green", "rosa": "pink", "lila": "purple", "gul": "yellow", "klar": "clear", "transparent": "clear", "guld": "gold", "brun": "brown", "grå": "slate"}
+
+
+def samma(namn):
+    """Nummer för de allra vanligaste tillbehören när butiken inte skriver tillverkarens eget. Bara när namnet säger exakt vilken vara det är."""
+    n = " " + sortera.enkel(namn).replace("×", "x") + " "
+    har = lambda m: re.search(m, n)
+    tal = {int(x) for x in re.findall(r"(?<![\dx.,])(\d{1,3}) ?-?(?:st|pack|ct|pcs|count|x\)|sleeves|cards|kort|p\b|\))", n)}
+    if har(r"ultra ?-?pro|\bup\b"):
+        if har(r"top ?-?loader") and not har(r"rookie|premium|super|platinum|border|gold|thick|binder|parm|page|sleeve|fick|album|display|booklet|tall|box|colou?r|(?<!3)\d5 ?pt|\d{3} ?pt|180|130|100|75|55|\bzip|mini|graded|5x7|8x10|6x9|jersey") and tal <= {25, 35} and (25 in tal or har(r"\b25\b")):
+            return "ULT81222"
+        if har(r"penny|soft (card )?sleeve|card sleeves? .*regular|regular.* card sleeve") and 100 in tal and not har(r"premium|platinum|toploader|thick|japan|pro-?fit|deck protector|matte|gloss|graded|tall|bundle|\+|10 ?x"):
+            return "ULT81126"
+        m = har(r"one-?touch.*?\b(23|35|55|75|100|130|180|260|360) ?pt|\b(23|35|55|75|100|130|180|260|360) ?pt.*one-?touch")
+        if m and not har(r"rookie|border|stand|booster|jersey|gold|wall|tall|mini|edge|vintage|tobacco|\bx\b|tryckt|print|korts|svart|black|\b(5|10|25) ?-?(pack|st)|bundle|sleeved|deck|3x5|booklet"):
+            return "UPOT" + (m.group(1) or m.group(2))
+    if har(r"dragon ?shield") and 100 in tal and not har(r"dual|art\b|brushed|japan|non.?glare|sparkle|\blicens|outer|board|toploader|10 ?x|binder"):
+        farg = [f for f in FARG if re.search(rf"\b{f}\b", n)] + [e for sv, e in ANDRA_FARGER.items() if re.search(rf"\b{sv}\b", n)]
+        if har(r"perfect ?-?fit") and not har(r"side|seal|smoke|resealable|thindra|thick"):
+            return "AT13001" if set(farg) <= {"clear"} else ""
+        ton = har(r"midnight|midnatt|blood|blod|diamond|apple|äppel|appel|sky|night|light|ljus|dark|mörk|mork|jade|forest|ocean|royal|hot |neon|metallic")
+        if len(set(farg)) == 1 and not har(r"perfect"):
+            return f"DS{'M' if har('matte|matt ') else 'C'}{farg[0].upper()}" + (ton.group().strip().upper().replace("MIDNATT", "MIDNIGHT").replace("BLOD", "BLOOD").replace("ÄPPEL", "APPLE").replace("APPEL", "APPLE") if ton else "")
+    if har(r"the acrylic box|acrylic box[:│ –-]"):
+        if har(r"japan|one piece|lorcana|magic|riftbound|yu-?gi|star wars|gundam|\bcase case|carton|dispenser|artset|topps|slot|2x|3x|\bjp\b|pokemon center|kines|chinese"):
+            return ""
+        if har(r"elite trainer|\betb\b"):
+            return "TABETB"
+        if har(r"bundle") and not har(r"display|bundle case"):
+            v = har(r"\bv ?([12])\b")
+            return f"TABBUNDLE{v.group(1)}" if v else ""
+        if har(r"booster box") and not har(r"box case (?!acrylic)|bundle"):
+            return "TABBOX"
+        if har(r"booster pack") and not har(r"bundle|art ?set|slot"):
+            return "TABPACK"
+    return ""
 
 
 # Butiker som läses sida för sida. Varje rad: butik, hyllor, hur varans adress ser ut, antal sidor.
@@ -79,6 +126,7 @@ FARSKT = 6 * 3600  # svarar en butik inte på så här länge (sekunder) visas d
 
 def snygg(namn):
     """STORA BOKSTÄVER blir vanliga, och skräp i slutet försvinner."""
+    namn = re.sub(r"^kopia( av)?:?\s+", "", namn, flags=re.I)
     namn = re.sub(r"\s*\((multiple|multiple variants|välj färg|flera färger|valfri färg)\)|\s*[-–]\s*välj (färg|variant)|\s*\(max \d+[^)]*\)", "", re.sub(r"\s+", " ", namn), flags=re.I).strip(" -–|")
     if namn.isupper():
         namn = re.sub(r"\b(Pt|Uv|Tcg|Etb|Upc|Psa|Xl|Mtg|Bcw|Kmc)\b", lambda m: m.group().upper(), namn.title()).replace("'S", "'s").replace("´S", "'s").replace("’S", "’s")
@@ -87,7 +135,7 @@ def snygg(namn):
 
 
 def rad(b, s, namn, kr, url, bild="", vid=None, nr="", grund=""):
-    return {"sort": s, "butik": b["namn"], "namn": snygg(namn), "kr": round(float(kr), 2), "url": url, "bild": bild if str(bild).startswith("https://") else "", **({"vid": vid} if vid else {}), "kod": nr, "grund": grund or url}
+    return {"sort": s, "butik": b["namn"], "namn": snygg(namn), "kr": round(float(kr), 2), "url": url, "bild": bild if str(bild).startswith("https://") else "", **({"vid": vid} if vid else {}), "kod": samma(namn) or nr, "grund": grund or url}
 
 
 def shopify(text, b):
@@ -181,3 +229,105 @@ def las(b, hamta, minne, vila=1.5):
         vakt.krav_kronor(b, {r["url"]: {"lager": True, "pris": vakt.kronor(r["kr"]), "url": r["url"]} for r in prov}, hamta)
         minne["valuta"] = time.strftime("%Y-%m-%d")
     return ut
+
+
+def main(mapp):
+    """Läser alla butiker samtidigt men en sida i taget hos var och en. Svarar en butik inte ligger dess förra rader kvar en stund."""
+    mapp = Path(mapp)
+    mapp.mkdir(parents=True, exist_ok=True)
+    fil, nu, har = mapp / "minne.json", time.time(), {h[0] for h in HYLLOR}
+    minne = json.loads(fil.read_text("utf-8")) if fil.exists() else {}
+    butiker = [b for b in json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")) if b["typ"] in ("shopify", "woo", "webhallen") or b["id"] in har]
+
+    def prova(b):
+        m = minne.setdefault(b["id"], {})
+        if m.get("vila", 0) > nu:
+            return "får vara i fred en stund, den bad oss vänta"
+        try:
+            nya = las(b, vakt.hamta, m)
+            if len(nya) < len(m.get("rader", [])) / 3 and m.get("fa", 0) < 2:  # en halv sida ska inte tömma hyllan
+                m["fa"] = m.get("fa", 0) + 1
+                raise vakt.Fel(f"bara {len(nya)} tillbehör mot {len(m['rader'])} förra gången")
+            m.update(rader=nya, tid=int(time.time()), fa=0)
+            return ""
+        except Exception as e:
+            if getattr(e, "code", 0) in (403, 429):
+                m["vila"] = int(time.time()) + getattr(e, "vila", 3 * 3600)
+            return f"{type(e).__name__} {e}"[:160]
+    with ThreadPoolExecutor(len(butiker)) as p:
+        svar = [*zip(butiker, p.map(prova, butiker))]
+    for b in json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")):  # listor som butiken själv lämnar ut, lästa av vakt/flode.py
+        if b["typ"] == "flode" and (mapp / b["url"]).exists():
+            d = json.loads((mapp / b["url"]).read_text("utf-8"))
+            minne[b["id"]] = {"tid": d["tid"], "rader": [rad(b, r["sort"], r["namn"], r["kr"], r["url"], r["bild"], None, r["nr"]) for r in d.get("tillbehor", [])]}
+            butiker.append(b)
+            svar.append((b, ""))
+    for id in set(minne) - {b["id"] for b in butiker}:
+        del minne[id]
+    alla = []
+    for b, fel in svar:
+        m = minne[b["id"]]
+        farsk = time.time() - m.get("tid", 0) < FARSKT
+        print(f"::warning::{b['namn']}: {fel}" if fel else f"{b['namn']}: {len(m.get('rader', []))} tillbehör")
+        alla += m.get("rader", []) if farsk else []
+    (mapp / "tillbehor.json").write_text(json.dumps(packa(ihop(alla), sum(not f for _, f in svar)), ensure_ascii=False, separators=(",", ":")), "utf-8")
+    fil.write_text(json.dumps(minne, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    return 0
+
+
+def ihop(rader):
+    """Märker det som är exakt samma vara i flera butiker, och slår ihop färger av samma vara som bara en butik har."""
+    grupper, ut, farger = {}, [], {}
+    for r in rader:
+        if r["kod"]:
+            grupper.setdefault(r["kod"], []).append(r)
+    for g in grupper.values():
+        bast = {}  # en rad per butik, den billigaste
+        for r in g:
+            if r["butik"] not in bast or r["kr"] < bast[r["butik"]]["kr"]:
+                bast[r["butik"]] = r
+        sortera.jamforbara([*bast.values()])
+        sort_ = max({r["sort"] for r in g}, key=lambda s: sum(r["sort"] == s for r in g))
+        for r in g:
+            r["sort"] = sort_
+    for r in rader:
+        if r.get("jfr") or r["grund"] == r["url"]:
+            ut.append(r)
+        else:
+            farger.setdefault(r["grund"], []).append(r)
+    for g in farger.values():
+        r = min(g, key=lambda r: r["kr"])
+        ut.append(r if len(g) == 1 else {**r, "namn": r["namn"].rsplit(" – ", 1)[0], "fler": len(g), "url": r["grund"]})
+    return ut
+
+
+def titel(kod):
+    """Ett tydligt namn på det som jämförs, när varje butik skriver på sitt sätt."""
+    fast = {"ULT81222": "Ultra Pro toploaders, 25-pack", "ULT81126": "Ultra Pro penny sleeves, 100-pack", "AT13001": "Dragon Shield Perfect Fit Clear, 100-pack", "TABETB": "The Acrylic Box för Elite Trainer Box", "TABBOX": "The Acrylic Box för booster box",
+            "TABPACK": "The Acrylic Box för ett boosterpaket", "TABBUNDLE1": "The Acrylic Box för booster bundle, V1", "TABBUNDLE2": "The Acrylic Box för booster bundle, V2"}
+    if kod in fast:
+        return fast[kod]
+    if m := re.fullmatch(r"UPOT(\d+)", kod):
+        return f"Ultra Pro One-Touch {m[1]}pt"
+    if m := re.fullmatch(r"DS([MC])(" + "|".join(FARG) + r")([A-Z]*)", kod, re.I):
+        return f"Dragon Shield {'Matte' if m[1] == 'M' else 'Classic'} {(m[3] + ' ' if m[3] else '').title()}{m[2].title()}, 100-pack"
+    return ""
+
+
+CDN = "https://cdn.shopify.com/s/files/1/"
+
+
+def packa(rader, svarade):
+    """Filen läses i mobilen, så varje rad är en kort lista: sort, butik, namn, pris, adress, bild, varans nummer, artikelnummer när fler butiker har den, antal färger."""
+    namn = sorted({r["butik"] for r in rader})
+    bas = {n: "/".join(next(r["url"] for r in rader if r["butik"] == n).split("/")[:3]) for n in namn}
+    rad_ = lambda r: [r["sort"], namn.index(r["butik"]), r["namn"], int(r["kr"]) if r["kr"] == int(r["kr"]) else r["kr"], r["url"].removeprefix(bas[r["butik"]]), r["bild"].replace(CDN, "~", 1), r.get("vid", 0), r["kod"] if r.get("jfr") else "", r.get("fler", 0)]
+    ut = [rad_(r) for r in rader]
+    for r in ut:
+        while r and r[-1] in (0, "") and len(r) > 6:
+            r.pop()
+    return {"kollat": int(time.time() * 1000), "svarade": svarade, "sorter": SORTER, "butiker": [[n, bas[n]] for n in namn], "titlar": {k: t for k in sorted({r["kod"] for r in rader if r.get("jfr")}) if (t := titel(k))}, "varor": ut}
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))
