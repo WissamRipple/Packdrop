@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
       - run: |
-          pip install -q fonttools==4.60.1
+          pip install -q fonttools==4.60.1 beautifulsoup4==4.13.4
           git config user.name vakt; git config user.email vakt@users.noreply.github.com
           ./hemsida.sh "Hemsidan byggd på nytt"
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status

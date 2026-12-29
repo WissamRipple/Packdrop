@@ -2,7 +2,7 @@
 # Bygger packtown.se av filerna i webb/ och lägger resultatet i docs/, som GitHub Pages visar.
 # Kör: ./hemsida.sh            bygger bara
 #      ./hemsida.sh "vad du ändrat"   bygger och skickar ut
-# Behöver: git, Python 3 och "pip install fonttools".
+# Behöver: git, Python 3 och "pip install fonttools beautifulsoup4".
 set -e
 cd "$(dirname "$(realpath "$0")")"
 D=$(mktemp -d); git fetch -q --depth 1 origin data 2>/dev/null || git fetch -q origin data; for f in varor spelvaror; do git show FETCH_HEAD:$f.json > $D/$f.json; done
