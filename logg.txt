@@ -1,1 +1,2 @@
-2026-12-28: 77 butiker lästa, 47 med fraktpris, 0 okända
+2026-12-29: 78 butiker lästa, 48 med fraktpris, 0 okända
+PCGtrade: hittar inte "Normal frakt: 65 kr" på https://pcgtrade.se/policies/shipping-policy (1 dag i rad)
