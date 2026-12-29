@@ -19,6 +19,7 @@ jobs:
           set -o pipefail
           pip install -q beautifulsoup4==4.13.4
           if git fetch -q --depth 1 origin tillbehor; then git worktree add -q -B tillbehor ut FETCH_HEAD; else git worktree add -q --orphan -b tillbehor ut; fi
+          git fetch -q --depth 1 origin data && git show FETCH_HEAD:leksaksaffaren.json > ut/leksaksaffaren.json || rm -f ut/leksaksaffaren.json
           python -u vakt/tillbehor.py ut 2>&1 | tee ut/logg.txt
           cd ut; git config user.name vakt; git config user.email vakt@users.noreply.github.com; git add tillbehor.json minne.json logg.txt
           if git rev-parse -q --verify HEAD >/dev/null; then git commit -q --amend --reset-author -m "Tillbehören nu"; else git commit -q -m "Tillbehören nu"; fi

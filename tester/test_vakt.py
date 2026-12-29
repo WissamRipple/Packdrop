@@ -29,6 +29,11 @@ class Varulistor(unittest.TestCase):
         with self.assertRaises(vakt.Fel):
             flode.kort([self.rad("Pokemon Delta Reign Booster", "Pokemon TCG", currency="EUR")], self.L)
 
+    def test_tillbehor_ur_listan(self):
+        r = [self.rad("Pokemon pärm 9-pocket Pitch Black", "Pokemon TCG", price=179, sale_price=149, original_link="https://leksaksaffaren.com/pokemonpaermar/1.html"), self.rad("Ultra Pro 4-Pocket Pro-Binder Eclipse Arctic White", "Ultra Pro", availability="out_of_stock"),
+             self.rad("Pokemon Delta Reign Booster Display 36st", "Pokemon TCG"), self.rad("Pokemon Mjukdjur (20cm) Emolga", "Pokemon"), self.rad("Pennor i pärm", "Kontor", original_link="https://leksaksaffaren.com/skapande/2.html")]
+        self.assertEqual([(x["sort"], x["namn"], x["kr"]) for x in flode.skydd(r, self.L)], [("parm", "Pokemon pärm 9-pocket Pitch Black", 149)])
+
     def test_adressen(self):
         self.assertEqual(flode.adress(" https://addrevenue.io/productfeed?c=1&a=987009&m=SE&f=xml&k=prov ", "987009"), "https://addrevenue.io/productfeed?c=1&a=987009&m=SE&f=json&k=prov")
         for u in ("", "https://addrevenue.io/productfeed?c=1&a=988665&f=xml&k=prov", "https://annan.se/productfeed?a=987009&k=prov"):

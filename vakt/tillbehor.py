@@ -256,6 +256,12 @@ def main(mapp):
             return f"{type(e).__name__} {e}"[:160]
     with ThreadPoolExecutor(len(butiker)) as p:
         svar = [*zip(butiker, p.map(prova, butiker))]
+    for b in json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")):  # listor som butiken själv lämnar ut, lästa av vakt/flode.py
+        if b["typ"] == "flode" and (mapp / b["url"]).exists():
+            d = json.loads((mapp / b["url"]).read_text("utf-8"))
+            minne[b["id"]] = {"tid": d["tid"], "rader": [rad(b, r["sort"], r["namn"], r["kr"], r["url"], r["bild"], None, r["nr"]) for r in d.get("tillbehor", [])]}
+            butiker.append(b)
+            svar.append((b, ""))
     for id in set(minne) - {b["id"] for b in butiker}:
         del minne[id]
     alla = []
