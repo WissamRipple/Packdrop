@@ -100,6 +100,11 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
 .skydd{display:block;margin:14px 20px 0;padding:13px 0;border-top:1px solid var(--linje);font-weight:600;text-underline-offset:4px;text-decoration-color:var(--gul);text-decoration-thickness:2px}
 #valen select[hidden]{display:none}
 @media(max-width:560px){.paket nav a:first-child{flex:1 0 calc(100% - 74px)}.paket nav a:last-child{order:1}.paket nav a:not(:first-child):not(:last-child){order:2}}
+.flikar{display:none}
+@media(pointer:coarse) and (max-width:900px){.flikar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:0;padding:0 2px env(safe-area-inset-bottom);background:#000;border-top:1px solid var(--linje)}.flikar a,.flikar a:first-child{flex:1 1 auto;margin:0;min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;padding:0 2px;color:var(--dov);font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none}.flikar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}body:has(.flikar) footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body:has(.flikar) #sagt{bottom:calc(84px + env(safe-area-inset-bottom))}
+ body:has(.flikar) .paket nav a:not(:first-child):not([href="/korgen/"]){display:none}}
+[data-nara] #allt,[data-nara] .larm,[data-nara] #lage{display:none}.soker[data-nara] #allt{display:block}.soker[data-nara] #nara{display:none}
+.nstat{padding:6px 0 30px;columns:320px;column-gap:44px}.nstat[hidden]{display:none}.nstat h2{font-size:26px;margin:0;padding:22px 0 8px;break-after:avoid}.nstat ul{margin:0;padding:0;list-style:none}.nstat li{padding:9px 0;border-bottom:1px solid var(--linje);line-height:1.4;color:var(--dov);break-inside:avoid}.nstat b{color:#fff;display:block}
 .vanner{background:var(--gul);color:#000;padding-block:56px}.vanner .mitt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px 64px;align-items:end}
 .vanner h2{font-size:clamp(32px,4.6vw,50px);margin:0}.vanner p{font-weight:500;margin:12px 0 0;max-width:34em}.hamta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .hamta a{display:inline-flex;align-items:center;min-height:54px;padding:0 24px;border-radius:12px;background:#000;color:var(--gul);font-weight:700;text-decoration:none}.vanner a:focus-visible{outline-color:#000}

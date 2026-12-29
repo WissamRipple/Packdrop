@@ -15,5 +15,5 @@ document.visibilityState==='visible'?rakna():document.addEventListener('visibili
 document.addEventListener('click',e=>{const h=e.target.closest?.('a[href]')?.href||'';if(!/^https:/.test(h)||h.startsWith(location.origin))return;
   const k=/groups\.google\.com\/g\/packtown/.test(h)?'testare':/com\.egmt\.packtown|releases\/latest/.test(h)?'installera':/rarefinds/.test(h)?'rarefinds':sida==='lager'||sida==='start'?'butik':'';if(k)skicka('klick/'+k)},true);
 // Hur många som söker, aldrig vad de söker på.
-const ruta=document.getElementById('sok'),sokte=()=>{if(ruta.value.trim().length>1){ruta.removeEventListener('input',sokte);skicka('klick/sokning')}};ruta?.addEventListener('input',sokte);
+const ruta=document.getElementById('sokvara')||document.getElementById('sok'),sokte=()=>{if(ruta.value.trim().length>1){ruta.removeEventListener('input',sokte);skicka('klick/sokning')}};ruta?.addEventListener('input',sokte);
 })();
