@@ -75,5 +75,6 @@
 "ToySpace": {"steg": [[0, 59], [699, 0]], "kalla": "https://toyspace.se/allmanna-villkor", "prov": ["Fraktkostnad vid beställning under 699 kr är 59 kr"]},
 "TrueBinder": {"steg": [[0, 73]], "kalla": "https://truebinder.se/policies/shipping-policy", "prov": ["Spårbar frakt – 73 kr"]},
 "Westcoast Vault": {"steg": [[0, null], [1200, 0]], "kalla": "https://westcoastvault.se/policies/shipping-policy", "prov": ["Fri frakt inom Sverige vid köp av varor för minst 1200kr"]},
+"HobbyHeroes": {"steg": [[0, 49], [799, 0]], "kalla": "https://www.hobbyheroes.se/frakt-returer-reklamation/", "prov": ["Standardfrakten kostar 49 kr", "fri standardfrakt från 799 kr"]},
 "World of Board Games": {"steg": [[0, 49], [2000, 0]], "kalla": "https://www.worldofboardgames.com/webshop-delivery.php", "prov": ["Fraktkostnaden är 49 kr med Schenker", "minst 2000 kr ger vi fri frakt"]}
 }

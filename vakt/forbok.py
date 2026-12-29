@@ -43,10 +43,10 @@ VERB = re.compile(r"\bförköp (din|ditt|dina)\b", re.I)  # Hobbykort skriver "F
 
 
 def _ar(m, d, nu, fram):
-    """Datum utan år: nästa gång den dagen kommer, men bara om den är högst så här många dagar bort. Annars kan "release 18/5" vara förra våren."""
+    """Datum utan år: nästa gång den dagen kommer, men bara om den är högst så här många dagar bort. Annars kan "release 18/5" vara förra våren. Den som nyss varit räknas som nyss."""
     for a in (nu.year, nu.year + 1):
         x = _dag(a, m, min(d, calendar.monthrange(a, m)[1]))
-        if x and -30 <= (x - nu).days <= fram:
+        if x and -75 <= (x - nu).days <= fram:
             return x
     return None
 
@@ -188,14 +188,18 @@ class Bok:
             sida = self.sidor.get(v["url"])
             if self.framtid(datum) and not self.for_tidigt(datum, vet, v["namn"]):
                 pass
-            elif vet:
-                datum, text = vet[0], ""
+            elif vet:  # väntar sig butiken varan senare än släppet gäller butikens egen dag
+                datum, text = (sida[2] if sida and not sida[3] and sida[2] > vet[0] else vet[0]), ""
+                if skrivet and kop and not sida:
+                    self.kolla.append(v["url"])
             elif datum:  # butiken skriver ett datum som redan varit, då är det ingen förbokning längre
                 continue
             elif sida and sida[1]:
                 v["lager"] = False
                 if sida[1] == 2 and (self.framtid(sida[2]) or not sida[2]):
                     self.lagg(b, v, g, kop, sida[2], sida[3])
+                elif kop:
+                    self.osakra.append((b, {**v, "spel": g, "boka": True}))  # kan få sin dag av de andra butikerna
                 continue
             elif not sakert:
                 if (skrivet or v["url"] in self.hyllor) and kop and not sida:
@@ -226,11 +230,12 @@ class Bok:
         for r in self.rader.values():
             if not r["boka"] and not r["datum"]:
                 continue
-            if not r["datum"]:  # finns varan redan i lager hos flera andra är butikens text gammal
+            if not r["datum"]:  # finns varan redan i lager hos någon annan är butikens text gammal
                 o = _ordet(r["namn"])
-                if len({b for b, x in finns if b != r["butik"] and o <= x}) > 1:
+                if any(b != r["butik"] and o <= x for b, x in finns):
                     continue
-            set_, sp, nyckel = sortera.tolka(r["namn"]) if r["spel"] == "pokemon" else spel.tolka(r["spel"], r["namn"])
+            enkelt = re.sub(r"\(\d+ ?(st|pack|packs|kort|boosters?|cards)?\)", " ", rent(r["namn"]), flags=re.I)  # "(36 Packs)" gör den inte till en annan vara
+            set_, sp, nyckel = sortera.tolka(enkelt) if r["spel"] == "pokemon" else spel.tolka(r["spel"], enkelt)
             typ = spel.typ(r["namn"]) if r["spel"] != "pokemon" else _poktyp(r["namn"])
             ut.append({**r, "namn": rent(r["namn"] if r["spel"] == "pokemon" else spel.kortnamn(r["spel"], r["namn"])), "typ": typ, "set": r["set"] or (set_ if set_ not in sortera.SERIER else ""), "sprak": sp, "nyckel": nyckel, "kr": _tal(r["pris"])})
         grupper = {}
@@ -238,8 +243,10 @@ class Bok:
             if r["nyckel"] and r["kr"] and r["boka"]:
                 grupper.setdefault(r["nyckel"], []).append(r)
         for g in grupper.values():
-            if len({r["butik"] for r in g}) > 1:
-                min(g, key=lambda r: r["kr"])["lagst"] = 1
+            sortera.jamforbara(g)  # samma skydd mot fel som i lagret: priser långt från de andras räknas inte
+            jfr = [r for r in g if r.pop("jfr", None)]
+            if len({r["butik"] for r in jfr}) > 1:
+                min(jfr, key=lambda r: r["kr"])["lagst"] = 1
         return sorted(ut, key=lambda r: (r["datum"] or "9999", r["spel"], r["set"], r["typ"], r["kr"]))
 
     def _samma_set(self, ilager):
@@ -307,7 +314,7 @@ def larm(rader, butiker, nu):
     namn, ut = {b["namn"]: b for b in butiker}, []
     for but, g in sorted({(r["butik"], r["spel"]) for r in rader}):
         b, har = namn[but], [r for r in rader if (r["butik"], r["spel"]) == (but, g)]
-        ut.append({"id": f"{b['id']}-forbok-{g}-{int(nu)}", "tid": int(nu * 1000), "butik": but, "rubrik": f"Förboka hos {but}", "plats": "Går att förhandsboka nu", "stader": b["stader"], "nat": True, "annons": False, "forbok": 1,
+        ut.append({"id": f"{b['id']}-forbok-{g}-{int(nu)}", "tid": int(nu * 1000), "butik": f"{but}, förbokning", "rubrik": f"Förboka hos {but}", "plats": "Går att förhandsboka nu", "stader": b["stader"], "nat": True, "annons": False, "forbok": 1,
                    **({} if g == "pokemon" else {"spel": g}), "varor": [{**({} if g == "pokemon" else {"spel": g}), "namn": r["namn"] + (f" (släpps {dagnamn(r['datum'])})" if r["datum"] and not r["text"] else ""), "typ": r["typ"],
                                                                         "bild": r["bild"], "pris": r["pris"], "url": r["url"], "set": r["set"], "sprak": r["sprak"], "nyckel": ""} for r in har[:25]]})
     return ut
@@ -333,7 +340,7 @@ def skriv(mapp, bok, butiker, ilager):
         d = las(f, {"larm": []})
         d["larm"].insert(0, l)
         spara(f, d)
-    spara("forbok.json", {"kollat": int(nu * 1000), "varor": rader})
+    spara("forbok.json", {"kollat": int(nu * 1000), "varor": rader, "lankar": [{**x, **({"spel": {g: f"https://alphaspel.se/{h}/upcoming/" for h, g in ALFA.items() if g != "ovriga"}} if x["namn"] == "Alphaspel" else {})} for x in LANKAR]})
     spara("forboklage.json", lage)
     spara("forbokkolla.json", sorted(set(bok.kolla)))
     print(f"Förbokningar: {sum(r['boka'] for r in rader)} går att boka, {sum(not r['boka'] for r in rader)} kommer snart, {len({r['butik'] for r in rader})} butiker, {len(ny)} nya, {len(set(bok.kolla))} att titta närmare på")
@@ -375,6 +382,12 @@ def vilket_spel(namn, grupp="", standard=""):
     return g if g and spel.duger(namn) else ""
 
 
+# Butiker som tar förhandsbokningar men inte vill bli lästa av ett program. Dem länkar vi till i stället.
+# Alphaspel visar en robotkontroll och Playoteket skriver i robots.txt att bara sökmotorerna får läsa. MonMon tar emot förfrågningar, inga köp.
+LANKAR = [{"namn": "Alphaspel", "url": "https://alphaspel.se/947-kortspel/", "om": "Har förhandsbokningar för nästan alla kortspel. Välj kortspel och sedan Kommande."},
+          {"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsboka", "om": "Har en egen sida för förhandsbokningar."},
+          {"namn": "MonMon", "url": "https://monmon.se/forbestall", "om": "Du skickar en förfrågan och får svar på mejlen."}]
+# Läsaren finns kvar till den dag Alphaspel släpper in oss. Då räcker det att lägga butiken i butiker.json.
 ALFA = {"1762-pokemon-tcg": "pokemon", "1760-magic-the-gathering": "magic", "3959-one-piece-card-game": "onepiece", "4544-star-wars-unlimited-ccg": "starwars", "3141-flesh-and-blood-tcg": "fab", "4447-disney-lorcana": "lorcana",
         "7964-riftbound-league-of-legends-tcg": "riftbound", "1763-yu-gi-oh": "yugioh", "5073-gundam-card-game": "gundam", "3153-digimon-card-game": "digimon", "1791-wei-schwarz-ccg": "weiss", "3166-dragon-ball-super-card-game": "dragonball",
         "2312-final-fantasy-tcg": "finalfantasy", "9522-cyberpunk-tcg": "cyberpunk", "9705-palworld-tcg": "palworld", "10010-naruto-card-game": "naruto", **{k: "ovriga" for k in (

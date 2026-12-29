@@ -39,7 +39,11 @@ VILFIL = "vila-github.json" if os.environ.get("GITHUB_ACTIONS") else "vila.json"
 KOD = Path(__file__).read_bytes().replace(b"\r\n", b"\n")  # samma på Windows och GitHub, de delar läge
 FALSKA = {"packsonpacks-1798153742", "swepoke-1798339044"}  # larm som gick ut av misstag och ska bort ur listan
 HUS = ("ahlens", "webhallenhus", "lekiahus", "sfhus")  # butiker där vi ser lagret i varje varuhus
+LIVE = re.compile(r"[oö]?pp?nas-live", re.I)  # paketet öppnas i butikens sändning. Du får korten men inget oöppnat paket, så priset går inte att jämföra
+VALJER_SJALV = {"spelparken", "cardvalley", "cardgame"}  # samma länk men kunden väljer själv om paketet ska skickas oöppnat (kollat 28 dec 2026)
 SPARA = 400          # så många larm ligger kvar i listan
+FLODE = 3 * 3600     # en utlämnad varulista som är äldre än så här (sekunder) visas inte
+MAPP = Path("data")  # där varulistorna från vakt/flode.py ligger
 
 
 def typ(namn):
@@ -254,6 +258,8 @@ def varans_sida(v, hamta):
 def bekrafta(b, varor, hamta, vila=1):
     """Sista kontrollen före ett larm. Det som är slut på varans egen sida tas bort, och sidans pris gäller."""
     ut = []
+    if b["typ"] == "flode":  # butiken släpper inte in oss på varans sida, listan är deras egen
+        return [v for v in varor[:25] if not felmarkt(v)]
     for v in varor[:25]:
         if felmarkt(v):
             continue
@@ -370,6 +376,15 @@ def varor_woo(text, b, andra=False, tvinga=""):
             "lager": bool(p.get("is_in_stock") and p.get("is_purchasable", True) and not p.get("is_on_backorder")) and not SLUT.search(f"{namn} {(p.get('stock_availability') or {}).get('text', '')}"),
             "url": p["permalink"], **({"spel": g} if g else {})}
     return ut
+
+
+def varor_flode(text, b, andra=False):
+    """Varulistan som butiken själv lämnar ut, redan rensad av vakt/flode.py. Med andra=True tas bara de andra kortspelen."""
+    d = json.loads(text)
+    if time.time() - d["tid"] > FLODE:
+        raise Fel(f"varulistan är {(time.time() - d['tid']) / 3600:.0f} timmar gammal")
+    return {urllib.parse.urlsplit(v["url"]).path: {"namn": v["namn"], "bild": v["bild"], "pris": kronor(v["kr"]) if v["kr"] else "", "lager": v["lager"] and not SLUT.search(v["namn"]),
+                                                   "url": v["url"], **({"spel": v["spel"]} if andra else {})} for v in d["varor"] if bool(v["spel"]) == andra}
 
 
 def varor_webhallen(text, b, andra=False, tvinga=""):
@@ -552,7 +567,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         if adress == klar:
             continue
         try:
-            text = hamta(adress.replace("{sida}", str(sida)))
+            text = (MAPP / adress).read_text("utf-8") if b["typ"] == "flode" else hamta(adress.replace("{sida}", str(sida)))
         except urllib.error.HTTPError as e:
             if e.code in (400, 404) and (sida > 1 or b.get("spel")):  # förbi sista sidan, eller en hylla som butiken tagit bort
                 klar = adress
@@ -571,6 +586,10 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             nya = varor_woo(text, b, True, b["kollektioner"][kol]) if b.get("spel") else varor_woo(text, b)
             if andra is not None:
                 andra.update(varor_woo(text, b, True))
+        elif b["typ"] == "flode":
+            tomt, nya = False, varor_flode(text, b)
+            if andra is not None:
+                andra.update(varor_flode(text, b, True))
         elif b["typ"] == "nyheter":
             return varor_nyheter(text, b)
         elif b["typ"] == "lekiahus":
@@ -604,12 +623,16 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
         time.sleep(b.get("vila", vila))
     if b["typ"] in ("shopify", "woo"):
         krav_kronor(b, alla, hamta)
-    if not alla and b["typ"] == "lekiahus":
+    if not alla and (b["typ"] == "lekiahus" or b.get("kan_vara_tom")):
         return {}  # inga kort i någon butik just nu
     if not alla:
         exempel = sorted({m for m in re.findall(r'href="(/[^"?#]{8,90})', text) if re.search("pok|prod|boost", m, re.I)})[:6]
         titel = (re.findall(r"<title[^>]*>([^<]{0,80})", text) or ["?"])[0].strip()
         raise Fel(f"hittade inga varor, sidan kan ha gjorts om ({len(text)} tecken, rubrik: {titel}, länkar: {exempel})")
+    if b["id"] not in VALJER_SJALV:
+        for d in (alla, andra or {}):
+            for k in [k for k, v in d.items() if LIVE.search(v["url"])]:
+                del d[k]
     if b.get("spel"):
         return alla
     # Pokémon behöver inte stå framför varje namn när hela appen handlar om det.
@@ -770,18 +793,20 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta, bok=None):
 
 
 def main(mapp):
-    mapp = Path(mapp)
+    global MAPP
+    MAPP = mapp = Path(mapp)
     mapp.mkdir(parents=True, exist_ok=True)
     las = lambda f, tomt: json.loads((mapp / f).read_text("utf-8")) if (mapp / f).exists() else tomt
     lager, ut, hylla = las("lager.json", {}), las("larm.json", {"larm": []}), las("varor.json", [])
     butiker, ok = json.loads(Path(__file__).with_name("butiker.json").read_text("utf-8")), 0
+    butiker = [b for b in butiker if b["typ"] != "flode" or (mapp / b["url"]).exists()]  # listan är inte inkopplad än
     forr = {s["namn"]: s for s in ut.get("butiker", [])}
     hylla = [v for v in hylla if v["butik"] in {b["namn"] for b in butiker}]  # butiker som tagits bort ska inte ligga kvar
     # Rensar larm som visat sig fel, och sådant som filtren numera sorterar bort.
     for l in ut["larm"]:
         l["varor"] = [v for v in l["varor"] if not UTAN.search(v["namn"])]
     kvar = {b["namn"] for b in butiker} | {"Packtown"}  # larm från butiker som tagits bort försvinner också
-    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA and l.get("butik", "Packtown") in kvar]
+    ut["larm"] = [l for l in ut["larm"] if l["varor"] and l["id"] not in FALSKA and (l.get("forbok") or l.get("butik", "Packtown") in kvar)]
     ut["butiker"] = []
     priser = las("priser.json", {})
     vila = {k: t for k, t in las(VILFIL, {}).items() if t > time.time()}
@@ -795,7 +820,7 @@ def main(mapp):
                 raise Fel("får vara i fred en stund, den bad oss vänta")
             if b.get("bara_spel"):  # säljer inte Pokémon, hyllorna läses med de andra spelen
                 return {}
-            hela = b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
+            hela = b["typ"] == "flode" or b["typ"] in ("shopify", "woo") and bool(b.get("bara")) and "/collections/" not in b["url"]
             sida = {} if hela else None
             varor = skanna(b, delad(b, hamta), andra=sida)
             if sida:
@@ -824,7 +849,7 @@ def main(mapp):
             id = b["id"] + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KOD).hexdigest()[:6]
             if b["typ"] not in (*HUS, "nyheter"):
                 bok.dela(b, varor)  # det som inte släppts än är ingen lagervara
-            ny, larm = jamfor(lager.get(id), varor, nu, b["typ"] in ("lekiahus", "nyheter"))  # där försvinner många rader samtidigt
+            ny, larm = jamfor(lager.get(id), varor, nu, b["typ"] in ("lekiahus", "nyheter") or bool(b.get("kan_vara_tom")))  # där försvinner många rader samtidigt
             lager = {k: v for k, v in lager.items() if k.split("@")[0] != b["id"]} | {id: ny}
         except Exception as e:
             print(f"::warning::{b['namn']}: {e}")

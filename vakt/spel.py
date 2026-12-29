@@ -31,7 +31,7 @@ UTAN = re.compile(r"sleeve(?!d| pack\))|playmat|spelmatt|\bmatta|\bmat\b|gosedju
                   r"akryl|acrylic|protector|magnet|badge|monopol|lego\b|nyckelring|key ?(ring|chain)|figur|funko|banpresto|statue?y?\b|tote|väska|\bmugg|\bskål|\bmanga\b|\bbok\b|\bvol(ym)?\.? ?\d+ \(manga|pussel|puzzle|"
                   r"ultimate guard|ultra ?pro\b|gamegenic|dragon shield|\(kopia\)|\bkopia av\b|\breverse\b|\bfoil (singel|single)|öppnas live|live ?break|(?<!limit )\bbreak\b|spot i|prenumeration|bukett|skumclips|gelpenn|väskor|protective|protection|skyddsfick|biljett|turnering|\bevent\b|inträde|\bticket|(?<!true )mystery|candle|gamemat|betalas|\b(mån|tis|ons|tors|fre|lör|sön)dag\b|ship collection|pennor|\bpenna\b|\bpvc\b|bag clip|\bop bundle\b|gundam assemble|slumpmässig påse|kortskydd|skyddsfodral|insats\b|\blåda för|anslutningslåda|one-?touch|slider|\b\d+ ?ct\b|\d+ count\b|cardbox|fold-out|\(\d{1,3}\) - [a-z0-9]{3}$|löskort|\bsingel(kort)?\b|\bsingles\b|single card|"
                   r"\b(psa|bgs|cgc|rauk) ?\d|gradera|graded|#\d\d+|^(?!.*(booster|starter)).*#\d|\b\d{1,3}/\d{2,3}\b|\b(op|eb|st|prb|gd|bt|ex|fb)-?\d\d-\d{3}\b|display case|\b(box|inner) case\b|\bcase \(|sealed case|\bcase$|\btom(t|ma)?\b|\bempty\b|"
-                  r"tärning|\bdice\b|\btokens?\b|minatyr|miniature|\bttrpg\b|\brpg\b|rollspel|brädspel|sällskapsspel|labyrinth|\bkinder\b|godis|tamagotchi|plånbok|poster|affisch|klistermärk|sticker|t-shirt|klocka|"
+                  r"great age of pirates|tärning|\bdice\b|\btokens?\b|minatyr|miniature|\bttrpg\b|\brpg\b|rollspel|brädspel|sällskapsspel|labyrinth|\bkinder\b|godis|tamagotchi|plånbok|poster|affisch|klistermärk|sticker|t-shirt|klocka|"
                   r"damaged|skadad|begagnad|\bpromo ?(kort|card)|\bpokemon\b|pokémon|topps|panini|hockey|fotboll|\bdon!! card|\bdivider|gatherer.?s tavern|domaru|millen+ium items|coin (set|collection)|^(?!.*(deck|booster)).*counter\b|\b[a-z0-9]{2,5}-(en|jp|de|se)?\d{3}\b|life ?pad|händelse", re.I)
 
 
@@ -48,8 +48,12 @@ def vilket(namn, kategori=""):
     return next((id for id, m in _I_KAT if any(m.search(k.strip()) for k in kategori.split("|"))), "") or next((id for id, m in _BARA_KOD if m.search(namn) and MED.search(namn)), "")
 
 
+# Löskort heter "Kortets namn [Setet]" hos vissa butiker. "Vault of Champions [Star Trek Commander]" är alltså ett kort, ingen låda.
+_LOSKORT = re.compile(r"^(?!.*\b(deck|booster|box|display|set|collection|edition|bundle|blister|pack|tin)s?\b.*\[).*\[[^\]]+\]\s*$", re.I)
+
+
 def duger(namn):
-    return bool(MED.search(namn)) and not UTAN.search(namn)
+    return bool(MED.search(namn)) and not UTAN.search(namn) and not _LOSKORT.search(namn)
 
 
 def typ(namn):

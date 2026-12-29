@@ -1,5 +1,6 @@
 [
  {"spel": "pokemon", "set": "Flowing Fists", "m": "flowing fists|\\bme0?7\\b", "datum": "2027-02-06", "kalla": "pokemon.com"},
+ {"spel": "pokemon", "set": "Pokémon Day 2027", "m": "\\bday 2027\\b", "datum": "2027-01-29", "kalla": "ICv2"},
  {"spel": "magic", "set": "Nauctis: The Sunken Realm", "m": "nauctis|sunken realm", "datum": "2027-02-05", "kalla": "Wizards of the Coast"},
  {"spel": "magic", "set": "Marvel: Darkhold Destiny", "m": "darkhold", "datum": "2027-04-09", "kalla": "Wizards of the Coast"},
  {"spel": "magic", "set": "Kamigawa: Titanbreach", "m": "titanbreach", "datum": "2027-06-04", "kalla": "Wizards of the Coast"},
