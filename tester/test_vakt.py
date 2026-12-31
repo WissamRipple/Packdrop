@@ -251,7 +251,34 @@ class AndraSpel(unittest.TestCase):
         self.assertEqual(spel.tolka("onepiece", "One Piece OP01 Romance Dawn Booster Pack (ENG)")[2], "OP-01 Romance Dawn|en|pack")
         for n in ("One Piece Card Game: OP01 - Romance Dawn Booster Box", "One Piece OP01 Romance Dawn Booster Box Case (JP)", "One Piece OP15/EB04 Booster Box (JP)", "One Piece OPC01 Slim Booster Box (Kinesisk)", "One Piece OP01 Romance Dawn Double Pack box (JP)"):
             self.assertEqual(spel.tolka("onepiece", n)[2], "", n)  # utan språk, eller något annat än en vanlig låda
-        self.assertEqual(spel.tolka("magic", "Magic Foundations Play Booster"), ("", "", ""))
+
+    def test_samma_i_alla_spel(self):
+        """Samma vara skriven på olika sätt hamnar ihop, och det som skiljer sig åt i pris gör det inte."""
+        lika = [("magic", "Star Trek Klingon Fury Commander Deck", ["Star Trek Commander Deck - Klingon Fury", "Commander Deck - Star Trek: Klingon Fury", "Star Trek - Klingon Fury Deck", "Star Trek Commander Decks: Klingon Fury (RWB)", "Star Trek - Klingon Fury Commander Deck (Max 1. per kund)"]),
+                ("magic", "Star Trek Klingon Fury Collector's Edition Commander Deck", ["Star Trek Klingon Fury Collectors Editions Commander Deck", "Commander: Star Trek: \"Klingon Fury\" Commander Deck: Collector's Edition", "Star Trek Collector Commander Deck: Klingon Fury"]),
+                ("magic", "Marvel's Spider-Man Play Booster Box", ["Marvel’s Spider-Man, Play Booster Display (30 Boosters)", "Spider-Man Play Booster Box", "Play Booster Display Box - Marvel's Spider-Man", "Marvels Spider Man Play Booster Display (30 stycken)"]),
+                ("magic", "Foundations Play Booster", ["Foundations, 1 PLAY Booster", "Foundations Play Booster Pack (14 Kort)", "Play Booster Pack - Foundations"]),
+                ("magic", "Reality Fracture Collector Booster Box", ["Reality Fracture Collector Booster Box (Max 2st/hushåll)", "Reality Fracture Collector Booster Display (12 Packs)"]),
+                ("lorcana", "Azurite Sea Booster Box", ["Azurite Sea - Display (24 Boosters)", "Azurite Sea – Booster/Display Box", "Azurite Sea Booster Box (Engelsk) – Set 6"]),
+                ("yugioh", "Battles of Legend: Glorious Gallery Booster Box", ["Battle of Legend: Glorious Gallery, Booster / Display", "Battles of Legend: Glorious Gallery Booster Box 1st Edition (Engelsk)"]),
+                ("starwars", "Jump to Lightspeed Booster Box", ["Set 4: Jump to Lightspeed - Booster Box", "Jump to Lightspeed (24 boosters)", "FFG - Star Wars: Unlimited - Jump to Lightspeed Booster Display (24 Booster)"]),
+                ("riftbound", "Radiance Booster Box", ["Radiance Booster Display (24 packs) (Max 1 per kund)", "LoL TCG Radiance Booster Display (24 Boosters)"]),
+                ("digimon", "Ignition of X Booster", ["Ignition of X BT-27 Booster", "Booster Pack - Ignition of X BT27"]),
+                ("gundam", "Heavy Dominion Starter Deck", ["ST14 - Heavy Dominion Starter Deck", "Starter Deck Heavy Dominion [ST-14]"]),
+                ("naruto", "Shinobi Shiren 1st Edition Booster", ["Mythos TCG - Set 02 - Shinobi Shiren - Booster Pack (1st Edition)", "Mythos: Shinobi Shiren 1st Edition Booster Pack (10 Kort) (1st Wave)"])]
+        for g, visas, namn in lika:
+            for n in namn:
+                self.assertEqual(spel.tolka(g, n)[2].split("|")[:2], [visas, "en"], n)
+        inget = [("magic", "Star Trek Commander Deck"), ("magic", "Star Trek Scene Box"), ("magic", "Foundations, 3 PLAY Booster"), ("magic", "Aetherdrift Play Booster Box OBS halv display"), ("magic", "Core Set 2019, 1 Booster - RYSKA"), ("magic", "Starter Deck - Ice Age (FR)"),
+                 ("magic", "Edge of Eternities, Commander Deck x 2 (Counter Intelligence + World Shaper)"), ("lorcana", "Into the Inklands - Booster x 3"), ("fab", "Armory Deck Zyggy – FR"), ("yugioh", "Structure Deck: Seto Kaiba Display (8)"),
+                 ("starwars", "A Lawless Time Spotlight Deck"), ("weiss", "Persona: 30th Anniversary Booster Box"), ("palworld", "Legends Awaken Booster Box"), ("ovriga", "Kayou My Little Pony Discord Booster Box (20 paket)")]
+        for g, n in inget:
+            self.assertEqual(spel.tolka(g, n)[2], "", n)
+        olika = [("magic", "Foundations Play Booster", "Foundations Jumpstart Booster"), ("magic", "Star Trek Bundle", "Star Trek Beam Me Up Bundle"), ("lorcana", "Hyperia City Booster", "Hyperia City Sleeved Booster"), ("lorcana", "Hyperia City Booster (Japansk)", "Hyperia City Booster"),
+                 ("naruto", "Mythos Konoha Shido 1st Edition Booster Pack", "Mythos Konoha Shido 2nd Edition Booster Pack"), ("starwars", "Homeworlds Booster Box", "Homeworlds Carbonite Booster Box"), ("yugioh", "Light of Destruction Booster Box", "Light of Destruction Booster Box (Unlimited)")]
+        for g, a, b in olika:
+            self.assertNotEqual(spel.tolka(g, a)[2], spel.tolka(g, b)[2], a)
+        self.assertEqual(spel.tolka("magic", "Foundations Play Booster"), ("Foundations", "", "Foundations Play Booster|en|s-playpack"))  # språket visas bara när butiken skrivit det
 
     def test_sort_och_namn(self):
         for n, t in (("One Piece OP16 Booster Box", "display"), ("Magic Star Trek Play Booster Display", "display"), ("One Piece OP16 Booster Pack", "booster"), ("Lorcana Starter Deck", "ovrigt"), ("Magic Foundations Bundle", "ovrigt"), ("Star Wars: Unlimited – Twilight (24 boosters)", "display")):

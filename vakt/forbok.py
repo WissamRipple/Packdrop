@@ -237,7 +237,7 @@ class Bok:
             enkelt = re.sub(r"\(\d+ ?(st|pack|packs|kort|boosters?|cards)?\)", " ", rent(r["namn"]), flags=re.I)  # "(36 Packs)" gör den inte till en annan vara
             set_, sp, nyckel = sortera.tolka(enkelt) if r["spel"] == "pokemon" else spel.tolka(r["spel"], enkelt)
             typ = spel.typ(r["namn"]) if r["spel"] != "pokemon" else _poktyp(r["namn"])
-            ut.append({**r, "namn": rent(r["namn"] if r["spel"] == "pokemon" else spel.kortnamn(r["spel"], r["namn"])), "typ": typ, "set": r["set"] or (set_ if set_ not in sortera.SERIER else ""), "sprak": sp, "nyckel": nyckel, "kr": _tal(r["pris"])})
+            ut.append({**r, "namn": rent(r["namn"] if r["spel"] == "pokemon" else spel.kortnamn(r["spel"], r["namn"])), "typ": typ, "set": r["set"] or (set_ if r["spel"] in ("pokemon", "onepiece") and set_ not in sortera.SERIER else ""), "sprak": sp, "nyckel": nyckel, "kr": _tal(r["pris"])})
         grupper = {}
         for r in ut:
             if r["nyckel"] and r["kr"] and r["boka"]:

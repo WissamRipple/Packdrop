@@ -149,8 +149,9 @@ def marke(varor):
 def jamforbara(g):
     """Märker varorna i en grupp med samma nyckel, om minst två butiker har dem."""
     mitt = median(v["kr"] for v in g)
+    lagst, hogst = (.6, 1.8) if "|s-" in g[0].get("nyckel", "") else (.5, 2.5)  # snävare för nycklarna från lika.py, där är priserna jämnare
     # Avviker priset mer än så är det troligen något annat som bara heter likadant.
-    g = [v for v in g if mitt / 2 <= v["kr"] <= mitt * 2.5]
+    g = [v for v in g if mitt * lagst <= v["kr"] <= mitt * hogst]
     if len({v["butik"] for v in g}) > 1:
         for v in g:
             v["jfr"] = 1

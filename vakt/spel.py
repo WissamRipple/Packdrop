@@ -4,6 +4,7 @@ Pokémon går en egen väg i vakt.py och sortera.py. Här gäller samma regel: h
 """
 import re
 
+import lika
 import sortera
 
 # id, namn i appen, hur det syns i varans namn, hur det syns i butikens kategori eller märke
@@ -98,12 +99,12 @@ def op_set(namn):
 
 
 def tolka(spel, namn):
-    """(set, språk, nyckel) som i sortera.py. Bara One Piece jämförs mellan butiker, och bara när språket står i namnet:
-    en japansk låda kostar hälften av en engelsk, så en gissning vore ett felaktigt pris."""
+    """(set, språk, nyckel) som i sortera.py. One Piece jämförs bara när språket står i namnet: en japansk låda
+    kostar hälften av en engelsk, så en gissning vore ett felaktigt pris. De andra spelen tyds i lika.py."""
+    if spel != "onepiece":
+        return lika.tolka(spel, namn)
     s = sortera.enkel(namn)
     sp = sortera.sprak(s)
-    if spel != "onepiece":
-        return "", sp, ""
     kod = op_set(namn)
     if not kod:
         return "", sp, ""
