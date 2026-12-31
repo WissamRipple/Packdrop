@@ -26,9 +26,9 @@ SAMMA = {"30th Celebration": "m6a", "Storm Emeralda": "m6", "Aura Seeker": "m7",
          "151": "sv2a", "Snow Hazard": "sv2p", "Clay Burst": "sv2d", "Triplet Beat": "sv1a", "VSTAR Universe": "s12a", "Paradigm Trigger": "s12", "Incandescent Arcana": "s11a", "Lost Abyss": "s11", "Dark Phantasma": "s10a", "Space Juggler": "s10p", "Time Gazer": "s10d",
          "Battle Region": "s9a", "Star Birth": "s9", "VMAX Climax": "s8b", "Eevee Heroes": "s6a"}
 FYLLNAD = {"Mega Dream": "ex", "Terastal Festival": "ex", "Shiny Treasure": "ex", "Inferno X": "mega", "Storm Emeralda": "mega", "Ninja Spinner": "mega", "Abyss Eye": "mega", "Aura Seeker": "mega", "Munikis Zero": "mega", "30th Celebration": "mega"}
-SPRAK = [("ja", r"\bjapan\w*|\bjpn?\b"), ("ko", r"\bkorean\w*|\bkor?\b"), ("zh", r"\bkinesisk\w*|\b(simplified |traditional |s-)?chinese\b|\b(ch|chn|cn|s-?ch)\b"), ("en", r"\bengelsk\w*|\beng?\b|\benglish\b")]
+SPRAK = [("ja", r"\bjapan\w*|\bjpn?\b"), ("ko", r"\bkorean\w*|\bkor?\b"), ("zh", r"\b(forenklad |traditionell )?kinesisk\w*|\b(simplified |traditional |s-)?chinese\b|\b(ch|chn|cn|s-?ch)\b"), ("en", r"\bengelsk\w*|\beng?\b|\benglish\b")]
 FORM = [("upc", r"(\bupc\b[ (]*)?ultra[ -]?premium[ -]collection( ?\(?upc\)?)?( box)?|\bupc\b( box)?"), ("pcetb", r"pokemon center elite trainer box( etb)?"), ("etb", r"elite trainer box( etb)?|\betb\b"), ("bundle", r"booster bundle( box)?|\bbundle\b"),
-        ("case", r"(booster (box|display) )?(sealed )?case"), ("halva", r"half booster box|booster box half"), ("box", r"booster (display box|box display|box|display)"),
+        ("case", r"(booster (box|display) )?(sealed )?case"), ("halva", r"half booster box|booster box half"), ("box", r"booster ?(display box|box display|box|display)"),
         ("trepack", r"\b(3|three|tre)[ -]?pack(s)?( booster)?( premium)?( blister)?|triple (booster )?blister"), ("check", r"(premium )?(booster )?checklane( blister)?( ?pack)?"),
         ("slim", r"slim booster( ?pack(et)?)?"), ("sleeved", r"sleeved booster( ?pack(et)?)?"), ("pack", r"\b1 booster\b|booster ?(pack(et|s)?|paket)?")]
 DAGNATT = {"espeon": "day", "umbreon": "night"}  # de två lådorna i 30th Celebration har två namn var
@@ -38,6 +38,21 @@ SKRAP = r"\b(pokemon|tcg|trading card game|sealed|serien|the|and|och|series)\b"
 def enkel(s):
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c)).lower().replace("’", "'")
     return s.replace("evolutions, me", "evolution me").replace("mega evolutions", "mega evolution")
+
+
+# Andra sätt att skriva samma set, som butikerna använder. Bara sådant som inte kan betyda något annat bland Pokémonkort.
+SKRIVS = [(re.compile(a), b) for a, b in (
+    (r"\bcelebrations - 30th\b", "30th celebration"), (r"\b30(th|:th|-ars?)?[ -]+(anniversary|aniversary|annivers\w*)([ :-]+celebrations?)?\b", "30th celebration"), (r"\b30th\b(?! celebration)", "30th celebration"),
+    (r"\bstorm es?m[ea]ralda?\b", "storm emeralda"), (r"\bterastral\b", "terastal"), (r"\bterastal fest\b", "terastal festival"), (r"\bmega: (?=dream\b|symphonia\b|brave\b)", "mega "),
+    (r"(?<!class )\bprismatic evolution\b", "prismatic evolutions"), (r"\bprismatic (?=booster bundle|elite trainer|etb\b)", "prismatic evolutions "), (r"\bdestined rivalas\b", "destined rivals"),
+    (r"\bphantsmal flames\b", "phantasmal flames"), (r"\bdark crystal blaze\b", "dark crystal blazing"), (r"\binfernox\b", "inferno x"))]
+
+
+def lika(s):
+    """Samma set skrivet på samma sätt, så att 30th ETB hamnar bland de andra 30th Celebration Elite Trainer Box."""
+    for m, till in SKRIVS:
+        s = m.sub(till, s)
+    return s
 
 
 def monster(namn):
@@ -59,7 +74,7 @@ def kant_set(namn):
 
 def tolka(namn):
     """(set, språk, nyckel). Nyckeln är tom när varan inte säkert går att jämföra med andra."""
-    s = enkel(namn)
+    s = lika(enkel(namn))
     traffar = [(n, m) for n, m in _ENG + _FLER if m.search(s)]
     # "151" kan vara ett antal, och två set i samma namn går inte att reda ut.
     traffar = [(n, m) for n, m in traffar if n != "151" or re.search(r"\b151\b(?! ?(kort|cards|st|pack|/))", s)]
@@ -95,6 +110,8 @@ def tolka(namn):
     rester = sorted(t for t in (x.strip("-.'&") for x in re.sub(SKRAP, " ", ordnat).split()) if t)
     bort = {SAMMA.get(set_, ""), FYLLNAD.get(set_, "")} | {k[2:].lstrip("0") for k, v in KODER.items() if v == set_}
     rester = [t for t in rester if t not in bort]
+    if form == "etb":
+        rester = [t for t in rester if t not in ("9", "pack")] if {"9", "pack"} <= set(rester) else rester  # antalet paket i lådan är alltid detsamma
     if form == "upc":
         rester = [t for t in rester if t not in ("ex", "pack", "packs", "boosters", "30") or set_ != "30th Celebration"]
         if set_ == "30th Celebration":

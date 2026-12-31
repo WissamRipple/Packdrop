@@ -641,6 +641,11 @@ class Upc(unittest.TestCase):
         natt = {k(n) for n in ("30th Celebration: Umbreon Ultra-Premium Collection - Pokemon", "Mega: 30th Celebration Night Ultra Premium Collection Box (30 Pack) (ENG)")}
         self.assertEqual((dag, natt), ({"30th Celebration|en|upc|day"}, {"30th Celebration|en|upc|night"}))
         self.assertNotIn(k("30th Celebration Ultra-Premium Collection - Day & Night"), dag | natt)
+        for n in ("30th ETB", "30th Anniversary Celebration Elite Trainer Box", "Mega: 30th Celebration Elite Trainer Box (ETB) (9 Pack) (ENG)", "30th Celebration ETB"):
+            self.assertEqual(k(n), "30th Celebration|en|etb", n)
+        self.assertNotEqual(k("30th Celebration ETB Sealed Case"), "30th Celebration|en|etb")
+        self.assertEqual(k("Prismatic Evolution ETB"), "Prismatic Evolutions|en|etb")
+        self.assertEqual(k("30th Celebration Booster Pack (Förenklad kinesiska)"), "30th Celebration|zh|pack")
         self.assertEqual(k("Team Rocket's Moltres ex Ultra-Premium Collection"), "")
 
 
