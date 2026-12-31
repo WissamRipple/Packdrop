@@ -47,7 +47,7 @@ def sida(path,titel,besk,h1,sett_,mer,spel='',korg=False,forbok=False,automat=''
 <section class="mitt fakta" style="padding-bottom:56px">{mer}</section>
 {RARE}<footer><div class="mitt"><p>Uppgifterna läses från butikernas egna sidor och kan ha ändrats. Kolla alltid pris och lager hos butiken innan du beställer.</p><p>Packtown är fristående och inte kopplad till butikerna eller till någon som gör samlarkort, som The Pokémon Company, Bandai, Bushiroad eller Wizards of the Coast. <a href="/appen/#integritet">Integritetspolicy</a></p></div></footer>
 <dialog id="blad" aria-labelledby="bladnamn"></dialog><div id="sagt" role="status" hidden></div>
-{'' if start else FLIKAR}{BOSSE}<script src="/korg.js"></script>{'<script src="/forboka.js"></script>' if forbok else ''}{'<script src="/automater.js"></script>' if automat else ''}{'<script src="/nara.js"></script>' if nara else ''}{'<script src="/lista.js"></script>' if onska else ''}<script src="/tillbehor.js"></script><script src="/lager/lager.js"></script><script src="/maskot.js" defer></script><script src="/rakna.js" defer></script></body></html>
+{'' if start else FLIKAR}{BOSSE}<script src="/korg.js"></script>{'<script src="/forboka.js"></script>' if forbok else ''}{'<script src="/automater.js"></script>' if automat else ''}{'<script src="/nara.js"></script>' if nara else ''}{'<script src="/lista.js"></script>' if onska else ''}<script src="/tillbehor.js"></script><script src="/lager/lager.js"></script><script src="/maskot.js" defer></script>{'<script src="/nyar.js" defer></script>' if start else ''}<script src="/rakna.js" defer></script></body></html>
 ''')
 # På telefonen visas samma skärm som i Android-appen, på samma adress. Resten av den här sidan läses då aldrig in. Går något snett visas den vanliga sidan.
 TELEFON='''<script>if(matchMedia('(pointer:coarse) and (max-width:900px)').matches&&!/[?&]vanlig/.test(location.search)){
@@ -113,7 +113,7 @@ def _byt(a,b,n=1):
     global _i
     assert _i.count(a)>=1 if n is None else _i.count(a)==n,(a[:80],_i.count(a));_i=_i.replace(a,b)
 _byt('url(anton.woff)','url(/anton.woff)',None);_byt('url(roboto.woff)','url(/roboto.woff)',None) if 'url(roboto.woff)' in _i else None
-for f in('korg.js','forboka.js','automater.js','lista.js','tillbehor.js'):_byt(f'<script src="{f}">',f'<script src="/{f}">')
+for f in('korg.js','forboka.js','automater.js','lista.js','tillbehor.js','nyar.js'):_byt(f'<script src="{f}">',f'<script src="/{f}">')
 _byt("s.src='maskot.js'","s.src='/maskot.js'")
 _byt('<title>Packtown</title>\n<meta name="viewport" content="width=device-width,initial-scale=1">','<title>Packtown: samlarkort i lager just nu i svenska butiker</title>\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="'+esc(f'Se bilder och priser på allt som finns i lager hos {ANTAL} svenska butiker. Pokémon, One Piece, Magic, Lorcana och fler. Se vad som precis fyllts på och vem som är billigast.')+'">'
  '<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Packtown"><meta name="apple-mobile-web-app-status-bar-style" content="black">'+HUVUD.strip()+
@@ -156,7 +156,7 @@ for s in sett:
      f'<h2>Om {esc(s)} i svenska butiker</h2><p>Packtown följer {esc(s)} som {esc(och(t))}{", på "+och(sp) if sp else ""}. Butikerna kollas flera gånger i timmen, dygnet runt, och sidan visar bara det som går att köpa när du öppnar den.</p><p>Priserna är butikernas egna och utan frakt, så räkna med frakten innan du väljer den billigaste.</p><h2>Fler set</h2><div class="rad">{lankar(s,18)}<a href="/">Allt i lager</a></div>')
 for f in('lager.js','lager.css'): shutil.copy('lager/'+f,f'{UT}/lager/'+f)
 _m=re.search(r"'MEJL':'([^']+)'",open('bygg.py',encoding='utf-8').read()).group(1);_l=open(f'{UT}/lager/lager.js',encoding='utf-8').read().replace('@MEJL@',_m);open(f'{UT}/lager/lager.js','w',encoding='utf-8').write(_l)
-for f in('maskot.js','rakna.js','korg.js','forboka.js','automater.js','lista.js','tillbehor.js'): shutil.copy(f,f'{UT}/{f}')
+for f in('maskot.js','rakna.js','korg.js','forboka.js','automater.js','lista.js','tillbehor.js','nyar.js'): shutil.copy(f,f'{UT}/{f}')
 open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
 idag=datetime.date.today().isoformat()
 open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','appen/','forboka/','nara/','automater/','testa/','korgen/','lista/','tillbehor/']+[f'tillbehor/{slug(n)}/' for n in TILL.values()]+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
