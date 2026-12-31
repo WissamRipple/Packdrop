@@ -23,7 +23,7 @@ const krFor=v=>v.kr||+String(v.pris||'').replace(/\D/g,'')||0;
 const delaJakt=j=>{const m=/^(.*?)\s*<\s*(\d+)$/.exec(j);return m?{vad:m[1],tak:+m[2]}:{vad:j,tak:0}};
 const jagarV=(v,j)=>{const{vad,tak}=delaJakt(j),kr=krFor(v);if(tak&&kr>tak)return false;
   return vad[0]==='='?v.nyckel===vad.slice(1):vad[0]==='@'?v.set===vad.slice(1)||passar(v.namn,vad.slice(1)):passar(v.namn,vad)};
-const nyckelnamn=n=>{const[set,,form,...rest]=n.split('|');return`${set} ${FORM[form]||''}${rest.length?' '+rest.join(' '):''}`};
+const nyckelnamn=n=>{const[set,,form,...rest]=n.split('|');return`${set} ${FORM[form]||''}${rest.length?' '+rest.join(' '):''}`.trim()};
 const jaktnamn=vad=>{if(vad[0]==='@')return vad.slice(1);if(vad[0]!=='=')return vad;const n=vad.slice(1);return nyckelnamn(n)+', '+(SPRAK[n.split('|')[1]]||'').toLowerCase()};
 
 //RIT
