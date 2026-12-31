@@ -117,7 +117,12 @@ const ritaRest=fran=>{for(const p of lista.slice(fran,visat))kort(p,$('lista'),p
 const fler=()=>{const f=visat;visat+=STEG;ritaRest(f)};
 
 // ---- Startsidans hyllor ----
-const hylla=(namn,rubrik,under)=>{const h=$(namn);h.textContent='';const d=el('div','',h,'rubrik');el('h2',rubrik,d);if(under)el('p',under,d);h.hidden=false;return el('div','',h,'svep')};
+// Med mus går det inte att dra raderna i sidled, så de får pilar. De syns bara åt det håll där det finns mer.
+const pilar=r=>{if(!r||r.parentNode?.className==='pilram')return r;const w=el('div','',null,'pilram');r.replaceWith(w);w.append(r);
+ const b=[-1,1].map(h=>{const k=el('button','',w,'pil '+(h<0?'van':'hog'));k.type='button';k.setAttribute('aria-label',h<0?'Bläddra bakåt':'Bläddra framåt');k.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(h<0?'M15 4 7 12l8 8':'m9 4 8 8-8 8')+'"/></svg>';k.onclick=()=>r.scrollBy({left:h*Math.max(200,r.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return k});
+ const kolla=()=>{b[0].hidden=r.scrollLeft<8;b[1].hidden=r.scrollLeft+r.clientWidth>r.scrollWidth-8};r.addEventListener('scroll',kolla,{passive:true});new ResizeObserver(kolla).observe(r);new MutationObserver(kolla).observe(r,{childList:true});kolla();return r};
+for(const n of['spel','valen'])if($(n))pilar($(n));
+const hylla=(namn,rubrik,under)=>{const h=$(namn);h.textContent='';const d=el('div','',h,'rubrik');el('h2',rubrik,d);if(under)el('p',under,d);h.hidden=false;return pilar(el('div','',h,'svep'))};
 const ritaMina=()=>{const m=mina().filter(x=>!SORT[x.spel]||T.length),h=$('mina');if(!m.length){h.hidden=true;return}const r=hylla('mina','Dina hjärtan'),dl=el('a','Dela som önskelista',h.querySelector('.rubrik'),'delalank');dl.href='/lista/';for(const x of m){const p=viaId.get(x.id);if(p)kort(p,r,x.kr&&p.kr<x.kr?{lapp:'−'+kronor(x.kr-p.kr),rod:true,under:`Billigare än när du sparade`}:{});else kort({...x,kr:0,alla:[]},r,{lapp:'Slut just nu',under:'Vi håller utkik',slut:true})}};
 const pafyllt=()=>{const sett=new Set(),ut=[];for(const x of LARM.larm){if(x.butik==='Packtown'||x.forbok)continue;for(const v of x.varor){if(sett.has(v.url))continue;sett.add(v.url);const p=viaUrl.get(v.url),b=LARM.butiker.find(b=>b.namn===x.butik);
    // Slut säger vi bara när butiken svarat efter påfyllningen och varan inte längre finns med.

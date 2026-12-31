@@ -105,3 +105,6 @@ footer{border-top:1px solid var(--linje);padding-block:32px 48px;color:var(--dov
  body:has(.flikar) .paket nav a:not(:first-child):not([href="/korgen/"]){display:none}}
 [data-nara] #allt,[data-nara] .larm,[data-nara] #lage{display:none}.soker[data-nara] #allt{display:block}.soker[data-nara] #nara{display:none}
 .nstat{padding:6px 0 30px;columns:320px;column-gap:44px}.nstat[hidden]{display:none}.nstat h2{font-size:26px;margin:0;padding:22px 0 8px;break-after:avoid}.nstat ul{margin:0;padding:0;list-style:none}.nstat li{padding:9px 0;border-bottom:1px solid var(--linje);line-height:1.4;color:var(--dov);break-inside:avoid}.nstat b{color:#fff;display:block}
+.pilram{position:relative}.pil{display:none}
+@media(hover:hover) and (pointer:fine){.pil:not([hidden]){position:absolute;z-index:3;top:calc(50% - 26px);display:grid;place-items:center;width:52px;height:52px;padding:0;border:3px solid #000;border-radius:50%;background:var(--gul);color:#000;cursor:pointer}.pil:hover{background:#fff}.pil svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.pil.van{left:-14px}.pil.hog{right:-14px}
+#spel+.pil:not([hidden]),#valen+.pil:not([hidden]),#spel~.pil:not([hidden]),#valen~.pil:not([hidden]){top:calc(50% - 22px);width:44px;height:44px}}
