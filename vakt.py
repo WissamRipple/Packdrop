@@ -4,6 +4,7 @@ Kör: python vakt/vakt.py data
 Första gången en butik kollas sparas bara läget. Därefter blir det larm när något som var slut finns igen,
 eller när en ny vara dyker upp.
 """
+import gzip
 import hashlib, html as tecken, json, os, re, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,7 @@ BOT = "PacktownBot/0.1 (lagerbevakning av samlarkort; kontakt: github.com/Wissam
 MED = re.compile(r"booster|elite trainer|\betb\b|blister|bundle|display|collection|\btins?\b|\bbox|checklane|\bdeck|build ?& ?battle|"
                  r"starter set|card set|coin set|(card )?file set|center set|luxury set|fun pack|expansion pack|gem pack|samlingsbox|japansk[at]? paket", re.I)
 UTAN = re.compile(r"^\W*boosters?\W*$|^\W*(swepoke )?akryl|importvara|lunch|slumpmässig påse|sleeve(?!d)|playmat|spelmatt|gosedjur|plush|pärm|album|portfolio|binder(?! collection)|blind box|toploader|deck ?box|deck protector|"
-                  r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet|badge|\bpromo$|"
+                  r"akryl(skydd|box|håll|ställ)|acrylic|phoenix shield|evoretro|protector|förvaring|ingår ej|re-ment|magnet(?!on)|badge|\bpromo$|"
                   r"b2b|#\d+/\d+|\d{2,3}/\d{2,3}\b|\(kopia\)|monopol|faktabok|lego\b|portfolio|nyckelring|battle figure|"
                   r"ultimate guard|storage|card ?box|deck (case|pro)\b|\breverse\b|\([a-z]{2,4} \d+\)|öppnas live|\bblind\b|"
                   r"ultra ?pro\b|magic|yu-gi-oh|lorcana|one piece|flesh (and|&) blood|digimon|riftbound|dragon ball|star wars|"
@@ -67,7 +68,8 @@ def hamta(url, data=None, huvud={}):
     # Vakten körs från en dator i USA. Utan kakan visar en del butiker dollar eller priser utan moms.
     q = urllib.request.Request(url, headers={"User-Agent": BOT, "Accept-Language": "sv-SE,sv", "Cookie": "localization=SE; cart_currency=SEK", **huvud}, data=data)
     with urllib.request.urlopen(q, timeout=30) as s:
-        svar = s.read().decode("utf-8", "replace")
+        rad = s.read()
+        svar = (gzip.decompress(rad) if s.headers.get("Content-Encoding") == "gzip" else rad).decode("utf-8", "replace")
     if ROBOTKOLL.search(svar[:4000]):
         fel = Fel("butiken visar en robotkontroll, vi låter den vara i sex timmar")
         fel.code, fel.vila = 403, 6 * 3600
@@ -258,7 +260,7 @@ def varans_sida(v, hamta):
 def bekrafta(b, varor, hamta, vila=1):
     """Sista kontrollen före ett larm. Det som är slut på varans egen sida tas bort, och sidans pris gäller."""
     ut = []
-    if b["typ"] == "flode":  # butiken släpper inte in oss på varans sida, listan är deras egen
+    if b["typ"] in ("flode", "nerdnest"):  # butiken släpper inte in oss på varans sida, listan är deras egen
         return [v for v in varor[:25] if not felmarkt(v)]
     for v in varor[:25]:
         if felmarkt(v):
@@ -358,7 +360,7 @@ def varor_nerdnest(start, b, hamta):
     """Nerd Nest har sagt ja till att vi visar deras förseglade varor, inga lösa kort (31 december 2026).
     Butikens egen sida hämtar varorna från Shopify. Vi gör likadant och läser uppgifterna ur sidan varje gång, inget av det sparas eller skrivs ut."""
     fil = re.search(r"/assets/index-[\w-]+\.js", start)
-    m = fil and re.search(r'"([\w-]+\.myshopify\.com)".{0,120}?graphql\.json`,\w+="(\w{20,})"', hamta("https://nerdnest.se" + fil[0]))
+    m = fil and re.search(r'"([\w-]+\.myshopify\.com)".{0,120}?graphql\.json`,\w+="(\w{20,})"', hamta("https://nerdnest.se" + fil[0], None, {"Accept-Encoding": "gzip"}))
     if not m:
         raise Fel("hittade inte varulistan, sidan kan ha gjorts om")
     ut, efter = {}, None
@@ -372,7 +374,7 @@ def varor_nerdnest(start, b, hamta):
             slag = f"{p['productType']} {' '.join(p['tags'])}".lower()
             if re.search(r"l[öo]skort|singles?\b|format:(raw|graded|slab)|graderat|slabs?\b|tillbeh[öo]r", slag) or any(v["price"]["currencyCode"] != "SEK" for v in p["variants"]["nodes"]):
                 continue
-            rad = rad_shopify({"title": p["title"], "handle": p["handle"], "tags": p["tags"], "body_html": p["description"], "images": [{"src": (p["featuredImage"] or {}).get("url", "")}],
+            rad = rad_shopify({"title": re.sub(r"\s+-\s+Pok[eé]mon$", "", p["title"]), "handle": p["handle"], "tags": p["tags"], "body_html": p["description"], "images": [{"src": (p["featuredImage"] or {}).get("url", "")}],
                                "variants": [{"price": v["price"]["amount"], "available": v["availableForSale"]} for v in p["variants"]["nodes"]]}, "https://nerdnest.se")
             ut["/product/" + p["handle"]] = {**rad, "url": "https://nerdnest.se/product/" + p["handle"]}
         efter = d["pageInfo"]["endCursor"]
