@@ -132,3 +132,11 @@ return{las(l){M=new Map((l||[]).filter(b=>b.rabatt&&b.rabatt.kod&&b.rabatt.proce
  ruta(b,far){const r=hos(b);if(!r)return null;if(!document.getElementById('kodcss')){const s=el('style',CSS,document.head);s.id='kodcss'}
   const d=el('div','',far,'kodruta');el('b',r.kod,d);el('span',`${String(r.procent).replace('.',',')} % rabatt hos ${namn(b)}. Skriv koden i kassan.`,d);const k=el('button','Kopiera',d);k.type='button';k.onclick=async()=>{const ok=await kopiera(r.kod);k.textContent=ok?'Kopierad':'Skriv av koden';setTimeout(()=>k.textContent='Kopiera',2500)};
   el('small','Annons. Packtown får en del av köpet när du använder koden. Priset här är utan rabatten.',d);return d}}})();
+// Bra pris eller inte: jämför det billigaste priset med mittpriset hos alla butiker som har samma vara i lager.
+// Säger inget när färre än fyra butiker har varan, för då vet vi för lite.
+window.PRIS=(()=>{const el=(t,x,f,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;f&&f.append(e);return e},kr=n=>Math.round(n).toLocaleString('sv-SE').replace(/\s/g,' ')+' kr';
+const dom=p=>{if(!p||!p.nyckel||!(p.butiker>=4)||!p.kr||!p.mitt)return null;const u=1-p.kr/p.mitt,proc=Math.round(u*100);
+ return u>=.12&&p.mitt-p.kr>=20?{typ:'toppen',ord:'Riktigt bra pris',proc}:u>=.05&&p.mitt-p.kr>=5?{typ:'bra',ord:'Bra pris',proc}:{typ:'vanligt',ord:'Vanligt pris',proc}};
+const CSS=`.prisdom{margin:14px 20px 4px;padding:14px 16px;border-radius:14px;background:#000;color:#fff;text-align:left}.prisdom b{display:flex;align-items:center;gap:9px;font:400 22px/1.2 Anton,"Arial Narrow",sans-serif;letter-spacing:.01em}.prisdom b::before{content:"";width:13px;height:13px;border-radius:50%;background:#bdb8aa}.prisdom.toppen b,.prisdom.bra b{color:#7ddc6a}.prisdom.toppen b::before,.prisdom.bra b::before{background:#7ddc6a}.prisdom p{margin:5px 0 0;font-size:15px;line-height:1.4;color:#d8d3c6}`;
+return{dom,ruta(p,far){const d=dom(p);if(!d)return null;if(!document.getElementById('priscss')){const s=el('style',CSS,document.head);s.id='priscss'}const r=el('div','',far,'prisdom '+d.typ);el('b',d.ord,r);
+ el('p',d.typ==='vanligt'?`De flesta av de ${p.butiker} butikerna tar ungefär lika mycket. Mittpriset är ${kr(p.mitt)}.`:`${d.proc} % under mittpriset, som är ${kr(p.mitt)} hos ${p.butiker} butiker.`,r);return r}}})();

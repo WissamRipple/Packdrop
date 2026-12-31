@@ -168,7 +168,7 @@ const blanda=l=>{const kvar=l.filter(p=>p.bild),sist=l.filter(p=>!p.bild),pok=kv
   while(ut.length<240&&(pok.length||andra.length))ut.length%4===2&&andra.length?spelko():pok.length?ta(pok):spelko();
   return[...ut,...[...pok,...andra].sort((a,b)=>b.butiker-a.butiker),...sist]};
 const popularast=(a,b)=>b.butiker-a.butiker||(a.kr||1e9)-(b.kr||1e9);
-const vaggkort=(p,far)=>kortet(p,far,arFynd(p)?{lapp:spar(p),rod:true}:{});
+const vaggkort=(p,far)=>{const bra=PRIS.dom(p)?.typ==='bra',a=kortet(p,far,arFynd(p)?{lapp:spar(p),rod:true}:bra?{lapp:'Bra pris'}:{});if(bra)a.querySelector('.lapp')?.classList.add('bra');return a};
 const rubrik=(far,namn,under,visa,text='Visa alla')=>{const h=el('div','',far,'rhuvud'),d=el('div','',h);el('h2',namn,d);if(under)el('p',under,d);if(visa)el('button',text,h,'lank').onclick=visa};
 const hyllrad=(far,namn,under,lista,visa,hur)=>{if(!lista.length)return;rubrik(far,namn,under,visa);const r=el('div','',far,'rad2');for(const p of lista.slice(0,18))kortet(p,r,{hylla:true,...hur?.(p)});return r};
 const visaLager=(o={})=>()=>{lagertyp=o.typ||'';lagerspel=L.spelen.includes(o.spel)?o.spel:'';lagersprak='';lagerset=o.set||'';$('sokvara').value=o.ord||'';$('ordning').value=o.ordning||'butiker';visat=48;till('lager')};
@@ -419,7 +419,7 @@ const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='
   const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
   const o=el('div','',topp);el('h2',d?v.namn:p.namn,o).id='bladnamn';el('p',[v.spel==='ovriga'?'':vadnamn(v.spel),SPRAK[v.sprak],p?.fler?p.fler+' varianter':'',p&&p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
   const slut=d?.status==='slut',visas=slut&&p?p.v:v;
-  if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+kedja(visas.butik)+(visas.nat===false&&visas.hus?', i hyllan':''),pris);const kt=el('div','',k,'ktill');lank(el('a','Till butiken',kt,'knapp'),visas.url);if(visas.annons)el('small','Annonslänk',kt);KOD.las(L.butiker);KOD.ruta(visas.butik,b)}
+  if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+kedja(visas.butik)+(visas.nat===false&&visas.hus?', i hyllan':''),pris);const kt=el('div','',k,'ktill');lank(el('a','Till butiken',kt,'knapp'),visas.url);if(visas.annons)el('small','Annonslänk',kt);KOD.las(L.butiker);KOD.ruta(visas.butik,b);if(p&&visas.url===p.v.url)PRIS.ruta(p,b)}
   if(d){const i=el('p','',b,'hjalp');lappar(d,i);i.append(slut?`Slut hos ${d.x.butik} igen. ${p?'Här är den billigaste som finns.':T.webb?'':'Jaga den, så säger vi till nästa gång.'}`:`${d.x.rubrik} ${nar(d.x.tid)}`)}
   const vad=jaktord(v),pa=L.jakt.some(j=>delaJakt(j).vad===vad),val=el('div','',b,'val');
   if(p?.alla.some(w=>w.nat!==false&&w.kr))korgval(p,val);
