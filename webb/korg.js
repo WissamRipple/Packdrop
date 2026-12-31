@@ -120,3 +120,15 @@ const ritaHandla=(rot,s)=>{const k=kryss(),klara=new Set(k.klara),alla=s.paket.f
   const f=el('section','',v,'kslut');el('h2','Stämmer inte priset?',f);el('p','Säg till, så kollar vi butiken.',f).style.cssText='color:var(--dov);margin-bottom:12px';knapp('Priset är fel',f,'kknapp tunn',()=>H.fel(`Hej! Priset eller frakten stämmer inte.\n\n${s.paket.map(p=>`${p.butik}: ${p.rader.map(x=>`${x.erb.namn} ${kr(x.kr)}`).join(', ')}, frakt ${p.frakt==null?'okänd':kr(p.frakt)}`).join('\n')}\n\nDet här såg jag hos butiken: `)).style.width='auto'};
 return{rakna,fraktFor,starta,rita,lista,har,lagg,andra,antal,lyssna:f=>lyssnar.add(f),tillbaka(){if(!handla)return false;handla=false;rita();return true}}})();
 if(typeof module==='object')module.exports=window.KORG;
+// Rabattkoder som butiker gett oss. De skrivs in i vakt/butiker.json: "rabatt":{"kod":"PACKTOWN","procent":3,"till":"2027-06-30"}.
+// Koden ändrar aldrig priset som visas eller ordningen i listan, och den är alltid märkt som annons.
+window.KOD=(()=>{let M=new Map();const namn=b=>(b||'').replace(/ butik$/,''),el=(t,x,f,k)=>{const e=document.createElement(t);if(x)e.textContent=x;if(k)e.className=k;f&&f.append(e);return e};
+const idag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Stockholm'});
+const CSS=`.kodruta{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;margin:16px 20px 4px;padding:14px 16px;border:2px dashed #ffd500;border-radius:14px;background:#000;color:#fff;text-align:left}.kodruta b{font:400 25px/1.15 Anton,"Arial Narrow",sans-serif;color:#ffd500;letter-spacing:.02em}.kodruta span{font-size:15px;line-height:1.35}.kodruta button{grid-column:2;grid-row:1/3;min-height:48px;padding:0 18px;border:0;border-radius:12px;background:#ffd500;color:#000;font:700 16px/1 Roboto,system-ui,sans-serif;cursor:pointer}.kodruta small{grid-column:1/-1;font-size:13px;color:#bdb8aa}`;
+const kopiera=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{}const a=el('textarea','',document.querySelector('dialog[open]')||document.body);a.value=t;a.style.cssText='position:fixed;top:0;left:0;opacity:0';a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok};
+const hos=b=>{const r=M.get(namn(b));return r&&(!r.till||r.till>=idag())?r:null};
+return{las(l){M=new Map((l||[]).filter(b=>b.rabatt&&b.rabatt.kod&&b.rabatt.procent>0).map(b=>[namn(b.namn),b.rabatt]))},hos,
+ lapp:b=>{const r=hos(b);return r?`${String(r.procent).replace('.',',')} % med koden ${r.kod}`:''},
+ ruta(b,far){const r=hos(b);if(!r)return null;if(!document.getElementById('kodcss')){const s=el('style',CSS,document.head);s.id='kodcss'}
+  const d=el('div','',far,'kodruta');el('b',r.kod,d);el('span',`${String(r.procent).replace('.',',')} % rabatt hos ${namn(b)}. Skriv koden i kassan.`,d);const k=el('button','Kopiera',d);k.type='button';k.onclick=async()=>{const ok=await kopiera(r.kod);k.textContent=ok?'Kopierad':'Skriv av koden';setTimeout(()=>k.textContent='Kopiera',2500)};
+  el('small','Annons. Packtown får en del av köpet när du använder koden. Priset här är utan rabatten.',d);return d}}})();

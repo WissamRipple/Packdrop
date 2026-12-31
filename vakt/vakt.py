@@ -783,7 +783,7 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta, bok=None):
         try:
             if isinstance(varor, Exception):
                 raise varor
-            laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
+            laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder", "rabatt")}
             nyckel = id + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KODEN).hexdigest()[:6]
             if bok and b["typ"] not in HUS:
                 bok.dela(b, varor)
@@ -870,13 +870,15 @@ def main(mapp):
         status = {"namn": b["namn"], "plats": "Larmar när nya varor läggs upp" if b["typ"] == "lista" else "Visar inte lagret. Larmar när de skriver om kort" if b["typ"] == "nyheter" else b["plats"] or "Lagret i varje varuhus",
                   "stader": b["stader"] or forr.get(b["namn"], {}).get("stader", []), "nat": b["nat"], "url": b["hem"],
                   "lager": -1, "svarade": forr.get(b["namn"], {}).get("svarade", 0), "ok": False}
+        if b.get("rabatt"):  # avtalad rabattkod, visas vid butikens varor på hemsidan och i appen
+            status["rabatt"] = b["rabatt"]
         ut["butiker"].append(status)
         try:
             if isinstance(varor, Exception):
                 raise varor
             # Ändras hur butiken läses börjar den om från noll, annars skulle allt gammalt larma som nytt.
             # Gäller både butikens inställningar och koden här, även filtren kan släppa fram gammalt.
-            laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder")}
+            laser = {k: v for k, v in b.items() if k not in ("annons", "namn", "plats", "stader", "nat", "hem", "bilder", "rabatt")}
             id = b["id"] + "@" + hashlib.sha1(json.dumps(laser, sort_keys=True).encode() + KOD).hexdigest()[:6]
             if b["typ"] not in (*HUS, "nyheter"):
                 bok.dela(b, varor)  # det som inte släppts än är ingen lagervara
