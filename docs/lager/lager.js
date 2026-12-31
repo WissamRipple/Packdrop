@@ -34,7 +34,7 @@ const rakna=(varor,kvar)=>{const g=new Map(),ut=[];if(!kvar)viaUrl=new Map();
  if(!kvar)viaId=new Map();
  // Det som går att beställa hem kommer först. Hyllorna i butik står för sig, för dit måste man ta sig.
  for(const p of ut){p.alla.sort((a,b)=>(a.nat===false)-(b.nat===false)||a.kr-b.kr);const hem=p.alla.filter(v=>v.nat!==false),k=(hem.length?hem:p.alla).map(v=>v.kr),m=k.length>>1;p.bara=!hem.length;p.kr=k[0];p.max=k.at(-1);p.mitt=k.length%2?k[m]:(k[m-1]+k[m])/2;p.butiker=new Set(p.alla.map(v=>kedja(v.butik))).size;
-  p.namn=p.nyckel&&p.alla.length>1&&p.nyckel.split('|').length<4?nyckelnamn(p.nyckel):p.alla[0].titel||p.alla[0].namn;p.fler=p.alla.length===1&&p.alla[0].fler||0;p.sok=enkel(vadnamn(p.spel)+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))+' '+v.butik).join(' '));p.rent=' '+p.sok.replace(/[^a-z0-9]+/g,' ')+' ';
+  p.namn=p.nyckel&&p.alla.length>1&&p.nyckel.split('|').length<4?nyckelnamn(p.nyckel):p.alla[0].titel||p.alla[0].namn;p.fler=p.alla.length===1&&p.alla[0].fler||0;p.vad=enkel(vadnamn(p.spel)+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))).join(' '));p.sok=p.vad+' '+enkel(p.alla.map(v=>v.butik).join(' '));p.rent=' '+p.sok.replace(/[^a-z0-9]+/g,' ')+' ';
   p.bilder=[...new Set(p.alla.map(v=>v.bild).filter(saker))].sort((a,b)=>/shopify/.test(b)-/shopify/.test(a)).slice(0,4);p.rabatt=p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88?1-p.kr/p.mitt:0;p.id=id(p.alla[0].jfr?p.nyckel:p.alla[0].url);viaId.set(p.id,p)}
  return ut};
 
@@ -87,6 +87,8 @@ const ratta=o=>{if(o.length<4||/\d/.test(o))return o;if(!ORDBOK){ORDBOK=new Map(
   if(bast===99&&o.length>4)for(const[w,n]of ORDBOK)if(w.length>o.length+1)prova(w,n,langd(o,w.slice(0,o.length+1),max));return b};
 const sokord=()=>enkel($('sok').value).trim().split(/\s+/).filter(Boolean);
 // Hela ord väger tyngre än bitar av ord, sedan det som flest butiker har.
+// Varan går före butiken: den som söker magic ska få Magic, inte allt som säljs hos Magic Mick. Butikens namn räknas när ingen vara passar.
+const traffar=(l,ord)=>{const a=l.filter(p=>ord.every(o=>p.vad.includes(o)));return a.length?a:l.filter(p=>ord.every(o=>p.sok.includes(o)))};
 const poang=(p,ord)=>ord.reduce((s,o)=>s+(p.rent.includes(' '+o+' ')?2:p.rent.includes(' '+o)?1:0),0);
 
 // Blandar så att man får se olika set och olika kortspel i stället för samma booster tio gånger.
@@ -99,8 +101,8 @@ const blanda=l=>{const kvar=l.filter(p=>p.bilder.length),sist=l.filter(p=>!p.bil
 let lista=[];
 const rita=bara=>{let ord=sokord(),bytt='';if(bara===true&&!ord.length)return;document.body.classList.toggle('soker',ord.length>0);matt();
  if(!P.length){if(FEL){$('lista').textContent='';el('p',FEL,$('lista'),'tom')}return}
- let bas=P.filter(p=>ord.every(o=>p.sok.includes(o)));
- if(!bas.length&&ord.length){const nya=ord.map(o=>P.some(p=>p.sok.includes(o))?o:ratta(o));if(nya.join()!==ord.join()){const t=P.filter(p=>nya.every(o=>p.sok.includes(o)));if(t.length){bas=t;ord=nya;bytt=nya.join(' ')}}}
+ let bas=traffar(P,ord);
+ if(!bas.length&&ord.length){const nya=ord.map(o=>P.some(p=>p.sok.includes(o))?o:ratta(o));if(nya.join()!==ord.join()){const t=traffar(P,nya);if(t.length){bas=t;ord=nya;bytt=nya.join(' ')}}}
  const m=$('menade');m.hidden=!bytt;m.textContent='';if(bytt){m.append('Visar träffar för ');el('b',bytt,m)}
  // Bara de val som finns bland varorna visas.
  const finns=(k,har)=>{const s=new Set(har.map(p=>p[k]));for(const o of $(k==='typ'?'typ':'sprak').options)o.hidden=o.disabled=!!o.value&&!s.has(o.value)};finns('typ',bas.filter(p=>!spel||p.spel===spel));finns('sprak',bas.filter(p=>!spel||p.spel===spel));
@@ -109,7 +111,7 @@ const rita=bara=>{let ord=sokord(),bytt='';if(bara===true&&!ord.length)return;do
  l.sort(o==='kr'?(a,b)=>a.kr-b.kr:o==='dyr'?(a,b)=>b.kr-a.kr:o==='rabatt'?(a,b)=>b.rabatt-a.rabatt||b.butiker-a.butiker:(a,b)=>(bra.get(b)||0)-(bra.get(a)||0)||b.butiker-a.butiker||a.kr-b.kr);
  lista=o==='butiker'&&!ord.length&&!spel&&!typ&&!SET?blanda(l):l;$('typ').value=typ;$('sprak').value=sprak;
  // Söker man på toploader på startsidan ska man hitta fram, även om det inte är ett kort.
- const till=START&&ord.length?T.filter(p=>ord.every(o=>p.sok.includes(o))).length:0,tr=$('tilltraff');if(tr){tr.hidden=!till;tr.textContent='';if(till){tr.href='/tillbehor/?sok='+encodeURIComponent(ord.join(' '));el('b',`${kronor(till).slice(0,-3)} tillbehör`,tr);tr.append(` matchar ${ord.join(' ')}. Visa dem`)}}
+ const till=START&&ord.length?traffar(T,ord).length:0,tr=$('tilltraff');if(tr){tr.hidden=!till;tr.textContent='';if(till){tr.href='/tillbehor/?sok='+encodeURIComponent(ord.join(' '));el('b',`${kronor(till).slice(0,-3)} tillbehör`,tr);tr.append(` matchar ${ord.join(' ')}. Visa dem`)}}
  $('antal').textContent=kronor(l.length).slice(0,-3)+(TILLSIDA?' tillbehör i lager':l.length===1?' vara i lager':' varor i lager');const f=$('lista');f.textContent='';ritaRest(0);
  if(!l.length&&till){const t=el('div','',f,'tom');el('b','Inga kort matchar, men tillbehören gör det.',t);const a=el('a',`Visa ${st(till,'tillbehör','tillbehör')}`,t,'knapp gul');a.href=tr.href;tr.hidden=true}
  else if(!l.length){const t=el('div','',f,'tom');el('b',TILLSIDA?'Inga tillbehör matchar.':P.length?'Finns inte i lager just nu.':`${SET||SPEL[ETT]} finns inte i lager just nu.`,t);if(TILLSIDA){el('p','Prova ett annat ord, till exempel sleeves, etb eller 9-pocket.',t);const a=el('a','Visa alla tillbehör',t,'knapp gul');a.href='/tillbehor/';return}el('p','Appen Packtown plingar när det fylls på. Den är gratis, för Android.',t);const a=el('a','Bli testare',t,'knapp gul');a.href='/testa/'}};
@@ -179,7 +181,7 @@ const ritaOnska=()=>{const r=$('onska'),h=document.querySelector('h1'),l=LISTA.l
   LISTA.ruta(r,{dela,kopiera:async d=>saga(await kopiera(d.url)?'Länken är kopierad.':'Länken gick inte att kopiera i den här webbläsaren.'),saker:m.map(x=>{const p=viaId.get(x.id);return{namn:x.namn,under:p?`${kronor(p.kr)} hos ${kedja(p.alla[0].butik)}`:'Slut just nu',bild:f=>bild(p||{...x,bilder:x.bilder||[]},f),sak:p?.alla[0].jfr&&!SORT[p.spel]?{t:'n',v:p.nyckel}:{t:'v',id:x.id,v:p?p.namn:x.namn}}})});return}
  if(!l.saker.length){const t=el('div','',r,'tom');el('b','Den här listan gick inte att läsa.',t);el('p','Länken kan ha klippts av på vägen. Be om en ny.',t);const a=el('a','Se allt som finns i lager',t,'knapp gul');a.href='/';return}
  if(!P.length){el('p',FEL,r,'tom');return}
- const saker=l.saker.filter(x=>x.t!=='s').map(x=>({x,p:letaUpp(x)})),finns=saker.filter(s=>s.p),hem=finns.filter(s=>!s.p.bara),sok=l.saker.filter(x=>x.t==='s').map(x=>{const o=enkel(x.v).split(/\s+/).filter(Boolean),t=P.filter(p=>o.every(w=>p.sok.includes(w))).sort((a,b)=>b.butiker-a.butiker);return{x,t}});
+ const saker=l.saker.filter(x=>x.t!=='s').map(x=>({x,p:letaUpp(x)})),finns=saker.filter(s=>s.p),hem=finns.filter(s=>!s.p.bara),sok=l.saker.filter(x=>x.t==='s').map(x=>{const o=enkel(x.v).split(/\s+/).filter(Boolean),t=traffar(P,o).slice().sort((a,b)=>b.butiker-a.butiker);return{x,t}});
  const topp=el('p','',r,'ltext');if(saker.length){el('b',finns.length===saker.length?saker.length===1?'Finns att köpa just nu.':saker.length===2?'Båda sakerna finns att köpa just nu.':`Alla ${saker.length} saker finns att köpa just nu.`:finns.length?`${finns.length} av ${saker.length} saker finns att köpa just nu.`:'Inget på listan finns i lager just nu.',topp);if(hem.length>1)topp.append(` Tar du billigaste butiken för varje sak kostar ${hem.length===saker.length?(saker.length===2?'de':'allt'):`de ${hem.length} som går att beställa`} ${kronor(hem.reduce((s,x)=>s+x.p.kr,0))}, utan frakt.`);if(sok.length)topp.append(' Listan har också '+(sok.length===1?'ett set eller sökord':'set och sökord')+' att välja ur.')}
  else topp.append('Tryck på ett set för att se vad som finns i lager.');
  if(hem.length){const k=el('div','',r,'lkop'),b=el('button',hem.length>1?`Lägg ${hem.length===saker.length?'allt':'de '+hem.length+' som finns'} i korgen`:'Lägg i korgen',k,'knapp gul');b.type='button';b.onclick=()=>{for(const s of hem)if(!KORG.har(s.p.id))KORG.lagg(s.p);location.href='/korgen/'};el('p','Korgen räknar ut vilka butiker som blir billigast tillsammans, med frakten inräknad.',k)}

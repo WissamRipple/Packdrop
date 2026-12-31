@@ -551,7 +551,7 @@ const gruppera=lista=>{
   for(const v of lista){let p=v.jfr?g.get(v.nyckel):viaUrl.get(v.url);if(!p){p={alla:[],spel:v.spel||'pokemon',typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||''};P.push(p);if(v.jfr){g.set(v.nyckel,p);viaNyckel.set(v.nyckel,p)}}p.alla.push(v);viaUrl.set(v.url,p)}
   for(const p of P){p.alla.sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));p.v=p.alla[0];p.kr=p.v.kr||0;p.butiker=new Set(p.alla.map(v=>kedja(v.butik))).size;p.fler=p.alla.length===1&&p.v.fler||0;
     const rest=p.nyckel.split('|').slice(3);p.namn=p.nyckel&&p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.titel||p.v.namn;p.bild=bilder(p)[0]||'';
-    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.sok=enkel(vadnamn(p.spel)+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))+' '+v.butik).join(' '))}
+    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.vad=enkel(vadnamn(p.spel)+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))).join(' '));p.sok=p.vad+' '+enkel(p.alla.map(v=>v.butik).join(' '))}
   return{P,viaUrl,viaNyckel}};
 // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
 const arFynd=p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88;
@@ -572,8 +572,10 @@ const ratta=o=>{if(o.length<4||/\d/.test(o))return o;if(!ORDBOK){ORDBOK=new Map(
   // Inget ord ligger nära: då är ordet kanske inte färdigskrivet. Jämför med början av längre ord.
   if(bast===99&&o.length>4)for(const[w,n]of ORDBOK)if(w.length>o.length+1)prova(w,n,langd(o,w.slice(0,o.length+1),max));return b};
 // Hela ord väger tyngre än bitar av ord, sedan det som flest butiker har.
+// Varan går före butiken: den som söker magic ska få Magic, inte allt som säljs hos Magic Mick. Butikens namn räknas när ingen vara passar.
+const traffar=(l,ord)=>{const a=l.filter(p=>ord.every(o=>p.vad.includes(o)));return a.length?a:l.filter(p=>ord.every(o=>p.sok.includes(o)))};
 const poang=(p,ord)=>ord.reduce((s,o)=>s+(p.rent.includes(' '+o+' ')?2:p.rent.includes(' '+o)?1:0),0);
-const sokEfter=ord=>{const alla=sokbart(),med=o=>alla.filter(p=>o.every(w=>p.sok.includes(w)));let bas=med(ord),bytt='';
+const sokEfter=ord=>{const alla=sokbart(),med=o=>traffar(alla,o);let bas=med(ord),bytt='';
   if(!bas.length){const nya=ord.map(o=>alla.some(p=>p.sok.includes(o))?o:ratta(o));if(nya.join()!==ord.join()){const t=med(nya);if(t.length){bas=t;ord=nya;bytt=nya.join(' ')}}}
   return{bas,bytt,vikt:new Map(bas.map(p=>[p,poang(p,ord)]))}};
 // ---- Tillbehör: egen lista, hämtas först när man öppnar den eller söker. Samma fil och samma regler som på packtown.se. ----
