@@ -17,12 +17,14 @@ summary{cursor:pointer;margin-top:36px;color:var(--dov);min-height:44px;display:
 <h1>Besök på packtown.se</h1><p id="info">Hämtar siffrorna.</p>
 <div id="tal"></div><div id="graf" role="group" aria-label="Besök per dag, senaste 30 dagarna"></div><div id="dagar"></div>
 <h2>Varifrån de kommer</h2><div id="kalla"></div>
+<h2>Butiker de klickat vidare till</h2><p class="not">Räknas per butik sedan 31 december.</p><div id="butiker"></div>
 <h2>Vad de trycker på</h2><div id="klick"></div>
 <h2>Vilka sidor de öppnar</h2><div id="sidor"></div>
 <details><summary>Visa alla dagar som tabell</summary><table><thead><tr><th>Dag</th><th>Besök</th><th>Mobil</th><th>Bli testare</th></tr></thead><tbody id="tabell"></tbody></table></details>
 <label><input type="checkbox" id="egen"> Räkna inte mina egna besök från den här enheten</label>
 </main><script>
 const DB='https://packtown-26b4e-default-rtdb.europe-west1.firebasedatabase.app/besok.json',$=i=>document.getElementById(i),el=(t,x,f,k)=>{const e=document.createElement(t);if(x!==null)e.textContent=x;if(k)e.className=k;f?.append(e);return e};
+const BUTIKER=/*BUTIKER*/{};
 const NAMN={direkt:'Direkt eller okänt',tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',youtube:'YouTube',google:'Google',sok:'Andra sökmotorer',rarefinds:'RareFinds',annan:'Andra sidor',testare:'Bli testare',installera:'Installera appen',butik:'Till en butik',sokning:'Sökte efter kort',start:'Startsidan med sökningen',appen:'Sidan om appen',lager:'I lager',uppdatera:'Uppdatera'};
 const dagtext=d=>new Date(d*864e5).toLocaleDateString('sv-SE',{day:'numeric',month:'long',timeZone:'UTC'}),besok=n=>n+' besök';
 // Den som öppnar den här sidan är du. Dina egna besök ska inte räknas.
@@ -37,7 +39,7 @@ const visa=d=>{const i=Math.floor((Date.now()+36e5)/864e5),forsta=Math.min(i,...
   const dagar=Array.from({length:30},(_,k)=>i-29+k),max=Math.max(1,...dagar.map(k=>d[k]?.besok||0)),g=$('graf');g.textContent='';const topp=Math.max(...dagar.map(k=>d[k]?.besok||0));if(topp)el('span','Flest på en dag: '+topp,g,'max');const tips=el('div','',g);tips.id='tips';tips.hidden=true;
   for(const k of dagar){const n=d[k]?.besok||0,b=el('button',null,g),s=el('i',null,b);b.setAttribute('aria-label',dagtext(k)+': '+besok(n));s.style.height=n?Math.max(2,n/max*100)+'%':'0';const v=()=>{tips.hidden=false;tips.textContent=dagtext(k)+': '+besok(n);const w=g.clientWidth;tips.style.left=Math.max(60,Math.min(w-60,b.offsetLeft+b.offsetWidth/2))+'px';tips.style.bottom=`calc(${n/max*100}% + 6px)`};b.onmouseenter=b.onfocus=b.onclick=v;b.onmouseleave=b.onblur=()=>tips.hidden=true}
   $('dagar').textContent='';el('span',dagtext(dagar[0]),$('dagar'));el('span','i dag',$('dagar'));
-  for(const f of['kalla','klick','sidor']){const s={};for(const k of dagar)for(const[n,v]of Object.entries(d[k]?.[f]||{}))s[n]=(s[n]||0)+v;const l=Object.entries(s).sort((a,b)=>b[1]-a[1]),m=l[0]?.[1]||1,h=$(f);h.textContent='';if(!l.length)el('p','Inget än.',h);for(const[n,v]of l){const r=el('div',null,h,'rad');el('span',NAMN[n]||n,r);el('i',null,r).style.width=Math.max(1,v/m*100)+'%';el('b',v,r)}}
+  for(const f of['kalla','butiker','klick','sidor']){const s={};for(const k of dagar)for(const[n,v]of Object.entries(d[k]?.[f]||{}))s[n]=(s[n]||0)+v;const l=Object.entries(s).filter(([n])=>f!=='butiker'||BUTIKER[n]).sort((a,b)=>b[1]-a[1]),m=l[0]?.[1]||1,h=$(f);h.textContent='';if(!l.length)el('p','Inget än.',h);for(const[n,v]of l){const r=el('div',null,h,'rad');el('span',(f==='butiker'?BUTIKER[n]:NAMN[n])||n,r);el('i',null,r).style.width=Math.max(1,v/m*100)+'%';el('b',v,r)}}
   const t=$('tabell');t.textContent='';for(const k of Object.keys(d).map(Number).sort((a,b)=>b-a)){const r=el('tr',null,t);for(const x of[dagtext(k),d[k].besok||0,d[k].mobil||0,d[k].klick?.testare||0])el('td',x,r)}};
 const hamta=()=>fetch(DB).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>visa(utanProv(d||{}))).catch(()=>$('info').textContent='Siffrorna gick inte att hämta just nu. Ladda om sidan om en stund.');hamta();setInterval(()=>document.hidden||hamta(),6e4);
 </script></body></html>

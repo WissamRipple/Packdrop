@@ -12,8 +12,10 @@ const kalla=(KALLOR.find(([,r])=>r.test(markt))||KALLOR.find(([,r])=>r.test(fran
 const rakna=()=>skicka('sidor/'+sida,...ny?['besok','kalla/'+kalla,...innerWidth<700?['mobil']:[]]:[]);
 // En sida som läses in i förväg men aldrig visas är inget besök.
 document.visibilityState==='visible'?rakna():document.addEventListener('visibilitychange',rakna,{once:true});
-document.addEventListener('click',e=>{const h=e.target.closest?.('a[href]')?.href||'';if(!/^https:/.test(h)||h.startsWith(location.origin))return;
-  const k=/groups\.google\.com\/g\/packtown/.test(h)?'testare':/com\.egmt\.packtown|releases\/latest/.test(h)?'installera':/rarefinds/.test(h)?'rarefinds':sida==='lager'||sida==='start'?'butik':'';if(k)skicka('klick/'+k)},true);
+// Klick per butik: bara hur många varje butik fick den dagen. Annonslänkar räknas på butiken de leder till.
+const BUTIKER=/*BUTIKER*/{},vard=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}},butiken=h=>{let v=vard(h);if(v==='addrevenue.io')v=vard(new URL(h).searchParams.get('u')||'');return BUTIKER[v]?v.replace(/\./g,'_'):''};
+document.addEventListener('click',e=>{const h=e.target.closest?.('a[href]')?.href||'';if(!/^https:/.test(h)||h.startsWith(location.origin))return;const b=butiken(h);if(b)return skicka('klick/butik','butiker/'+b);
+  const k=/groups\.google\.com\/g\/packtown/.test(h)?'testare':/com\.egmt\.packtown|releases\/latest/.test(h)?'installera':/rarefinds/.test(h)?'rarefinds':'';if(k)skicka('klick/'+k)},true);
 // Hur många som söker, aldrig vad de söker på.
 const ruta=document.getElementById('sokvara')||document.getElementById('sok'),sokte=()=>{if(ruta.value.trim().length>1){ruta.removeEventListener('input',sokte);skicka('klick/sokning')}};ruta?.addEventListener('input',sokte);
 })();

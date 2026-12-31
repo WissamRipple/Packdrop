@@ -10,7 +10,7 @@ git fetch -q --depth 1 origin tillbehor 2>/dev/null || git fetch -q origin tillb
 rm -rf webb/ut; cp -r docs webb/ut; rm -rf webb/ut/{lager,korgen,forboka,automater,testa,lista,tillbehor,app,nara}
 (cd webb; python3 bygg.py publik; python3 sidor.py ut $D/varor.json $D/spelvaror.json $D/tillbehor.json | tail -1)
 cd webb/ut; for m in lager korgen forboka automater testa lista tillbehor app nara; do [ -f $m/index.html ] || { echo "Sidan $m byggdes inte"; exit 1; }; done; cd ../..
-cp webb/ut/{index.html,sitemap.xml,robots.txt,sok.xml,manifest.json,maskot.js,rakna.js,korg.js,forboka.js,automater.js,lista.js,tillbehor.js,nara.js,nyar.js} docs/; cp webb/ut/appen/index.html docs/appen/
+cp webb/ut/{index.html,sitemap.xml,robots.txt,sok.xml,manifest.json,maskot.js,rakna.js,korg.js,forboka.js,automater.js,lista.js,tillbehor.js,nara.js,nyar.js} docs/; cp webb/ut/appen/index.html docs/appen/; cp webb/ut/siffror/index.html docs/siffror/
 for m in lager korgen forboka automater testa lista tillbehor app nara; do rm -rf docs/$m; cp -r webb/ut/$m docs/$m; done
 echo "Hemsidan är byggd i docs/"
 [ -n "$1" ] || exit 0

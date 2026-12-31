@@ -158,6 +158,17 @@ for f in('lager.js','lager.css'): shutil.copy('lager/'+f,f'{UT}/lager/'+f)
 _m=re.search(r"'MEJL':'([^']+)'",open('bygg.py',encoding='utf-8').read()).group(1);_l=open(f'{UT}/lager/lager.js',encoding='utf-8').read().replace('@MEJL@',_m);open(f'{UT}/lager/lager.js','w',encoding='utf-8').write(_l)
 for f in('maskot.js','rakna.js','korg.js','forboka.js','automater.js','lista.js','tillbehor.js','nyar.js'): shutil.copy(f,f'{UT}/{f}')
 open(f'{UT}/lager/lager.css','a').write(open('rarefinds.css').read())
+# Butikernas adresser till räknaren, så att klicken kan räknas per butik.
+_bh={}
+for b in json.load(open('../vakt/butiker.json',encoding='utf-8'))+json.load(open('../vakt/spelbutiker.json',encoding='utf-8')):
+    for u in(b.get('hem'),b.get('url')):
+        h=re.sub(r'^www\.','',re.sub(r'^https?://([^/]+).*$',r'\1',u or ''))
+        if '.' in h and b.get('namn') and not re.search(r'[^a-z0-9.-]',h):_bh.setdefault(h,re.sub(' butik$','',b['namn']))
+_rk=open(f'{UT}/rakna.js',encoding='utf-8').read();assert '/*BUTIKER*/{}' in _rk
+open(f'{UT}/rakna.js','w',encoding='utf-8').write(_rk.replace('/*BUTIKER*/{}',json.dumps({h:1 for h in _bh},separators=(',',':'))))
+_sf=open('siffror/index.html',encoding='utf-8').read();os.makedirs(f'{UT}/siffror',exist_ok=True)
+SIFFROR=_sf.replace('/*BUTIKER*/{}',json.dumps({h.replace('.','_'):n for h,n in _bh.items()},ensure_ascii=False,separators=(',',':')))
+open(f'{UT}/siffror/index.html','w',encoding='utf-8').write(SIFFROR)
 idag=datetime.date.today().isoformat()
 open(f'{UT}/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://packtown.se/{p}</loc><lastmod>{idag}</lastmod></url>\n' for p in ['','appen/','forboka/','nara/','automater/','testa/','korgen/','lista/','tillbehor/']+[f'tillbehor/{slug(n)}/' for n in TILL.values()]+[f'lager/{slug(n)}/' for n in SPEL.values()]+[f'lager/{slug(s)}/' for s in sett])+'</urlset>\n')
 open(f'{UT}/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://packtown.se/sitemap.xml\n')
