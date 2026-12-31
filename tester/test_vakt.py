@@ -644,6 +644,10 @@ class Upc(unittest.TestCase):
         for n in ("30th ETB", "30th Anniversary Celebration Elite Trainer Box", "Mega: 30th Celebration Elite Trainer Box (ETB) (9 Pack) (ENG)", "30th Celebration ETB"):
             self.assertEqual(k(n), "30th Celebration|en|etb", n)
         self.assertNotEqual(k("30th Celebration ETB Sealed Case"), "30th Celebration|en|etb")
+        for n in ("Mega Evolution - Delta Reign - Booster Box (36)", "Delta Reign Booster Box Display (36-Booster Packs)", "Mega Evolution ME06: Delta Reign, Display / Booster Box *Max 1 per hushåll*", "ME06 Delta Reign Booster Box Display (36 pack)", "Mega Evolution ME06: Delta Reign Booster Box (POK10446-101)", "Delta Reign Booster Box - Pokemon"):
+            self.assertEqual(k(n), "Delta Reign|en|box", n)
+        for n in ("Mega Evolution - Delta Reign - Sleeved Booster Display (24)", "Mega Evolution: Delta Reign Half Booster Box", "Delta Reign Booster Box (18 Boosters)", "Delta Reign Booster Box Case (6x36)"):
+            self.assertNotEqual(k(n), "Delta Reign|en|box", n)
         self.assertEqual(k("Prismatic Evolution ETB"), "Prismatic Evolutions|en|etb")
         self.assertEqual(k("30th Celebration Booster Pack (Förenklad kinesiska)"), "30th Celebration|zh|pack")
         self.assertEqual(k("Team Rocket's Moltres ex Ultra-Premium Collection"), "")

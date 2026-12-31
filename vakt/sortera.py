@@ -42,14 +42,15 @@ def enkel(s):
 
 # Andra sätt att skriva samma set, som butikerna använder. Bara sådant som inte kan betyda något annat bland Pokémonkort.
 SKRIVS = [(re.compile(a), b) for a, b in (
-    (r"\bcelebrations - 30th\b", "30th celebration"), (r"\b30(th|:th|-ars?)?[ -]+(anniversary|aniversary|annivers\w*)([ :-]+celebrations?)?\b", "30th celebration"), (r"\b30th\b(?! celebration)", "30th celebration"),
-    (r"\bstorm es?m[ea]ralda?\b", "storm emeralda"), (r"\bterastral\b", "terastal"), (r"\bterastal fest\b", "terastal festival"), (r"\bmega: (?=dream\b|symphonia\b|brave\b)", "mega "),
+    (r"\b(sword & shield|scarlet & violet) \d{1,2}(\.\d)?(?=[:,])", r"\1"), (r"\bcelebrations - 30th\b", "30th celebration"), (r"\b30(th|:th|-ars?)?[ -]+(anniversary|aniversary|annivers\w*)([ :-]+celebrations?)?\b", "30th celebration"), (r"\b30th\b(?! celebration)", "30th celebration"),
+    (r"\bstorm es?m[ea]ralda?\b", "storm emeralda"), (r"\bterastral\b", "terastal"), (r"\bterastal fest\b", "terastal festival"), (r"\bmega: (?=dream\b|symphonia\b|brave\b|nihil\b)", "mega "),
     (r"(?<!class )\bprismatic evolution\b", "prismatic evolutions"), (r"\bprismatic (?=booster bundle|elite trainer|etb\b)", "prismatic evolutions "), (r"\bdestined rivalas\b", "destined rivals"),
     (r"\bphantsmal flames\b", "phantasmal flames"), (r"\bdark crystal blaze\b", "dark crystal blazing"), (r"\binfernox\b", "inferno x"))]
 
 
 def lika(s):
     """Samma set skrivet på samma sätt, så att 30th ETB hamnar bland de andra 30th Celebration Elite Trainer Box."""
+    s = re.sub(r"\*?\s*\bmax(imalt)? \d+( st)?( \w+)? per (hushall|kund|person|order)\b\s*\*?|\(pok\d+[-\w]*\)", " ", s)  # köpgräns och artikelnummer säger inget om varan
     for m, till in SKRIVS:
         s = m.sub(till, s)
     return s
@@ -110,6 +111,10 @@ def tolka(namn):
     rester = sorted(t for t in (x.strip("-.'&") for x in re.sub(SKRAP, " ", ordnat).split()) if t)
     bort = {SAMMA.get(set_, ""), FYLLNAD.get(set_, "")} | {k[2:].lstrip("0") for k, v in KODER.items() if v == set_}
     rester = [t for t in rester if t not in bort]
+    if form == "box" and (sp == "en" or not sp and (set_ in ENG or set_ in SERIER)) and any(re.fullmatch(r"36(-booster|-pack)?s?", t) for t in rester):  # en engelsk box har alltid 36 paket
+        rester = [t for t in rester if not re.fullmatch(r"36(-booster|-pack)?s?|packs?|boosters?|paket|st", t)]
+    if form == "box":  # "Display / Booster box" är samma sak sagd två gånger
+        rester = [t for t in rester if t != "display"]
     if form == "etb":
         rester = [t for t in rester if t not in ("9", "pack")] if {"9", "pack"} <= set(rester) else rester  # antalet paket i lådan är alltid detsamma
     if form == "upc":
