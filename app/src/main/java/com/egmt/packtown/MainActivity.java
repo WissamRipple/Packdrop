@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Insets;
@@ -12,11 +13,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.CalendarContract;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -29,8 +33,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int PLATS = 2, EXAKT = 3;
+    private static final int PLATS = 2, EXAKT = 3, VALJ = 4, KAMERA = 5;
     private WebView web;
+    private ValueCallback<Uri[]> bildsvar;
     private Annons annons;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -58,6 +63,10 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> svar, FileChooserParams p) { return valjBild(svar, p.isCaptureEnabled()); }
         });
         web.addJavascriptInterface(new Brygga(), "Telefon");
         LinearLayout spalt = new LinearLayout(this);
@@ -104,6 +113,37 @@ public class MainActivity extends Activity {
         } else if (req != PLATS) rita();
         else if (Plats.far(this)) Plats.hamta(this, this::visaPlats);
         else visaPlats(null);
+    }
+
+    /** Centreringsmätaren vill ha en bild, från kameran eller telefonens bildväljare. Ingen behörighet behövs för något av dem. */
+    @SuppressWarnings("deprecation")
+    private boolean valjBild(ValueCallback<Uri[]> svar, boolean kamera) {
+        if (bildsvar != null) bildsvar.onReceiveValue(null);
+        bildsvar = svar;
+        Intent i;
+        if (kamera) {
+            Bild.rensa(this);
+            Uri u = Bild.plats(this);
+            i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newRawUri("", u));
+        } else i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try {
+            startActivityForResult(i, kamera ? KAMERA : VALJ);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            Log.w("Packtown", "Ingen app kan ge en bild", e);
+            bildsvar.onReceiveValue(null);
+            bildsvar = null;
+        }
+        return true;
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent d) {
+        super.onActivityResult(req, res, d);
+        if (req != VALJ && req != KAMERA || bildsvar == null) return;
+        Uri u = res != RESULT_OK ? null : req == KAMERA ? (Bild.finns(this) ? Bild.plats(this) : null) : d == null ? null : d.getData();
+        bildsvar.onReceiveValue(u == null ? null : new Uri[]{u});
+        bildsvar = null;
     }
 
     /** Platsen går bara till sidan i appen. Den sparas inte och skickas ingenstans. */

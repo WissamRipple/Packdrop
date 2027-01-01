@@ -208,6 +208,7 @@ const automater=()=>AUTOMAT.starta({rot:()=>$('automater'),hamta:async()=>{const
  tipsa:()=>location.href='mailto:egmtindustries@gmail.com?subject='+encodeURIComponent('Tips om en kortautomat')+'&body='+encodeURIComponent('Var står automaten? (butik, gata och ort)\n\n\nVad heter den eller vem äger den, om du vet?\n\n')});
 if(AUTOMATSIDA){automater();setInterval(()=>document.hidden||AUTOMAT.ladda(),6e5)}
 // Kortbutiker nära dig. Hyllorna fylls i när lagret hämtats.
+if(window.CENTRERA&&$('centrera'))CENTRERA.starta({rot:()=>$('centrera'),upp:()=>$('centrera').scrollIntoView()});
 if(NARASIDA)NARA.starta({rot:()=>$('nara'),varor:()=>viaUrl.size?P.flatMap(p=>p.alla.filter(v=>v.hus)):[],bild:(v,far)=>bild({bilder:[v.bild].filter(saker),set:v.set,typ:v.typ},far),visa:v=>visa(viaUrl.get(v.url)),lank:(a,u)=>{a.href=u;a.target='_blank';a.rel='noopener'}});
 if(FORBOKSIDA){forboka();setInterval(()=>document.hidden||FORBOK.ladda(),3e5)}
 if(KORGSIDA)korgen();start();

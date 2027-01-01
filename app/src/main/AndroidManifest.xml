@@ -29,6 +29,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Bara kameran får skriva hit, och bara när man själv tryckt på Ta bild i centreringsmätaren. -->
+        <provider
+            android:name=".Bild"
+            android:authorities="${applicationId}.bild"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".KollaJobb"
             android:exported="true"

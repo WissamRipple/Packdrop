@@ -8,6 +8,10 @@ Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt
 
 Vad du jagar, vilka varutyper du valt och dina andra inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
 
+**Bilder i centreringsmätaren** tar eller väljer du själv. De räknas på i telefonen och skickas aldrig till oss eller någon annan. Tar du bilden i appen ligger den kvar i appens eget utrymme tills du tar nästa.
+
+**Ditt prislarm** sparas bara i telefonen. Alla telefoner hämtar samma lista med prissänkningar och jämför själva. Google får veta att telefonen har ett prislarm, så att den kan väckas, men inte vilken vara eller vilket pris det gäller.
+
 **Din plats** används bara om du själv trycker på Använd min plats i fliken Nära eller Närmast mig i fliken Automater, eller vill tipsa i fliken Spana, och säger ja när Android frågar. Då räknar telefonen ut hur långt det är till butikerna och automaterna, och om du står i den butik du vill tipsa om. Platsen sparas inte och skickas inte till oss eller någon annan. Säger du nej räknas avståndet från orten du valt. Trycker du på Visa vägen öppnas Google Maps med adressen, och där gäller Googles egen policy.
 
 **Önskelistan** delar du själv, med vem du vill. Det du jagar och namnet du själv väljer att skriva hamnar då i länken. Listan sparas inte hos oss, och den del av länken där den står skickas aldrig till vår hemsida. Alla som får länken kan läsa den, så skriv inget där som du inte vill att andra ska se.

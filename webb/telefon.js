@@ -55,7 +55,7 @@ window.Telefon={webb:true,lank:lankar,annons,
 let slapp=null;if(IPHONE)fetch('/slapp/index.json').then(r=>r.ok?r.json():[]).then(l=>slapp=new Set(l)).catch(()=>{});
 
 // ---- Bakåtknappen: i appen stänger den rutan eller går till första fliken. Här gör webbläsarens bakåt samma sak. ----
-const FLIK={nara:'nara',forboka:'forboka',automater:'automater',hitta:'lager',tillbehor:'tillbehor',jakt:'jakt',korgen:'korg'},NAMN=Object.fromEntries(Object.entries(FLIK).map(([a,b])=>[b,a]));
+const FLIK={nara:'nara',forboka:'forboka',automater:'automater',hitta:'lager',tillbehor:'tillbehor',jakt:'jakt',korgen:'korg',centrering:'centrera'},NAMN=Object.fromEntries(Object.entries(FLIK).map(([a,b])=>[b,a]));
 let vakt=false,efterTid=0;const adress=()=>{const f=NAMN[R.flik()];return '/'+(f?'#'+f:'')};
 const spara=()=>{if(!R)return;const u=adress();if(R.djup()&&!vakt){vakt=true;history.pushState({vakt:1},'',u)}else if(location.pathname+location.hash!==u||location.search)history.replaceState(history.state,'',u)};
 addEventListener('popstate',e=>{if(!R)return;
