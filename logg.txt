@@ -1,2 +1,2 @@
 2027-01-01: 78 butiker lästa, 47 med fraktpris, 1 okända
-PCGtrade: hittar inte "Normal frakt: 65 kr" på https://pcgtrade.se/policies/shipping-policy (5 dag i rad)
+PCGtrade: hittar inte "Normal frakt: 65 kr" på https://pcgtrade.se/policies/shipping-policy (6 dag i rad)
