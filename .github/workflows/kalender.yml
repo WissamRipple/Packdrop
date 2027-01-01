@@ -12,7 +12,13 @@ jobs:
     timeout-minutes: 5
     env: { TZ: Europe/Stockholm, GH_TOKEN: '${{ github.token }}' }
     steps:
-      - uses: actions/checkout@v4
+      # Inga färdiga byggblock från andra här. De slutar fungera med åren, och det här ska gå av sig självt.
+      - name: Hämta koden
+        env: { T: '${{ github.token }}' }
+        run: |
+          git init -q -b main .; git remote add origin "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY"
+          for i in 1 2 3; do git fetch -q --depth 1 origin "$GITHUB_SHA" && break; sleep 10; done
+          git checkout -q -B main FETCH_HEAD; command -v python >/dev/null || sudo ln -s "$(command -v python3)" /usr/local/bin/python
       - run: |
           git fetch -q --depth 1 origin data; git show FETCH_HEAD:forbok.json > /tmp/forbok.json
           node vakt/kalender.mjs /tmp/forbok.json docs/slapp

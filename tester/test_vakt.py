@@ -852,4 +852,42 @@ class Frakt(unittest.TestCase):
             self.assertEqual([s[0] for s in b["steg"]], sorted(s[0] for s in b["steg"]), namn)
 
 
+class SkoterSigSjalv(unittest.TestCase):
+    """Det som ska fungera även när ingen rör projektet."""
+    def test_nya_set(self):
+        import lar_set
+        import sortera
+        kanda = sortera.ENG + sortera.FLER + sortera.SERIER
+        s = lambda namn, dag="2027/05/21", serie="Mega Evolution": {"name": namn, "releaseDate": dag, "series": serie}
+        self.assertEqual(lar_set.nya([s("Crimson Harbor"), s("Delta Reign"), s("Mega Evolution Promos"), s("Mega Evolution"), s("Pitfall"), s("Old Timers", "2019/01/01"), s("Crimson Harbor")], kanda), ["Crimson Harbor"])
+        self.assertEqual(lar_set.nya([s(f"Silver Meadow {a}") for a in "ABCDEFGHIJ"], []), [])  # källan har gjort om sig
+
+    def test_nytt_set_jamfors_bara_med_sprak(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+        kod = ("import sys;sys.path.insert(0,'vakt');import pathlib,json;P=pathlib.Path;las=P.read_text;finns=P.exists\n"
+               "P.exists=lambda s:True if s.name=='nya_set.json' else finns(s)\nP.read_text=lambda s,*a,**k:json.dumps(['Crimson Harbor']) if s.name=='nya_set.json' else las(s,*a,**k)\n"
+               "import sortera;print(sortera.tolka('Crimson Harbor Booster Box')[2]=='',sortera.tolka('Crimson Harbor Booster Box (Engelsk)'))")
+        r = subprocess.run([sys.executable, "-c", kod], capture_output=True, text=True, cwd=Path(__file__).parent.parent)
+        self.assertIn("True ('Crimson Harbor', 'en', 'Crimson Harbor|en|box')", r.stdout, r.stderr)
+
+    def test_domanen(self):
+        import datetime
+        import skotsel
+        nu = datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc)
+        self.assertEqual(skotsel.dagar("state: active\nexpires:          2027-02-01\n", nu), 31)
+        self.assertIsNone(skotsel.dagar("domain not found", nu))
+
+    def test_historiken_gallras(self):
+        import historik
+        nu = 1830000000  # december 2027
+        priser = {"slut": ["a", "b", "pokemon", "", [["2026-01-01", 100], ["2026-06-01", 0]]], "gammal": ["a", "b", "pokemon", "", [["2024-01-01", 1], ["2025-01-01", 2], ["2027-01-01", 3]]], "ny": ["a", "b", "pokemon", "", [["2027-12-01", 0]]]}
+        fyllt = {"1": [(nu - 500 * 86400) * 1000], "2": [(nu - 5 * 86400) * 1000]}
+        historik.gallra(priser, fyllt, "2027-12-28", nu)
+        self.assertEqual(sorted(priser), ["gammal", "ny"])
+        self.assertEqual(priser["gammal"][4], [["2025-01-01", 2], ["2027-01-01", 3]])
+        self.assertEqual(list(fyllt), ["2"])
+
+
 if __name__ == "__main__": unittest.main()

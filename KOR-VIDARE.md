@@ -4,9 +4,19 @@ Allt som behövs för hemsidan, appen och vakten finns i det här projektet. Vem
 
 ## Det här sköter sig självt
 
-Vakten läser butikerna, tillbehören, förbokningarna och frakten med GitHub Actions. Hemsidan ligger på GitHub Pages. Ingen dator behöver vara på.
+Vakten läser butikerna, tillbehören, förbokningarna och frakten med GitHub Actions. Hemsidan ligger på GitHub Pages. Ingen dator behöver vara på, och ingen behöver logga in.
 
-- Står allt still länge kan GitHub pausa schemana. Gå till fliken **Actions**, välj jobbet och tryck **Enable workflow**.
+| Vad | Hur ofta | Om det går fel |
+|---|---|---|
+| Lager och priser | var tionde minut | En butik som slutar svara försvinner ur listan efter en timme. Svarar ingen på två dygn visas inget lager alls, hellre än gamla priser |
+| Förbokningar, automater, tillbehör | en eller två gånger i timmen | Startas om av sig självt |
+| Skötseln, `vakt/skotsel.py` | varje natt | Startar om det som stannat och kollar att hemsidan svarar och att domänen är betald |
+| Nya Pokémonset och en nybyggd hemsida | varje måndag | Blir något fel ligger den gamla kvar |
+| Temadagarna, `webb/dagar.js` | rätt dag varje år | |
+
+Behövs en människa skapar skötseln ett ärende som heter **Packtown behöver hjälp** under fliken **Issues**. GitHub mejlar då ägaren. Ärendet stängs av sig självt när allt fungerar igen.
+
+- Har schemana ändå stannat: gå till fliken **Actions**, välj **Sköt om Packtown** och tryck **Enable workflow** och **Run workflow**. Den slår på resten.
 - Byt inte namn på projektet eller kontot, gör det inte privat och ta inte bort grenarna. Appen och hemsidan hämtar sina listor härifrån.
 
 ## Ändra hemsidan
@@ -45,4 +55,16 @@ Blev något fel: öppna filen, tryck **History** och ta tillbaka den gamla versi
 
 ## Domänen
 
-packtown.se är köpt hos Hostup och pekar på GitHub Pages. Den måste förnyas varje år, annars slutar adressen att fungera.
+packtown.se är köpt hos Hostup och pekar på GitHub Pages. Den måste förnyas, annars slutar adressen att fungera. Skötseln säger till 45 dagar innan. Går den ändå ut fungerar allt annat, även appen: ta bort `docs/CNAME`, så ligger hemsidan på wissamripple.github.io/Packdrop.
+
+## Om ägaren inte kan sköta det
+
+Det här går inte att göra av sig självt. Någon ägaren litar på behöver komma åt:
+
+1. **GitHub.** Ägaren väljer en efterträdare under Settings, Account, Successor settings. Den personen kan då ta över projektet.
+2. **Hostup**, för att betala domänen.
+3. **Google-kontot** med Play Console och AdMob. Appen fungerar vidare hos alla som har den, men Google kräver en ny version ungefär en gång om året för att nya telefoner ska kunna hämta den.
+4. **Signeringsnyckeln** till appen. Utan den går det inte att ge ut en ny version. Den får aldrig läggas här.
+5. **Addrevenue**, där ersättningen från butikerna betalas ut.
+
+Skriv aldrig lösenord eller nycklar i projektet, för alla kan läsa det.

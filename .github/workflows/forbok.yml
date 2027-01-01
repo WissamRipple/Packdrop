@@ -6,17 +6,21 @@ on:
   push: { branches: [main], paths: ['vakt/forbok.py', '.github/workflows/forbok.yml'] }
 permissions: { contents: write }
 concurrency: { group: forbok }
+env: { PYTHONPATH: '${{ github.workspace }}/vakt/lib' }  # biblioteken ligger med i projektet
 jobs:
   forbok:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
+      # Inga färdiga byggblock från andra här. De slutar fungera med åren, och det här ska gå av sig självt.
+      - name: Hämta koden
+        env: { T: '${{ github.token }}' }
+        run: |
+          git init -q -b main .; git remote add origin "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY"
+          for i in 1 2 3; do git fetch -q --depth 1 origin "$GITHUB_SHA" && break; sleep 10; done
+          git checkout -q -B main FETCH_HEAD; command -v python >/dev/null || sudo ln -s "$(command -v python3)" /usr/local/bin/python
       - run: |
           set -o pipefail
-          pip install -q beautifulsoup4==4.13.4
           if git fetch -q --depth 1 origin forbok; then git worktree add -q -B forbok ut FETCH_HEAD; else git worktree add -q --orphan -b forbok ut; fi
           git fetch -q --depth 1 origin data && git show FETCH_HEAD:forbokkolla.json > /tmp/kolla.json 2>/dev/null || echo '[]' > /tmp/kolla.json
           python -u vakt/forbok.py ut /tmp/kolla.json 2>&1 | tee ut/logg.txt

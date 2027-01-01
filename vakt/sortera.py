@@ -2,7 +2,8 @@
 
 Hellre osäker än fel. Allt i namnet som inte känns igen måste vara lika hos båda butikerna för att varorna ska räknas som samma.
 """
-import re, unicodedata
+import json, re, unicodedata
+from pathlib import Path
 from statistics import median
 
 # Bara på engelska. Står inget språk i namnet är de engelska.
@@ -15,6 +16,10 @@ FLER = """30th Celebration|Black Bolt|White Flare|151|First Partner|Storm Emeral
 Heat Wave Arena|Terastal Festival|Super Electric Breaker|Paradise Dragona|Stellar Miracle|Night Wanderer|Mask of Change|Crimson Haze|Cyber Judge|Wild Force|Shiny Treasure|Future Flash|Ancient Roar|Raging Surf
 Ruler of the Black Flame|Snow Hazard|Clay Burst|Triplet Beat|VSTAR Universe|Paradigm Trigger|Incandescent Arcana|Lost Abyss|Dark Phantasma|Space Juggler|Time Gazer|Battle Region|Star Birth|VMAX Climax|Eevee Heroes
 Terastal Grand Gathering|Gem Pack|Dark Crystal Blazing|Stellar Crystal|Chasing Glory Together|Blade Awakening|Brilliant Fantasy|Triple Beat|Fearless Terastal""".replace("\n", "|").split("|")
+# Nya set lär sig Packtown själv, se lar_set.py. De räknas som FLER: språket måste stå i namnet innan priserna jämförs. Hellre osäker än fel.
+NYA = Path(__file__).with_name("nya_set.json")
+if NYA.exists():
+    FLER += [n for n in json.loads(NYA.read_text("utf-8")) if n not in ENG + FLER]
 SERIER = ["Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon"]  # också namnet på seriens första set
 KODER = {"me02": "Phantasmal Flames", "me2.5": "Ascended Heroes", "me025": "Ascended Heroes", "me03": "Perfect Order", "me04": "Chaos Rising", "me05": "Pitch Black", "me06": "Delta Reign",
          "sv02": "Paldea Evolved", "sv03": "Obsidian Flames", "sv04": "Paradox Rift", "sv4.5": "Paldean Fates", "sv05": "Temporal Forces", "sv06": "Twilight Masquerade", "sv6.5": "Shrouded Fable",

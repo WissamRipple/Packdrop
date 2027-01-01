@@ -96,7 +96,9 @@ const gruppera=lista=>{
   return{P,viaUrl,viaNyckel}};
 // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
 const arFynd=p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88;
-const rakna=()=>{({P,viaUrl,viaNyckel}=gruppera(varor.filter(v=>mitt(v)&&(L.nat!==false&&v.nat||iNarheten(v)))));fynd=P.filter(arFynd).sort((a,b)=>a.kr/a.mitt-b.kr/b.mitt);S=null;vagg=lagervagg=null};
+// Har ingen läst butikerna på två dygn visas inget lager. Gamla priser är värre än inga.
+const forGammalt=()=>!T.exempel&&!!L.kollat&&Date.now()-L.kollat>1728e5;
+const rakna=()=>{({P,viaUrl,viaNyckel}=gruppera((forGammalt()?[]:varor).filter(v=>mitt(v)&&(L.nat!==false&&v.nat||iNarheten(v)))));fynd=P.filter(arFynd).sort((a,b)=>a.kr/a.mitt-b.kr/b.mitt);S=null;vagg=lagervagg=null};
 
 // ---- Sök: allt som finns i lager, även kortspel man inte följer. Samma regler som på packtown.se. ----
 let S=null,ORDBOK=null,sokFran='',andra=[],andraFil='',andraTid=0,andraFel=0,andraHamtar=false;
@@ -210,7 +212,7 @@ const ritaVagg=()=>{const mina=(L.typer||'').split(',').filter(Boolean),h=$('vag
 const merVagg=()=>{if(!vagg)return;const f=vaggVisat;vaggVisat+=24;for(const p of vagg.slice(f,vaggVisat))vaggkort(p,$('vagg'));$('mervagg').hidden=vagg.length<=vaggVisat};
 
 const drops=()=>{const mina=(L.typer||'').split(',').filter(Boolean),bara=L.jaktBara&&L.jakt.length,ut=[];
-  for(const x of L.larm)for(const v of x.varor)if(!mitt(v))continue;else if(jagad(v)||!bara&&(!mina.length||mina.includes(v.typ)))ut.push({v,x,status:status(v,x)});return ut};
+  for(const x of forGammalt()?[]:L.larm)for(const v of x.varor)if(!mitt(v))continue;else if(jagad(v)||!bara&&(!mina.length||mina.includes(v.typ)))ut.push({v,x,status:status(v,x)});return ut};
 const lappar=(d,far)=>{if(d.x.forbok)el('i','Förbokning',far,'lapp gul').style.fontStyle='normal';if(jagad(d.v))el('i','Du jagar den',far,'lapp rod').style.fontStyle='normal';if(d.status)el('i',d.status==='kvar'?'Finns kvar':'Slut nu',far,'lapp '+(d.status==='kvar'?'gul':'slut')).style.fontStyle='normal'};
 const ritaDrops=()=>{
   const alla=drops(),s=$('senast');s.textContent='';
@@ -237,7 +239,7 @@ const ritaDrops=()=>{
   if(allaDrops)for(const x of resten.slice(0,60)){const a=el('button','',u,'vara'+(x.status==='slut'?' borta':''));bildruta(x.v.bild?x.v:vid(x)||x.v,a);const m=el('div','',a);el('b',x.v.namn,m);el('span',[spelord(x.v),x.x.butik,nar(x.x.tid)].filter(Boolean).join(', '),m);lappar(x,m);
     el('div',x.v.pris||'',el('div','',a,'hoger'),'siffra');a.onclick=()=>visaBlad(vid(x),x)}
   $('nyversion').hidden=!L.nyVersion;ritaHyllor();
-  const k=$('kollat'),n=new Set((L.butiker||[]).map(b=>kedja(b.namn))).size;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):T.webb?'Hämtar lagret från butikerna':'Ingen kontakt med butikerna, försöker igen');
+  const k=$('kollat'),n=new Set((L.butiker||[]).map(b=>kedja(b.namn))).size;k.textContent='';if(n){el('b',st(n,'butik','butiker'),k);k.append(' ')}if(forGammalt()){k.textContent=`Butikerna har inte gått att läsa sedan ${new Date(L.kollat).toLocaleDateString('sv-SE',{day:'numeric',month:'long'})}. Därför visas inget lager just nu.`}else k.append(T.exempel?'Exempel, inte riktiga larm':L.kollat?(n===1?'kollad ':'kollade ')+nar(L.kollat):T.webb?'Hämtar lagret från butikerna':'Ingen kontakt med butikerna, försöker igen');
   $('puls').classList.toggle('gammal',!L.kollat||Date.now()-L.kollat>54e5);
 };
 

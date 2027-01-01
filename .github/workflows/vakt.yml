@@ -5,15 +5,19 @@ on:
   push: { branches: [main], paths: ['vakt/**', '.github/workflows/vakt.yml'] }
 permissions: { contents: write, id-token: write, actions: write }  # id-token: för direktnotiserna, se vakt/notis.py
 concurrency: { group: vakt }
+env: { PYTHONPATH: '${{ github.workspace }}/vakt/lib' }  # biblioteken ligger med i projektet
 jobs:
   vakt:
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
-      - run: pip install -q beautifulsoup4==4.13.4
+      # Inga färdiga byggblock från andra här. De slutar fungera med åren, och det här ska gå av sig självt.
+      - name: Hämta koden
+        env: { T: '${{ github.token }}' }
+        run: |
+          git init -q -b main .; git remote add origin "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY"
+          for i in 1 2 3; do git fetch -q --depth 1 origin "$GITHUB_SHA" && break; sleep 10; done
+          git checkout -q -B main FETCH_HEAD; command -v python >/dev/null || sudo ln -s "$(command -v python3)" /usr/local/bin/python
       - name: Hämta förra läget
         run: |
           if git fetch -q --depth 1 origin data; then git worktree add -q -B data data origin/data

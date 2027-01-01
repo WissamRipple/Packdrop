@@ -6,14 +6,19 @@ on:
   push: { branches: [main], paths: ['docs/**', 'tester/lankar.py', '.github/workflows/lankar.yml'] }
 permissions: { contents: write }
 concurrency: { group: lankar, cancel-in-progress: true }
+env: { PYTHONPATH: '${{ github.workspace }}/vakt/lib' }  # biblioteken ligger med i projektet
 jobs:
   lankar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
+      # Inga färdiga byggblock från andra här. De slutar fungera med åren, och det här ska gå av sig självt.
+      - name: Hämta koden
+        env: { T: '${{ github.token }}' }
+        run: |
+          git init -q -b main .; git remote add origin "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY"
+          for i in 1 2 3; do git fetch -q --depth 1 origin "$GITHUB_SHA" && break; sleep 10; done
+          git checkout -q -B main FETCH_HEAD; command -v python >/dev/null || sudo ln -s "$(command -v python3)" /usr/local/bin/python
       - name: Förra resultatet
         run: mkdir -p ut && (git fetch -q --depth 1 origin lankar && git show FETCH_HEAD:lankar.json > ut/lankar.json) || rm -f ut/lankar.json
       - name: Vänta in hemsidan

@@ -74,6 +74,7 @@ const ladda=async()=>{if(hamtar)return;hamtar=true;fel=false;try{const s=await H
 const rita=()=>{const r=H?.rot();if(!r)return;if(!document.getElementById('fbokcss')){const s=el('style',CSS,document.head);s.id='fbokcss'}
   r.textContent='';r.className='fbok';
   if(!D){const t=el('div','',r,'ftom');if(fel){el('b','Förhandsbokningarna gick inte att hämta.',t);el('p','Kontrollera att du är uppkopplad och försök igen.',t);const b=el('button','Försök igen',t);b.type='button';b.onclick=()=>{fel=false;rita();ladda()}}else el('b','Hämtar förhandsbokningarna.',t);return}
+  if(D.kollat&&Date.now()-D.kollat>1728e5){const t=el('div','',r,'ftom');el('b','Butikerna har inte gått att läsa på ett tag.',t);el('p','Förbokningarna kommer tillbaka av sig själva när det fungerar igen.',t);return}
   if(H.ett)spel=H.ett;let l=urval();const antal=b=>alla().filter(v=>v.boka===b).length;
   const val=el('div','',r,'fval');for(const[b,t]of[[1,'Går att boka nu'],[0,'Kommer snart']]){const k=el('button',t,val);k.type='button';k.setAttribute('aria-pressed',boka===b);el('small',st(antal(b),'vara','varor'),k);k.onclick=()=>{boka=b;butik='';if(spel&&!urval().some(v=>v.spel===spel))spel='';rita()}}
   const n=new Map();for(const v of l)n.set(v.spel,(n.get(v.spel)||0)+1);if(spel&&!n.has(spel))spel='';
