@@ -131,13 +131,14 @@ try{
   const t0=Date.now();let svar='';const kom=klar&&await until(async()=>{try{svar=x('python3',['vakt/notis.py','--prov','Mora'],{encoding:'utf8',stdio:'pipe'}).trim()}catch(e){svar=String(e.stderr).slice(-600)}await sleep(12000);return antal()>fore},150000);
   logg.push(`${kom?'OK   ':'OBS  '}riktig direktnotis via Google (prenumererar: ${!!klar}, sändning: ${svar}, ${Math.round((Date.now()-t0)/1000)} s)`);console.log(logg.at(-1));writeFileSync('bilder/prov.txt',logg.join('\n'));
   if(!kom)writeFileSync('bilder/push.txt',adb('logcat','-d').split('\n').filter(l=>/packtown|firebase|GCM|FCM/i.test(l)).slice(-120).join('\n'));
+  // Prislarmen sätts här, för när provet blir root bryts kopplingen till sidan.
+  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2500);await js("Telefon.valjJakt(JSON.stringify(['prov etb <1500','prov booster box <1500']))");await sleep(1500);adb('shell','input','keyevent','HOME');await sleep(1500);
   // Låtsas att servern väcker telefonen, med appen i bakgrunden. Bara systemet får göra det, därför root.
   const innan=antal();adb('root');await sleep(4000);adb('wait-for-device');adb('shell','input','keyevent','HOME');await sleep(1500);
   adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov1','--es','nytt','1');
   ok(await until(()=>antal()>innan,20000),'servern kan väcka appen');await sleep(5000);
   ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
   // Prislarmet: fem påhittade sänkningar på grenen prov, bara den första ska plinga. De andra är för dyra, redan billigare någonstans, i fel spel eller i fel stad.
-  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2500);await js("Telefon.valjJakt(JSON.stringify(['prov etb <1500','prov booster box <1500']))");await sleep(1500);adb('shell','input','keyevent','HOME');await sleep(1500);
   adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov2','--es','pris','1','--es','sha','0a59de4e0b813789d9390dc5e18664df9695ecf9');
   const prisnot=()=>[...new Set([...adb('shell','dumpsys','notification','--noredact').matchAll(/android\.title=String \((Prislarm[^)]*)\)/g)].map(m=>m[1].replace(/\s/g,' ')))];
   ok(await until(()=>prisnot().length,25000),'prislarmet plingar: '+prisnot());await sleep(2500);ok(prisnot().length===1&&prisnot()[0]==='Prislarm: nu 1 450 kr','bara den sänkning man väntar på larmar');
