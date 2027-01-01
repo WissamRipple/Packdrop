@@ -23,6 +23,9 @@ final class Jakt {
 
     private Jakt() { }
 
+    /** Har jakten ett högsta pris? */
+    static boolean harTak(String jakt) { return TAK.matcher(jakt).matches(); }
+
     static String medAlias(String n) {
         StringBuilder s = new StringBuilder(n);
         for (int i = 0; i < ALIAS.length; i++) if (MONSTER[i].matcher(n).find()) s.append(' ').append(ALIAS[i][1]);
@@ -34,7 +37,7 @@ final class Jakt {
         String vad = jakt;
         if (m.matches()) {
             vad = m.group(1);
-            String kr = pris.replaceAll("\\D", "");
+            String kr = pris.replaceAll("[.,]\\d{1,2}(?!\\d)", "").replaceAll("\\D", "");  // ören räknas inte
             // Utan känt pris larmar vi hellre en gång för mycket.
             if (!kr.isEmpty() && kr.length() < 10 && Long.parseLong(kr) > Long.parseLong(m.group(2))) return false;
         }

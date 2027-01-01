@@ -20,7 +20,11 @@ public class Push extends FirebaseMessagingService {
             String sha = m.getData().get("sha");
             boolean finns = sha != null && sha.matches("[0-9a-f]{40}") && BuildConfig.DATA_URL.endsWith("/data/");
             if (m.getData().containsKey("tips")) Spana.notiser(getApplicationContext(), finns ? BuildConfig.TIPS_URL.replaceFirst("tips/$", sha + "/") : BuildConfig.TIPS_URL);
-            else Larm.synka(getApplicationContext(), true, finns ? BuildConfig.DATA_URL.replaceFirst("data/$", sha + "/") : BuildConfig.DATA_URL);
+            else {
+                String kalla = finns ? BuildConfig.DATA_URL.replaceFirst("data/$", sha + "/") : BuildConfig.DATA_URL;
+                if (m.getData().containsKey("pris")) Prislarm.synka(getApplicationContext(), kalla);
+                else Larm.synka(getApplicationContext(), true, kalla);
+            }
         } catch (Exception e) {
             Log.w("Packtown", "Kunde inte hämta larm, kollen var femtonde minut tar det", e);
         }
@@ -39,6 +43,7 @@ public class Push extends FirebaseMessagingService {
         }
         for (String s : Larm.spel(c).split(",")) if (!s.equals("pokemon")) vill.add("spel-" + s);
         if (Spana.pa(c)) vill.add(amne(Larm.stad(c)).replaceFirst("^stad-", "tips-"));
+        if (Prislarm.pa(c)) vill.add("pris");
         for (String a : vill) if (!har(c).contains(a)) FirebaseMessaging.getInstance().subscribeToTopic(a).addOnSuccessListener(v -> minns(c, a, true)).addOnFailureListener(e -> Log.w("Packtown", "Direktnotiser kunde inte slås på", e));
         for (String a : har(c)) if (!vill.contains(a)) FirebaseMessaging.getInstance().unsubscribeFromTopic(a).addOnSuccessListener(v -> minns(c, a, false));
     }

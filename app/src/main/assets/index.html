@@ -373,7 +373,7 @@ const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
 const passar=(namn,ord)=>{const n=medAlias(enkel(namn));return enkel(ord).trim().split(/\s+/).every(o=>n.includes(o))};
-const krFor=v=>v.kr||+String(v.pris||'').replace(/\D/g,'')||0;
+const krFor=v=>v.kr||+String(v.pris||'').replace(/[.,]\d{1,2}(?!\d)/,'').replace(/\D/g,'')||0;
 // En jakt är ord, "@set" eller "=exakt vara", med eller utan högsta pris: "prismatic <1500"
 const delaJakt=j=>{const m=/^(.*?)\s*<\s*(\d+)$/.exec(j);return m?{vad:m[1],tak:+m[2]}:{vad:j,tak:0}};
 const jagarV=(v,j)=>{const{vad,tak}=delaJakt(j),kr=krFor(v);if(tak&&kr>tak)return false;
@@ -538,10 +538,10 @@ const settkort=(s,far,i)=>{const[a,b,l,c]=PAKET[i%4],k=el('button','',far,'sett'
   const vikt=p=>(p.typ==='booster'?100:p.typ==='etb'?50:0)+p.butiker;foto(s.p.sort((a,b)=>vikt(b)-vikt(a))[0]||{set:s.namn},el('div','',k,'yta'));el('b',s.namn,k);el('span',`${st(s.antal,'vara','varor')}, från ${kronor(s.kr)}`,k);k.onclick=visaLager({set:s.namn,ordning:'butiker'})};
 
 // Det man jagar: först det som finns, sedan det vi håller utkik efter. Namn och bild sparas när man trycker på hjärtat.
-const ritaJagade=()=>{const f=$('jagade'),upp=f.querySelector('.rad2')?.scrollLeft||0;f.textContent='';if(!L.jakt.length)return;const m=minne('mina')||{},alla=allvar().filter(p=>p.alla.some(jagad)),egna=new Map();
-  for(const j of L.jakt)egna.set(delaJakt(j).vad,1);const egen=p=>egna.has(jaktord(p.v))||p.nyckel&&egna.has('='+p.nyckel);alla.sort((a,b)=>egen(b)-egen(a)||b.butiker-a.butiker);
+const ritaJagade=()=>{const f=$('jagade'),upp=f.querySelector('.rad2')?.scrollLeft||0;f.textContent='';if(!L.jakt.length)return;const m=minne('mina')||{},egna=new Map(L.jakt.map(j=>[delaJakt(j).vad,delaJakt(j).tak])),egen=p=>egna.has(jaktord(p.v))||!!p.nyckel&&egna.has('='+p.nyckel),alla=allvar().filter(p=>p.alla.some(jagad)||egen(p)),tak=p=>egna.get(jaktord(p.v))||p.nyckel&&egna.get('='+p.nyckel)||0;
+  const under=p=>tak(p)>0&&p.kr>0&&p.kr<=tak(p);alla.sort((a,b)=>under(b)-under(a)||egen(b)-egen(a)||b.butiker-a.butiker);
   const borta=varor.length?L.jakt.map(j=>delaJakt(j).vad).filter(vad=>vad[0]==='='&&!alla.some(p=>p.nyckel===vad.slice(1))):[];if(!alla.length&&!borta.length)return;
-  const r=hyllrad(f,'Du jagar',alla.length?st(alla.length,'vara','varor')+' i lager nu':'Inget i lager just nu, vi håller utkik',alla.length?alla:[],null,p=>{const forr=m[jaktord(p.v)]?.kr;return forr&&p.kr<forr?{lapp:'−'+kronor(forr-p.kr),rod:true,under:'Billigare än när du sparade'}:arFynd(p)?{lapp:spar(p),rod:true}:{}})||(rubrik(f,'Du jagar','Inget i lager just nu, vi håller utkik'),el('div','',f,'rad2'));
+  const r=hyllrad(f,'Du jagar',alla.length?st(alla.length,'vara','varor')+' i lager nu':'Inget i lager just nu, vi håller utkik',alla.length?alla:[],null,p=>{const forr=m[jaktord(p.v)]?.kr;if(under(p))return{lapp:'Under ditt pris',rod:true,under:'Du valde högst '+kronor(tak(p))};if(tak(p))return{under:'Larm på '+kronor(tak(p))};return forr&&p.kr<forr?{lapp:'−'+kronor(forr-p.kr),rod:true,under:'Billigare än när du sparade'}:arFynd(p)?{lapp:spar(p),rod:true}:{}})||(rubrik(f,'Du jagar','Inget i lager just nu, vi håller utkik'),el('div','',f,'rad2'));
   el('button','Dela listan',f.querySelector('.rhuvud'),'lank').onclick=delaLista;
   for(const vad of borta){const n=vad.slice(1),x=m[vad]||{},v={namn:x.namn||jaktnamn(vad),bild:x.bild||'',set:n.split('|')[0],typ:x.typ||'',spel:x.spel||'pokemon',nyckel:n};kortet({...v,alla:[],butiker:0,kr:0,v},r,{lapp:'Inte i lager',slut:true,pris:'',under:'Vi håller utkik',visa:()=>till('jakt')})}r.scrollLeft=upp};
 const ritaHyllor=()=>{
@@ -776,7 +776,7 @@ const visaBlad=(p,d)=>{oppen=[p,d];const v=d?d.v:p.v,b=$('blad');b.textContent='
   const topp=el('div','',b,'topp gulyta');bildruta(d&&d.v.bild?d.v:p||v,topp);const x=el('button','×',b,'bort stang');x.setAttribute('aria-label','Stäng');x.onclick=stang;
   const o=el('div','',topp);el('h2',d?v.namn:p.namn,o).id='bladnamn';el('p',[v.spel==='ovriga'?'':vadnamn(v.spel),SPRAK[v.sprak],p?.fler?p.fler+' varianter':'',p&&p.butiker>1?p.butiker+' butiker':''].filter(Boolean).join(', '),o);
   const slut=d?.status==='slut',visas=slut&&p?p.v:v;
-  if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+kedja(visas.butik)+(visas.nat===false&&visas.hus?', i hyllan':''),pris);const kt=el('div','',k,'ktill');lank(el('a','Till butiken',kt,'knapp'),visas.url);if(visas.annons)el('small','Annonslänk',kt);KOD.las(L.butiker);KOD.ruta(visas.butik,b);if(p&&visas.url===p.v.url)PRIS.ruta(p,b)}
+  if(!slut||p){const k=el('div','',b,'kopa'),pris=el('div','',k);el('div',visas.pris||'Se priset hos butiken',pris,'siffra');el('span',(p&&p.kr&&krFor(visas)<=p.kr&&p.butiker>1?'Billigast hos ':'Hos ')+kedja(visas.butik)+(visas.nat===false&&visas.hus?', i hyllan':''),pris);const kt=el('div','',k,'ktill');lank(el('a','Till butiken',kt,'knapp'),visas.url);if(visas.annons)el('small','Annonslänk',kt);KOD.las(L.butiker);KOD.ruta(visas.butik,b);if(p&&visas.url===p.v.url)PRIS.ruta(p,b);if(p&&p.kr&&!SORT[v.spel]){const ord=jaktord(p.v),tak=takFor(ord);PRISLARM.ruta({pris:p.kr,tak,satt:n=>{sattTak(ord,p.v,n,p);visaBlad(p,d)},bort:()=>{sattTak(ord,p.v,0,p);visaBlad(p,d)},text:T.webb?'Här ser du det nästa gång du öppnar Packtown. Appen för Android säger till direkt.':'Telefonen plingar när någon butik går under priset. Bara du vet vad du väntar på.'},b)}}
   if(d){const i=el('p','',b,'hjalp');lappar(d,i);i.append(slut?`Slut hos ${d.x.butik} igen. ${p?'Här är den billigaste som finns.':T.webb?'':'Jaga den, så säger vi till nästa gång.'}`:`${d.x.rubrik} ${nar(d.x.tid)}`)}
   const vad=jaktord(v),pa=L.jakt.some(j=>delaJakt(j).vad===vad),val=el('div','',b,'val');
   if(p?.alla.some(w=>w.nat!==false&&w.kr))korgval(p,val);
@@ -798,13 +798,18 @@ const sparaJakt=l=>T.valjJakt(JSON.stringify(l.slice(-60)));
 const laggTill=(vad,v)=>{vad=vad.trim().replace(/\s+/g,' ').replace(/</g,'');if(!vad||L.jakt.some(j=>enkel(delaJakt(j).vad)===enkel(vad)))return;const g=v?.spel||'pokemon',nytt=v&&!L.spelen.includes(g),utan=v?.nat&&L.nat===false&&!iNarheten(v);sparaJakt([...L.jakt,vad]);if(v){const m=minne('mina')||{};m[vad]={namn:v.namn,bild:v.bild||'',kr:krFor(v),typ:v.typ||'',spel:g,...v.url?{id:hemsideid(v.jfr?v.nyckel:v.url)}:{}};minne('mina',Object.fromEntries(Object.entries(m).slice(-120)))}
   // Utan kortspelet bland ens egna skulle det aldrig larma.
   if(nytt)T.valjSpel(Object.keys(SPEL).filter(k=>k===g||L.spelen.includes(k)).join(','));L=las();sagTill('Du jagar '+jaktnamn(vad),T.webb?'Den ligger under Min jakt och överst när den finns i lager.':utan?'Slå på Nätbutiker under Min jakt, annars larmar den inte.':nytt?`Du följer ${SPEL[g]} nu också. Det plingar när den fylls på.`:'Det plingar när den fylls på.')};
+const takFor=vad=>{const j=L.jakt.find(j=>delaJakt(j).vad===vad);return j?delaJakt(j).tak:0};
+// Prislarmet är en jakt med ett högsta pris. Tar man bort priset ligger jakten kvar.
+const sattTak=(vad,v,tak,p)=>{if(!harHjarta(vad))laggTill(vad,v);sparaJakt(L.jakt.map(j=>delaJakt(j).vad===vad?vad+(tak?' <'+tak:''):j));L=las();nyaHjartan();
+  if(!tak)sagTill('Prislarmet är borta','Du jagar varan fortfarande.');else sagTill('Prislarm på '+kronor(tak),T.webb?'Du ser det överst när priset gått ner.':L.nat===false&&p?.alla.every(w=>w.nat&&!iNarheten(w))?'Slå på Nätbutiker under Min jakt, annars larmar den inte.':L.notiser===false?'Slå på notiser för Packtown, annars hörs den inte.':'Det plingar när den blir så billig.')};
 const slappJakt=vad=>{sparaJakt(L.jakt.filter(j=>delaJakt(j).vad!==vad));L=las()};
 // Minst ett kortspel måste vara valt. Pokémon står först, sedan i samma ordning som i listan.
 const ritaSpelval=far=>{const x=far.scrollLeft;far.textContent='';for(const k in SPEL){const pa=L.spelen.includes(k);chip(far,SPEL[k],pa,()=>{const ny=pa?L.spelen.filter(x=>x!==k):Object.keys(SPEL).filter(x=>x===k||L.spelen.includes(x));if(ny.length)T.valjSpel(ny.join(','));else sagTill('Minst ett kortspel','Välj ett annat först, så kan du ta bort det här.')})}far.scrollLeft=x};
 const ritaJakt=()=>{
   const j=$('jakter');j.textContent='';
   for(const hel of L.jakt){const{vad,tak}=delaJakt(hel),rad=el('div','',j,'jakt'),n=P.filter(p=>p.alla.some(v=>jagarV(v,hel))),b=el('button','',rad),kr=n.map(p=>Math.min(...p.alla.filter(v=>jagarV(v,hel)).map(v=>v.kr||1e9))).sort((a,b)=>a-b)[0];
-    el('b',jaktnamn(vad),b);el('span',n.length?`${st(n.length,'vara','varor')} i lager${kr<1e9?', från '+kronor(kr):''}`:'Inget i lager, vi vaktar',b,n.length?'finns':'');
+    el('b',jaktnamn(vad),b);const dyr=tak&&!n.length?P.filter(p=>p.kr&&p.alla.some(v=>jagarV(v,vad))).map(p=>p.kr).sort((a,b)=>a-b)[0]:0;
+    el('span',n.length?`${tak?'Under ditt pris nu':st(n.length,'vara','varor')+' i lager'}${kr<1e9?', från '+kronor(kr):''}`:dyr?`Från ${kronor(dyr)} nu, vi vaktar priset`:'Inget i lager, vi vaktar',b,n.length?'finns':'');
     b.onclick=()=>vad[0]==='='&&n.length?visaBlad(n[0]):visaLager(vad[0]==='@'?{set:vad.slice(1)}:{ord:vad[0]==='='?'':vad})();
     const x=el('button','×',rad,'bort');x.setAttribute('aria-label','Sluta jaga '+jaktnamn(vad));x.onclick=()=>slappJakt(vad);
     const f=el('label','Högst',rad,'tak'),i=el('input','',f);i.inputMode='numeric';i.placeholder='valfritt';i.value=tak||'';i.maxLength=6;f.append('kr');i.onchange=()=>{const k=+i.value.replace(/\D/g,'');sparaJakt(L.jakt.map(o=>o===hel?vad+(k?' <'+k:''):o))}}

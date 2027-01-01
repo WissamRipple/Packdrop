@@ -300,7 +300,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void valjJakt(String json) {
-            Larm.minne(MainActivity.this).edit().putString("jakt", json).apply();
+            Prislarm.valj(getApplicationContext(), json);
             rita();
         }
 

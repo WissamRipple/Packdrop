@@ -1,7 +1,7 @@
 import json, sys, time, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "vakt"))
-import besked, flode, historik, sortera, spel, tillbehor, tips, vakt
+import besked, flode, historik, sankt, sortera, spel, tillbehor, tips, vakt
 
 B = {b["id"]: b for b in json.loads((Path(vakt.__file__).with_name("butiker.json")).read_text("utf-8"))}
 
@@ -721,6 +721,42 @@ class Sortera(unittest.TestCase):
         v = lambda butik, kr: {"namn": "Delta Reign Booster Pack", "butik": butik, "kr": kr}
         self.assertEqual([x.get("jfr") for x in sortera.marke([v("A", 79), v("B", 89), v("C", 999)])], [1, 1, None])
         self.assertEqual([x.get("jfr") for x in sortera.marke([v("A", 79), v("A", 89)])], [None, None])
+
+
+class Prislarm(unittest.TestCase):
+    def v(self, kr, url="a", butik="A", nyckel="X|en|etb", jfr=1, nat=True):
+        return {"url": url, "butik": butik, "namn": "X ETB", "kr": kr, "nyckel": nyckel, "nat": nat, "stader": [], **({"jfr": 1} if jfr else {})}
+
+    def kor(self, *rundor, svarade=("A", "B", "C")):
+        m = {}
+        for i, (a, b) in enumerate(zip(rundor, rundor[1:])):
+            m = sankt.ny_lista(a, b, m, set(svarade), 1e9 + i * 600)
+        return m
+
+    def test_tva_kollar_i_rad(self):
+        self.assertEqual(self.kor([self.v(1000)], [self.v(800)])["sankt"], [])
+        m = self.kor([self.v(1000)], [self.v(800)], [self.v(800)])
+        self.assertEqual([(s["kr"], s["innan"]) for s in m["sankt"]], [(800, 1000)])
+        self.assertEqual(self.kor([self.v(1000)], [self.v(800)], [self.v(1000)], [self.v(1000)])["sankt"], [])  # bara en tillfällig miss
+        self.assertEqual(self.kor([self.v(1000)], [self.v(800)], [self.v(800)], svarade=())["sankt"], [])  # butiken svarade inte, då är inget bekräftat
+
+    def test_fel_i_butiken(self):
+        self.assertEqual(self.kor([self.v(1000)], [self.v(100)], [self.v(100)])["sankt"], [])
+        andra = [self.v(1000, "b", "B"), self.v(1000, "c", "C")]
+        self.assertEqual(self.kor([self.v(1000), *andra], [self.v(400, jfr=0), *andra], [self.v(400, jfr=0), *andra])["sankt"], [])
+
+    def test_slutar_galla(self):
+        r = [self.v(1000)], [self.v(800)], [self.v(800)]
+        self.assertEqual(self.kor(*r, [])["sankt"], [])
+        self.assertEqual(self.kor(*r, [self.v(900)])["sankt"], [])
+        self.assertEqual(len(self.kor(*r, [self.v(800)], [self.v(800)])["sankt"]), 1)
+        self.assertEqual(self.kor(*r, [self.v(1000)], [self.v(800)], [self.v(800)])["sankt"], [])  # samma pris fram och tillbaka larmar en gång
+
+    def test_billigast_annars(self):
+        b = self.v(700, "b", "B")
+        self.assertEqual(self.kor([self.v(1000), b], [self.v(800), b], [self.v(800), b])["sankt"][0]["lagst"], 700)
+        bada = [self.v(800), self.v(800, "b", "B")]  # båda sänker samtidigt, då är ingen av dem gammal
+        self.assertNotIn("lagst", self.kor([self.v(1000), self.v(1000, "b", "B")], bada, bada)["sankt"][0])
 
 
 class Server(unittest.TestCase):

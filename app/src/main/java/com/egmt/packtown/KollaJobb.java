@@ -15,6 +15,11 @@ public class KollaJobb extends JobService {
                 Log.w("Packtown", "Kunde inte hämta larm, försöker igen nästa gång", e);
             }
             try {
+                Prislarm.synka(getApplicationContext(), BuildConfig.DATA_URL);
+            } catch (Exception e) {
+                Log.w("Packtown", "Kunde inte hämta priserna, försöker igen nästa gång", e);
+            }
+            try {
                 Spana.notiser(getApplicationContext(), BuildConfig.TIPS_URL);
             } catch (Exception e) {
                 Log.w("Packtown", "Kunde inte hämta tips, försöker igen nästa gång", e);

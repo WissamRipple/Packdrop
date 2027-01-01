@@ -292,7 +292,7 @@ final class Larm {
         }
     }
 
-    private static String hamta(String url) throws IOException { return new String(las(url), StandardCharsets.UTF_8); }
+    static String hamta(String url) throws IOException { return new String(las(url), StandardCharsets.UTF_8); }
 
     private static byte[] las(String url) throws IOException {
         HttpURLConnection k = (HttpURLConnection) new URL(url).openConnection();

@@ -46,6 +46,19 @@ def main(fore, nu, sha, ids=None):
     print(f"::warning::Direktnotisen gick inte iväg, apparna hittar larmet vid nästa koll: {fel}")
 
 
+def pris(fore, nu, sha):
+    """Väcker bara telefoner som har ett prislarm. Vilket pris de väntar på vet ingen annan än telefonen."""
+    las = lambda p: {(s["url"], s["tid"]) for s in json.loads(Path(p).read_text("utf-8"))["sankt"]} if Path(p).exists() else set()
+    nya = las(nu) - las(fore)
+    if not nya:
+        return print("Inga nya prissänkningar")
+    try:
+        server.vack_amnen(PUSH["projekt"], ["pris"], nyckel(), {"sha": sha, "pris": "1"})
+        print(f"Väckte prislarmen för {len(nya)} sänkningar")
+    except Exception as e:
+        print(f"::warning::Prislarmen väcktes inte, apparna hittar sänkningen vid nästa koll: {e}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "--prov":  # väcker bara telefoner i en viss stad, används av emulatorprovet
         try:
@@ -53,6 +66,8 @@ if __name__ == "__main__":
             print("skickat")
         except Exception as e:
             sys.exit(f"{e} {e.read()[:500] if hasattr(e, 'read') else ''}")
+    elif sys.argv[1] == "--pris":
+        pris(*sys.argv[2:5])
     elif sys.argv[1] == "--ids":
         main(None, sys.argv[3], sys.argv[4], set(sys.argv[2].split(",")))
     else:

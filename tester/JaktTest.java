@@ -25,6 +25,9 @@ public class JaktTest {
         ska(false, "=" + k, "Prismatic Evolutions Booster Bundle", s, "Prismatic Evolutions|en|bundle", "1 199 kr");
         ska(true, "pokemon", "Pokémon 151", "151", "", "");
         ska(false, " <100", n, s, k, "50 kr");
+        ska(true, "prismatic <1500", n, s, k, "1 468,99 kr");
+        ska(false, "prismatic <1468", n, s, k, "1 469 kr");
+        ska(true, "prismatic <600", n, s, k, "558,9 kr");
         ska(true, "30th upc", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");
         ska(true, "30th upc day", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");
         ska(false, "30th upc night", "30th Celebration: Espeon Ultra-Premium Collection - Pokemon", "", "", "999 kr");

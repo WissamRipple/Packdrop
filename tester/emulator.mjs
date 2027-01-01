@@ -130,6 +130,12 @@ try{
   adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov1','--es','nytt','1');
   ok(await until(()=>antal()>innan,20000),'servern kan väcka appen');await sleep(5000);
   ok(!adb('logcat','-d','-s','Packtown').includes('Kunde inte hämta larm'),'larmen hämtas när den väcks');
+  // Prislarmet: fem påhittade sänkningar på grenen prov, bara den första ska plinga. De andra är för dyra, redan billigare någonstans, i fel spel eller i fel stad.
+  adb('shell','am','start','-n',P+'/.MainActivity');await sleep(2500);await js("Telefon.valjJakt(JSON.stringify(['prov etb <1500','prov booster box <1500']))");await sleep(1500);adb('shell','input','keyevent','HOME');await sleep(1500);
+  adb('shell','am','broadcast','-a','com.google.android.c2dm.intent.RECEIVE','-n',P+'/com.google.firebase.iid.FirebaseInstanceIdReceiver','--es','google.message_id','prov2','--es','pris','1','--es','sha','0a59de4e0b813789d9390dc5e18664df9695ecf9');
+  const prisnot=()=>[...new Set([...adb('shell','dumpsys','notification','--noredact').matchAll(/android\.title=String \((Prislarm[^)]*)\)/g)].map(m=>m[1].replace(/\s/g,' ')))];
+  ok(await until(()=>prisnot().length,25000),'prislarmet plingar: '+prisnot());await sleep(2500);ok(prisnot().length===1&&prisnot()[0]==='Prislarm: nu 1 450 kr','bara den sänkning man väntar på larmar');
+  adb('shell','cmd','statusbar','expand-notifications');await sleep(2000);pic('3b-prislarm');adb('shell','cmd','statusbar','collapse');
   // Ett enstaka nätfel i telefonen är inget fel i appen. Två i rad är det.
   const tf=()=>adb('logcat','-d','-s','Packtown').split('\n'),fel=()=>tf().filter(l=>/Kunde inte hämta tips/.test(l)).length,f0=fel();let gick=!f0;
   if(f0){console.log(tf().slice(-25).join('\n').slice(0,2500));adb('shell','am','start','-n',P+'/.MainActivity');await sleep(15000);gick=fel()===f0}ok(gick,'tipsen hämtas');
