@@ -38,6 +38,13 @@ jobs:
           git add -A docs webb vakt/nya_set.json .github/puls.txt 2>/dev/null || git add -A docs webb .github/puls.txt
           git commit -qm "Veckans skötsel $(date +%F)"; git pull -q --rebase origin main; git push -q origin HEAD:main
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
+      - name: Säg till Bing och andra sökmotorer att sidorna är nya
+        continue-on-error: true
+        run: |
+          [ "$GITHUB_EVENT_NAME" != schedule ] || [ "$(date +%u)" = 1 ] || exit 0
+          sleep 120; N=f45f8bd1f6fca92a76839ce9f380dcfb
+          python -c "import re,json;print(json.dumps({'host':'packtown.se','key':'$N','urlList':re.findall('<loc>([^<]+)',open('docs/sitemap.xml').read())}))" > /tmp/adresser.json
+          curl -sS -o /dev/null -w 'IndexNow svarade %{http_code}\n' -H 'content-type: application/json; charset=utf-8' -d @/tmp/adresser.json https://api.indexnow.org/indexnow
       - name: Se efter att allt fungerar
         env: { PROV: '${{ inputs.prov }}' }
         run: python -u vakt/skotsel.py
