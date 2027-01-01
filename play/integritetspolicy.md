@@ -1,6 +1,6 @@
 # Integritetspolicy för Packtown
 
-Gäller från den 29 december 2026. Appen Packtown ges ut på Google Play av EGMT.
+Gäller från den 1 januari 2027. Appen Packtown ges ut på Google Play av EGMT.
 
 Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt telefonnummer. Vi säljer inga uppgifter.
 
@@ -8,7 +8,7 @@ Du behöver inget konto. Vi ber aldrig om ditt namn, din e-postadress eller ditt
 
 Vad du jagar, vilka varutyper du valt och dina andra inställningar sparas bara i din telefon. De försvinner när du tar bort appen.
 
-**Bilder i centreringsmätaren** tar eller väljer du själv. De räknas på i telefonen och skickas aldrig till oss eller någon annan. Tar du bilden i appen ligger den kvar i appens eget utrymme tills du tar nästa.
+**Kameran** används bara i centreringsmätaren, när du själv trycker på Ta bild av kortet och säger ja när telefonen frågar. Den stängs av när bilden är tagen eller när du lämnar kameran, och mikrofonen används aldrig. Bilden räknas på i telefonen. Den sparas inte i ditt bildgalleri och skickas aldrig till oss eller någon annan. Säger du nej kan du välja en bild som du redan har.
 
 **Ditt prislarm** sparas bara i telefonen. Alla telefoner hämtar samma lista med prissänkningar och jämför själva. Google får veta att telefonen har ett prislarm, så att den kan väckas, men inte vilken vara eller vilket pris det gäller.
 

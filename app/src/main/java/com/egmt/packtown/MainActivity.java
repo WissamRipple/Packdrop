@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.location.Location;
 import android.net.Uri;
@@ -19,6 +20,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -33,9 +35,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int PLATS = 2, EXAKT = 3, VALJ = 4, KAMERA = 5;
+    private static final int PLATS = 2, EXAKT = 3, VALJ = 4, KAMERA = 5, KAMERALOV = 6;
     private WebView web;
     private ValueCallback<Uri[]> bildsvar;
+    private PermissionRequest kamerafraga;
     private Annons annons;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -67,6 +70,12 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> svar, FileChooserParams p) { return valjBild(svar, p.isCaptureEnabled()); }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest f) { slappInKameran(f); }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest f) { if (f == kamerafraga) kamerafraga = null; }
         });
         web.addJavascriptInterface(new Brygga(), "Telefon");
         LinearLayout spalt = new LinearLayout(this);
@@ -107,7 +116,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] r) {
-        if (req == EXAKT) {
+        if (req == KAMERALOV) {
+            if (kamerafraga != null) slappInKameran(kamerafraga);
+        } else if (req == EXAKT) {
             if (Plats.exakt(this)) Plats.hamtaExakt(this, this::visaExakt);
             else sida("nyExakt", 0, 0, 0, Plats.far(this) ? "oexakt" : "nej");
         } else if (req != PLATS) rita();
@@ -115,7 +126,24 @@ public class MainActivity extends Activity {
         else visaPlats(null);
     }
 
-    /** Centreringsmätaren vill ha en bild, från kameran eller telefonens bildväljare. Ingen behörighet behövs för något av dem. */
+    private boolean farKamera() { return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED; }
+
+    /** Centreringsmätarens egen kamera. Den startar bara när man tryckt på Ta bild, och bilden stannar i telefonen. Aldrig mikrofonen. */
+    private void slappInKameran(PermissionRequest f) {
+        boolean baraBild = f.getResources().length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(f.getResources()[0]);
+        if (baraBild && farKamera()) {
+            kamerafraga = null;
+            f.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        } else if (!baraBild || f == kamerafraga) {
+            kamerafraga = null;
+            f.deny();
+        } else {
+            kamerafraga = f;
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, KAMERALOV);
+        }
+    }
+
+    /** Centreringsmätaren vill ha en bild ur telefonens bildväljare, eller från telefonens vanliga kamera. */
     @SuppressWarnings("deprecation")
     private boolean valjBild(ValueCallback<Uri[]> svar, boolean kamera) {
         if (bildsvar != null) bildsvar.onReceiveValue(null);
