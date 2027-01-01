@@ -82,7 +82,7 @@ const HUSLAGE=new Map(PLATSER.map(p=>[p[0]+'|'+p[1],[p[3],p[4]]]));
 // Var varan står i hyllan i närheten, närmaste butiken först.
 const husNara=v=>{const fran=utgang(),km=h=>{const p=HUSLAGE.get(v.butik+'|'+h);return fran&&p?avstand(fran,p):L.orter.some(o=>h===o||h.startsWith(o+' '))?0:1e9};return Object.keys(v.hus||{}).map(h=>[km(h),h]).filter(x=>x[0]<=45).sort((a,b)=>a[0]-b[0]).map(x=>husnamn(x[1]))};
 const jagad=v=>(L.jakt||[]).some(j=>jagarV(v,j));
-const till=f=>{hjartTid=0;flik=f;sokFran='';if(f==='drops')$('sokvara').value='';if(f==='lager'&&sokord().length){hamtaAndra();hamtaTill()}if(f==='tillbehor')hamtaTill();stang();rita();scrollTo(0,0);if(f==='nara'&&!plats&&T.harPlats?.())fragaPlats();if(f==='spana'){laddaButiker().then(()=>rita());T.hamtaTips?.()}};
+let matFran='drops';const till=f=>{hjartTid=0;if(f==='centrera'&&flik!==f)matFran=flik;flik=f;sokFran='';if(f==='drops')$('sokvara').value='';if(f==='lager'&&sokord().length){hamtaAndra();hamtaTill()}if(f==='tillbehor')hamtaTill();stang();rita();scrollTo(0,0);if(f==='nara'&&!plats&&T.harPlats?.())fragaPlats();if(f==='spana'){laddaButiker().then(()=>rita());T.hamtaTips?.()}};
 
 // ---- Samma vara i flera butiker blir en produkt. Butikerna paras ihop av vakt/sortera.py, aldrig på en gissning här. ----
 const SORT=window.TILLBEHOR?.SORTER||{},vadnamn=g=>SPEL[g]||SORT[g]||'';
@@ -127,7 +127,7 @@ const hamtaTill=()=>{if(!window.TILLBEHOR||tbHamtar||TB&&Date.now()-tbTid<18e5||
 const sokTill=ord=>{if(!TB)return{bas:[],bytt:'',vikt:new Map()};const s=S,o=ORDBOK;S=TB;ORDBOK=TBO;const r=sokEfter(ord);TBO=ORDBOK;S=s;ORDBOK=o;return r};
 const hitta=(f,sort)=>{if(sort!==undefined)tbsort=sort;flik=f;visat=tbvisat=48;if(f==='tillbehor')hamtaTill();else if(sokord().length)hamtaAndra();stang();rita();scrollTo(0,0)};
 // Kort eller tillbehör. När man söker står det hur många som träffar på varje sida.
-const ritaHittaval=(kort,till)=>{const r=$('hittaval');r.textContent='';for(const[f,text,n]of[['lager','Kort',kort],['tillbehor','Tillbehör',till]]){const b=el('button',text,r);if(n!==undefined)el('span',tusen(n),b);b.setAttribute('aria-pressed',(flik===f)+'');b.onclick=()=>hitta(f)}};
+const ritaHittaval=(kort,till)=>{const r=$('hittaval');r.textContent='';for(const[f,text,n]of[['lager','Kort',kort],['tillbehor','Tillbehör',till],...kort===undefined?[['centrera','Mät kort']]:[]]){const b=el('button',text,r);if(n!==undefined)el('span',tusen(n),b);b.setAttribute('aria-pressed',(flik===f)+'');b.onclick=()=>f==='centrera'?till('centrera'):hitta(f)}};
 const merTill=()=>{const f=tbvisat;tbvisat+=48;for(const p of tblista.slice(f,tbvisat))vaggkort(p,$('tbhylla'));$('mertill').hidden=tblista.length<=tbvisat};
 const ritaTill=()=>{hamtaTill();const ord=sokord(),soker=ord.length>0,{bas,bytt,vikt}=soker?sokTill(ord):{bas:TB||[]},finns=new Set(bas.map(p=>p.spel)),c=$('tbsorter');if(soker&&TB&&!finns.has(tbsort))tbsort='';
   ritaHittaval(soker?sokEfter(ord).bas.length:undefined,soker&&TB?bas.length:undefined);
@@ -411,7 +411,8 @@ const delaLista=()=>{const b=oppnaBlad('Dela din önskelista','Den som får län
   LISTA.ruta(r,{saker:onskesaker().map(x=>({...x,bild:f=>foto({...(x.visa||{}),set:x.set},f)})),dela:d=>T.dela(d.text+' '+d.url)})};
 // Automater: samma lista och karta som på hemsidan. Utan din plats räknas avståndet från orten du valt.
 // Mätaren ritas bara en gång, så att en mätning ligger kvar när något annat på sidan ändras.
-const ritaCentrera=()=>{if(!$('centrera').firstChild)CENTRERA.starta({rot:()=>$('centrera'),upp:()=>scrollTo(0,0)})};
+$('matrad').firstChild.innerHTML=CENTRERA.TECKNING;$('matrad').onclick=()=>till('centrera');
+const ritaCentrera=()=>{ritaHittaval();if(!$('centrera').firstChild)CENTRERA.starta({rot:()=>$('centrera'),upp:()=>scrollTo(0,0)})};
 let automatTid=0;
 const ritaAutomater=()=>{if(automatTid){if(Date.now()-automatTid>6e5){automatTid=Date.now();AUTOMAT.ladda()}return AUTOMAT.rita()}automatTid=Date.now();
   AUTOMAT.starta({rot:()=>flik==='automater'?$('automater'):null,lank,tipsa:()=>T.tipsaAutomat?T.tipsaAutomat():T.tyck(),
@@ -491,16 +492,16 @@ window.rita=()=>{
   $('val').hidden=!val;$('hem').hidden=val;if(val){ritaSpelval($('valspel'));return stang()}
   $('namn').textContent=L.stad;$('pa').hidden=L.notiser;
   $('n-spana').hidden=!L.spana;document.querySelector('nav div').classList.toggle('fem',!!L.spana);if(flik==='spana'&&!L.spana)flik='drops';
-  $('sokrad').hidden=!['drops','lager','tillbehor'].includes(flik);$('sokvara').placeholder=flik==='tillbehor'?'Sök tillbehör':'Sök kort och packs';$('hittaval').hidden=flik!=='lager'&&flik!=='tillbehor';document.body.classList.toggle('soker',(flik==='lager'||flik==='tillbehor')&&sokord().length>0);
+  $('sokrad').hidden=!['drops','lager','tillbehor'].includes(flik);$('sokvara').placeholder=flik==='tillbehor'?'Sök tillbehör':'Sök kort och packs';$('hittaval').hidden=!['lager','tillbehor','centrera'].includes(flik);document.body.classList.toggle('soker',(flik==='lager'||flik==='tillbehor')&&sokord().length>0);
   for(const f of['drops','spana','forboka','nara','automater','lager','tillbehor','jakt','korg','centrera'])$('f-'+f).hidden=f!==flik;$('korgknapp').setAttribute('aria-pressed',(flik==='korg')+'');
-  for(const b of document.querySelectorAll('nav button'))b.dataset.f===(flik==='tillbehor'?'lager':flik==='centrera'?'jakt':flik)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  for(const b of document.querySelectorAll('nav button'))b.dataset.f===(flik==='tillbehor'||flik==='centrera'?'lager':flik)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   ({drops:ritaDrops,spana:ritaSpana,nara:ritaNara,lager:ritaLager,jakt:ritaJakt,korg:ritaKorg,forboka:ritaForboka,automater:ritaAutomater,tillbehor:ritaTill,centrera:ritaCentrera})[flik]();T.efter?.();
 };
 window.nyaVaror=()=>{try{const v=T.varor();varor=typeof v==='string'?JSON.parse(v):v}catch{varor=[]}rakna();$('puls').classList.remove('hamtar');rita();ritaVal()};
 // Första skärmen: märket tills varorna hämtats, sedan riktiga varor som finns i lager.
 let valklar=false;const ritaVal=()=>{const f=$('valbild');if(valklar)return;const s=new Set(),dag=Math.floor(Date.now()/864e5),l=varor.filter(v=>v.jfr&&v.typ!=='booster'&&/shopify/.test(v.bild||'')).sort((a,b)=>tal(b.set+dag)-tal(a.set+dag)).filter(v=>!s.has(v.set)&&s.add(v.set));const l1=f.previousElementSibling;l1.hidden=l.length<3;if(l1.hidden){f.innerHTML=PASE;return}l1.hidden=true;f.innerHTML=PASE;valklar=true;
   Promise.all(l.slice(0,3).map(v=>new Promise(k=>{const i=new Image();i.onload=()=>k(i.naturalWidth>40);i.onerror=()=>k(false);i.src=v.bild}))).then(ok=>{if(ok.every(Boolean)){l1.hidden=false;hog(f,l[0],l.slice(1))}})};
-window.bakat=()=>{if(oppen)return stang(),true;if(flik==='korg'&&KORG.tillbaka())return true;if(flik==='centrera'){if(!CENTRERA.bakat()){flik='jakt';rita()}scrollTo(0,0);return true}if(byter)byter=false;else if((flik==='lager'||flik==='tillbehor')&&sokord().length){$('sokvara').value='';if(sokFran){flik=sokFran;sokFran=''}}else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
+window.bakat=()=>{if(oppen)return stang(),true;if(flik==='korg'&&KORG.tillbaka())return true;if(flik==='centrera'){if(!CENTRERA.bakat()){flik=matFran;rita()}scrollTo(0,0);return true}if(byter)byter=false;else if((flik==='lager'||flik==='tillbehor')&&sokord().length){$('sokvara').value='';if(sokFran){flik=sokFran;sokFran=''}}else if(flik==='lager'&&lagerset)lagerset='';else if(flik!=='drops')flik='drops';else return false;rita();return true};
 const visaStader=()=>{const q=enkel($('sok').value).trim(),u=$('stader');u.textContent='';
   const alla=[...STADER,...Object.keys(NARA),...OVRIGA],traff=q?alla.filter(s=>enkel(s).includes(q)).sort((a,b)=>enkel(b).startsWith(q)-enkel(a).startsWith(q)||a.localeCompare(b,'sv')).slice(0,30):STORA;
   for(const s of[...traff,'Annan stad']){const b=el('button','',u,'stad');el('b',s,b);el('span',s==='Annan stad'?'Larm från alla nätbutiker':s==='Ullared'?'Tips från Gekås och larm från alla nätbutiker':vadFinns(s),b);
