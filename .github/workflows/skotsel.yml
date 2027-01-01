@@ -4,6 +4,8 @@ name: Sköt om Packtown
 on:
   schedule: [{ cron: '27 2 * * *' }]
   workflow_dispatch:
+    inputs:
+      prov: { description: 'Skriv ja för att prova att ett ärende skapas och stängs', required: false, default: '' }
   push: { branches: [main], paths: ['vakt/skotsel.py', 'vakt/lar_set.py', '.github/workflows/skotsel.yml'] }
 permissions: { contents: write, actions: write, issues: write, pages: write }
 concurrency: { group: skotsel }
@@ -37,4 +39,5 @@ jobs:
           git commit -qm "Veckans skötsel $(date +%F)"; git pull -q --rebase origin main; git push -q origin HEAD:main
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq .status
       - name: Se efter att allt fungerar
+        env: { PROV: '${{ inputs.prov }}' }
         run: python -u vakt/skotsel.py

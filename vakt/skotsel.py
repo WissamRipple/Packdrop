@@ -85,12 +85,14 @@ def arende(fel):
     if fel:
         text = "\n\n".join(fel) + "\n\nHur allt hänger ihop står i [KOR-VIDARE.md](../blob/main/KOR-VIDARE.md). Det här ärendet stängs av sig självt när allt fungerar igen."
         if not oppna:
-            gh("issue", "create", "-R", REPO, "--title", TITEL, "--body", text)
+            r = gh("issue", "create", "-R", REPO, "--title", TITEL, "--body", text, "--assignee", REPO.split("/")[0])
+            print("Ärende:", r.stdout.strip() or r.stderr.strip())
         elif oppna[0]["body"].strip() != text.strip():
             gh("issue", "edit", str(oppna[0]["number"]), "-R", REPO, "--body", text)
     else:
         for o in oppna:
             gh("issue", "close", str(o["number"]), "-R", REPO, "--comment", "Allt fungerar igen.")
+            print("Stängde ärende", o["number"])
 
 
 def vakna():
@@ -103,6 +105,9 @@ def vakna():
 
 if __name__ == "__main__":
     vakna()
+    if os.environ.get("PROV") == "ja":
+        arende(["Det här är bara ett prov. Inget är fel."])
+        time.sleep(20)
     fel, rader = kolla()
     print("\n".join(rader), *[f"::warning::{f}" for f in fel], sep="\n")
     arende(fel)
