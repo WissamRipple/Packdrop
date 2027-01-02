@@ -1,5 +1,5 @@
 const TYPER=[['booster','Booster'],['etb','Elite Trainer Box'],['display','Booster box'],['ovrigt','Boxar och lekar']];
-const SPEL={pokemon:'Pokémon',onepiece:'One Piece',weiss:'Weiss Schwarz',magic:'Magic',lorcana:'Lorcana',yugioh:'Yu-Gi-Oh!',riftbound:'Riftbound',starwars:'Star Wars Unlimited',digimon:'Digimon',dragonball:'Dragon Ball',gundam:'Gundam',fab:'Flesh and Blood',finalfantasy:'Final Fantasy',unionarena:'Union Arena',palworld:'Palworld',naruto:'Naruto',cyberpunk:'Cyberpunk',ovriga:'Fler kortspel'},TIPSSPEL=Object.keys(SPEL);
+const SPEL={pokemon:'Pokémon',onepiece:'One Piece',weiss:'Weiss Schwarz',magic:'Magic',lorcana:'Lorcana',yugioh:'Yu-Gi-Oh!',riftbound:'Riftbound',starwars:'Star Wars Unlimited',digimon:'Digimon',dragonball:'Dragon Ball',gundam:'Gundam',fab:'Flesh and Blood',finalfantasy:'Final Fantasy',unionarena:'Union Arena',palworld:'Palworld',naruto:'Naruto',cyberpunk:'Cyberpunk',ovriga:'Fler kortspel',hockey:'Hockeykort',fotboll:'Fotbollskort',sport:'Andra sportkort'},TIPSSPEL=Object.keys(SPEL);
 const SPRAK={en:'Engelska',ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'};
 const FORM={upc:'Ultra-Premium Collection',pack:'Booster',etb:'Elite Trainer Box',pcetb:'Pokémon Center Elite Trainer Box',bundle:'Booster Bundle',box:'Booster Box',case:'Booster Box Case',halva:'Half Booster Box',trepack:'3-pack',check:'Checklane',slim:'Slim Booster',sleeved:'Sleeved Booster'};
 const SERIER=['Mega Evolution','Scarlet & Violet','Sword & Shield','Sun & Moon'];
@@ -14,8 +14,9 @@ const hemsideid=t=>{let a=3735928559,b=1103547991;for(let i=0;i<t.length;i++){co
 // Samma jämförelse som telefonen gör (Larm.java): alla ord ska finnas i namnet, stora bokstäver och accenter spelar ingen roll.
 const enkel=t=>t.normalize('NFD').replace(/[\p{M}'’‘´`]/gu,'').toLowerCase();
 // Butikerna skriver ut hela namnet, vi andra säger UPC och ETB. Samma lista finns i Jakt.java och på hemsidan.
-const ALIAS=[[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
+const ALIAS=[[/\bnba\b|basketball/,'basket nba'],[/\bnfl\b|topps.* football/,'nfl amerikansk'],[/formula ?(1|one)|\bf1\b/,'f1 formel 1 formula 1'],[/ultra[ -]?premium/,'upc'],[/\bupc\b/,'ultra premium ultra-premium collection'],[/elite trainer/,'etb'],[/\betb\b/,'elite trainer box'],[/super[ -]?premium/,'spc'],[/booster (box|display)/,'booster box display'],[/30th celebration/,'30th anniversary 30 ar jubileum'],[/^celebrations|25th anniversary/,'25th anniversary celebrations'],
   [/(?=.*30th)(?=.*(ultra|upc)).*espeon/,'day'],[/(?=.*30th)(?=.*(ultra|upc)).*umbreon/,'night'],[/(?=.*30th)(?=.*(ultra|upc)).*\bday\b/,'espeon'],[/(?=.*30th)(?=.*(ultra|upc)).*\bnight\b/,'umbreon']];
+const SPORTORD={hockey:' sportkort ishockey nhl shl',fotboll:' sportkort soccer',sport:' sportkort'};
 const medAlias=n=>ALIAS.reduce((s,[m,ord])=>m.test(n)?s+' '+ord:s,n);
 const passar=(namn,ord)=>{const n=medAlias(enkel(namn));return enkel(ord).trim().split(/\s+/).every(o=>n.includes(o))};
 const krFor=v=>v.kr||+String(v.pris||'').replace(/[.,]\d{1,2}(?!\d)/,'').replace(/\D/g,'')||0;
@@ -92,7 +93,7 @@ const gruppera=lista=>{
   for(const v of lista){let p=v.jfr?g.get(v.nyckel):viaUrl.get(v.url);if(!p){p={alla:[],spel:v.spel||'pokemon',typ:v.typ,set:v.set||'',sprak:v.sprak||'',nyckel:v.nyckel||''};P.push(p);if(v.jfr){g.set(v.nyckel,p);viaNyckel.set(v.nyckel,p)}}p.alla.push(v);viaUrl.set(v.url,p)}
   for(const p of P){p.alla.sort((a,b)=>(a.kr||1e9)-(b.kr||1e9));p.v=p.alla[0];p.kr=p.v.kr||0;p.butiker=new Set(p.alla.map(v=>kedja(v.butik))).size;p.fler=p.alla.length===1&&p.v.fler||0;
     const rest=p.nyckel.split('|').slice(3);p.namn=p.nyckel&&p.alla.length>1&&!rest.length?nyckelnamn(p.nyckel):p.v.titel||p.v.namn;p.bild=bilder(p)[0]||'';
-    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.vad=enkel(vadnamn(p.spel)+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))).join(' '));p.sok=p.vad+' '+enkel(p.alla.map(v=>v.butik).join(' '))}
+    const k=p.alla.map(v=>v.kr).filter(Boolean),m=k.length>>1;p.mitt=k.length?k.length%2?k[m]:(k[m-1]+k[m])/2:0;p.max=k.at(-1)||0;p.vad=enkel(vadnamn(p.spel)+(SPORTORD[p.spel]||'')+' '+p.set+' '+p.set.replace('-','')+' '+p.namn+' '+p.alla.map(v=>medAlias(enkel(v.namn))).join(' '));p.sok=p.vad+' '+enkel(p.alla.map(v=>v.butik).join(' '))}
   return{P,viaUrl,viaNyckel}};
 // Fynd: minst fyra butiker har varan och den billigaste ligger en bra bit under mitten.
 const arFynd=p=>p.butiker>=4&&p.mitt-p.kr>=30&&p.kr<=p.mitt*.88;

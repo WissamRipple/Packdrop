@@ -511,7 +511,7 @@ def andra_shopify(text, b, tvinga=""):
     for p in json.loads(text)["products"]:
         taggar = p.get("tags") or []
         g = spel.vilket(p["title"], "|".join([p.get("vendor") or "", p.get("product_type") or "", *(taggar if isinstance(taggar, list) else taggar.split(","))]))
-        g = g or (tvinga if not spel._ANNAT.search(p["title"]) else "")
+        g = g or spel.reserv(p["title"], tvinga)
         if g and spel.duger(p["title"]):
             ut["/products/" + p["handle"]] = {**rad_shopify(p, rot), "spel": g}
     return ut
@@ -657,7 +657,7 @@ def skanna(b, hamta=hamta, vila=1.5, andra=None):
             sedda |= set(hyllan)
             nya = {}
             for k, v in hyllan.items():
-                g = spel.vilket(v["namn"]) or (b["kollektioner"][kol] if not spel._ANNAT.search(v["namn"]) else "")
+                g = spel.vilket(v["namn"], f"|{urllib.parse.unquote(kol)}|") or spel.reserv(v["namn"], b["kollektioner"][kol])
                 if g and spel.duger(v["namn"]):
                     nya[k] = {**v, "spel": g}
         else:

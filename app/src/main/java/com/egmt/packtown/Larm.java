@@ -83,6 +83,9 @@ final class Larm {
             case "cyberpunk": return "Cyberpunk";
             case "ovriga": return "Fler kortspel";
             case "finalfantasy": return "Final Fantasy";
+            case "hockey": return "Hockeykort";
+            case "fotboll": return "Fotbollskort";
+            case "sport": return "Andra sportkort";
             case "unionarena": return "Union Arena";
             case "pokemon": return "Pokémon";
             default: return "Samlarkort";
