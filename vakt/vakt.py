@@ -147,6 +147,8 @@ def varor_html(html, b):
             namn = re.sub(r"\s+(Pok)?\d{5,}\b.*$", "", namn)  # artikelnumret
         if b.get("bara") and not re.search(b["bara"], f"{namn} {k}", re.I):
             continue
+        if b.get("inte") and re.search(b["inte"], text, re.I):
+            continue  # begagnat och evenemang, sådant som inte går att jämföra med en ny vara
         if b["typ"] == "lista":
             lager = not SLUT.search(text)
         else:

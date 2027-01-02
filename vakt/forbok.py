@@ -340,7 +340,7 @@ def skriv(mapp, bok, butiker, ilager):
         d = las(f, {"larm": []})
         d["larm"].insert(0, l)
         spara(f, d)
-    spara("forbok.json", {"kollat": int(nu * 1000), "varor": rader, "lankar": [{**x, **({"spel": {g: f"https://alphaspel.se/{h}/upcoming/" for h, g in ALFA.items() if g != "ovriga"}} if x["namn"] == "Alphaspel" else {})} for x in LANKAR]})
+    spara("forbok.json", {"kollat": int(nu * 1000), "varor": rader, "lankar": LANKAR})
     spara("forboklage.json", lage)
     spara("forbokkolla.json", sorted(set(bok.kolla)))
     print(f"Förbokningar: {sum(r['boka'] for r in rader)} går att boka, {sum(not r['boka'] for r in rader)} kommer snart, {len({r['butik'] for r in rader})} butiker, {len(ny)} nya, {len(set(bok.kolla))} att titta närmare på")
@@ -383,12 +383,11 @@ def vilket_spel(namn, grupp="", standard=""):
 
 
 # Butiker som tar förhandsbokningar men inte vill bli lästa av ett program. Dem länkar vi till i stället.
-# Alphaspel visar en robotkontroll och Playoteket skriver i robots.txt att bara sökmotorerna får läsa.
-LANKAR = [{"namn": "Alphaspel", "url": "https://alphaspel.se/947-kortspel/", "om": "Har förhandsbokningar för nästan alla kortspel. Välj kortspel och sedan Kommande."},
-          {"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsboka", "om": "Har en egen sida för förhandsbokningar."}]
+# Playoteket skriver i robots.txt att bara sökmotorerna får läsa.
+LANKAR = [{"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsboka", "om": "Har en egen sida för förhandsbokningar."}]
 # Här skickar man en förfrågan och betalar först när butiken sagt ja. Det står på varan, så att ingen tror att den är bokad direkt.
 FRAGA = {"monmon"}
-# Läsaren finns kvar till den dag Alphaspel släpper in oss. Då räcker det att lägga butiken i butiker.json.
+# Alphaspel sa ja den 2 januari 2027. Läs lugnt där: visar de en robotkontroll väntar vakten sex timmar.
 ALFA = {"1762-pokemon-tcg": "pokemon", "1760-magic-the-gathering": "magic", "3959-one-piece-card-game": "onepiece", "4544-star-wars-unlimited-ccg": "starwars", "3141-flesh-and-blood-tcg": "fab", "4447-disney-lorcana": "lorcana",
         "7964-riftbound-league-of-legends-tcg": "riftbound", "1763-yu-gi-oh": "yugioh", "5073-gundam-card-game": "gundam", "3153-digimon-card-game": "digimon", "1791-wei-schwarz-ccg": "weiss", "3166-dragon-ball-super-card-game": "dragonball",
         "2312-final-fantasy-tcg": "finalfantasy", "9522-cyberpunk-tcg": "cyberpunk", "9705-palworld-tcg": "palworld", "10010-naruto-card-game": "naruto", **{k: "ovriga" for k in (
@@ -507,7 +506,7 @@ def sida_html(url, saker=True, lank=None):
 
 
 # id: (läsare, så många timmar mellan besöken)
-EGNA = {"alphaspel": (alphaspel, .4), "sfbok": (sfbok, .9), "wobg": (wobg, 1.9), "bangerpack": (bangerpack, 11), "swepoke": (sida_html("https://www.swepoke.se/pre-order-pokemon", lank=r"^/(?!pre-order|sidor)[^/?#]+/[^?#]*[a-z0-9]-[a-z0-9]+-[^/?#]+$"), .4), "coolcard": (sida_html("https://www.coolcard.se/category/forkopsprodukter"), .4),
+EGNA = {"alphaspel": (alphaspel, .9), "sfbok": (sfbok, .9), "wobg": (wobg, 1.9), "bangerpack": (bangerpack, 11), "swepoke": (sida_html("https://www.swepoke.se/pre-order-pokemon", lank=r"^/(?!pre-order|sidor)[^/?#]+/[^?#]*[a-z0-9]-[a-z0-9]+-[^/?#]+$"), .4), "coolcard": (sida_html("https://www.coolcard.se/category/forkopsprodukter"), .4),
         "mysteryshack": (sida_html("https://mysteryshack.se/products/forbokning"), .9), "shinycards": (sida_html("https://www.shinycards.se/forhandsboka"), .9), "monmon": (monmon, .4)}
 
 

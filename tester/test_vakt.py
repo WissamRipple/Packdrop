@@ -474,6 +474,14 @@ class Lasa(unittest.TestCase):
         v = vakt.skanna(B["mysteryshack"], lambda u: html, 0)
         self.assertEqual({n: x["lager"] for n, x in v.items()}, {"/products/a": True, "/products/b": False})
 
+    def test_alphaspel(self):
+        """Bara postordern räknas. Det som står i deras butik i Stockholm går inte att beställa."""
+        ruta = lambda n, namn, lage, extra="": f'<div class="product"><a href="/1762-pokemon-tcg/{n}-x"><div><img src="/media/{n}.jpg" alt="{namn}"></div><div class="product-name">{namn}<small>{extra}</small></div></a><div class="price"><div class="price">79 kr</div></div><div class="stock">{lage}</div><div>Butiken</div><div>Postorder</div><a class="add-to-cart" href="/checkout/add/{n}">Köp</a></div>'
+        html = ruta(1, "Pokemon TCG: Delta Reign Booster Pack", "Fler än 20 i butiken<br>Fler än 20 på postorder") + ruta(2, "Pokemon TCG: Pitch Black Booster Pack", "Första leveransen fullbokad") + ruta(3, "Pokemon TCG: Chaos Rising Booster Pack", "4 i butiken") + ruta(4, "Pokemon TCG: Fusion Strike Booster Pack", "2 på postorder", "(Begagnad)")
+        v = vakt.skanna(B["alphaspel"], lambda u: html, 0)
+        self.assertEqual([(x["pris"], x["lager"]) for x in v.values()], [("79 kr", True), ("79 kr", False), ("79 kr", False)])
+        self.assertTrue(all(n in x["namn"] for n, x in zip(("Delta Reign", "Pitch Black", "Chaos Rising"), v.values())))
+
     def test_shinycards_och_swepoke(self):
         html = "<a href='/pokemon/booster-pack'>Booster Pack</a><div><a href='/pokemon/booster-pack/dr'>Delta Reign Booster Pack</a> 79 kr I lager.</div><div><a href='/pokemon/booster-box/sc'>Stellar Crown Booster Box</a> Ej i lager</div>"
         self.assertEqual([x["lager"] for x in vakt.skanna(B["shinycards"], lambda u: html, 0).values()], [True, False])

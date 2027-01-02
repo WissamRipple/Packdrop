@@ -1,5 +1,6 @@
 {
 "Aquitaz": {"steg": [[0, null], [1500, 0]], "kalla": "https://aquitaz.se/", "prov": ["Fri frakt över 1500 Kr inom Sverige"]},
+"Alphaspel": {"steg": [[0, 59], [1000, 0]], "kalla": "https://alphaspel.se/kopvillkor/", "prov": ["DHL paketombud inom Sverige: 59 kr", "Fraktfritt inom Sverige från 1000kr"]},
 "Arts TCG": {"steg": [[0, null], [1490, 0]], "kalla": "https://artstcg.se/policies/shipping-policy", "prov": ["Fri frakt över 1 490 kr"]},
 "AuroraDex": {"steg": [[0, null], [2999, 0]], "kalla": "https://auroradex.se/policies/shipping-policy", "prov": ["Fri frakt över 2 999 kr i Sverige"]},
 "Bangerpack": {"steg": [[0, 59]], "kalla": "https://bangerpack.se/sidor/vanliga-fragor", "prov": ["59 kr till ombud med DSV"], "brev": 29},
