@@ -795,6 +795,7 @@ def andra_spel(mapp, las, lager, butiker, svar, hamta=hamta, bok=None):
     """One Piece, Weiss Schwarz och de andra. Eget läge och egna filer, spellarm.json och spelvaror.json, så att
     äldre appar inte ser dem. svar är [(butik, varor eller fel)]. Returnerar det nya läget."""
     ut, hylla = las("spellarm.json", {"larm": []}), las("spelvaror.json", [])
+    hylla = [v for v in hylla if v.get("spel") not in spel.sport.NAMN or spel.sport.duger(v["namn"])]  # det som filtren numera sorterar bort ska inte ligga kvar
     KODEN = KOD + Path(spel.__file__).read_bytes().replace(b"\r\n", b"\n")
     ok, svarade = 0, ut.get("svarade", {})
     for b, varor in svar:
