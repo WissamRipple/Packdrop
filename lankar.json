@@ -1,0 +1,57 @@
+{
+ "nar": "2027-01-02 16:15 UTC",
+ "ok": 559,
+ "trasiga": {},
+ "fel": [],
+ "oklara": {
+  "https://leksaksaffaren.com/": [
+   "nekar robotar (403)",
+   [
+    "/kopa-pokemonkort/"
+   ]
+  ],
+  "https://leksaksaffaren.com/432-samlarkort": [
+   "nekar robotar (403)",
+   [
+    "/appen/"
+   ]
+  ],
+  "https://leksaksaffaren.com/content/11-om-butiken-i-hallsberg": [
+   "nekar robotar (403)",
+   [
+    "/app/",
+    "/appen/"
+   ]
+  ]
+ },
+ "vidare": {
+  "https://raw.githubusercontent.com": "https://github.com/",
+  "https://play.google.com/store/apps/details?id=com.egmt.packtown": "syns bara för testarna",
+  "https://www.youtube.com/@RarefindsApp": "https://m.youtube.com/@RarefindsApp",
+  "https://discord.gg/dw88WMxvWs": "https://discord.com/invite/dw88WMxvWs",
+  "https://packtown-26b4e-default-rtdb.europe-west1.firebasedatabase.app/besok/": "https://accounts.google.com/v3/signin/identifier?continue=https://console.firebase.google.com/project/packtown-26b4e/database/packtown-26b4e-default-rtdb/data/besok&followup=https://console.firebase.google.com/project/packtown-26b4e/database/packtown-26b4e-default-rtdb/data/besok&osid=1&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S876366656:1798906357680698",
+  "https://cardmountain.se/": "https://www.cardmountain.se/",
+  "https://cardvalley.se/": "https://www.cardvalley.se/",
+  "https://cardvalley.se/kategorier/pokemon-sealed-produkter": "https://www.cardvalley.se/kategorier/pokemon-sealed-produkter",
+  "https://evokort.se/": "https://www.evokort.se/",
+  "https://hobbyprofessorn.se/": "https://www.hobbyprofessorn.se/",
+  "https://korthajen.se/": "https://www.korthajen.se/",
+  "https://kortkojan.se/": "https://www.kortkojan.se/",
+  "https://www.lekiababyagavleborg.se/": "https://lekiababyagavleborg.se/",
+  "https://www.sfbok.se/": "https://www.sfbok.se/sv",
+  "https://spelbutiken.se/": "https://www.spelbutiken.se/",
+  "https://spelbutiken.se/leksaker/samlarkort/": "https://www.spelbutiken.se/leksaker/samlarkort/",
+  "https://tcgvault.se/": "https://www.tcgvault.se/",
+  "https://alaragames.se/": "https://www.alaragames.se/",
+  "https://alaragames.se/pages/contact-us": "https://www.alaragames.se/pages/contact-us",
+  "https://gamedungeon.se/": "https://www.gamedungeon.se/",
+  "https://magicmick.se/": "https://www.magicmick.se/",
+  "https://nerdbutiken.se/": "https://www.nerdbutiken.se/",
+  "https://tspvault.se/": "https://www.tspvault.se/",
+  "https://github.com/WissamRipple/Packdrop/releases/latest/download/Packtown.apk": "https://release-assets.githubusercontent.com/github-production-release-asset/1510621719/2eeca4c3-7879-4edd-9ecd-8f681a428169?sp=r&sv=2018-11-09&sr=b&spr=https&se=2027-01-02T17%3A09%3A16Z&rscd=attachment%3B+filename%3DPacktown.apk&rsct=application%2Fvnd.android.package-archive&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2027-01-02T16%3A08%3A56Z&ske=2027-01-02T17%3A09%3A16Z&sks=b&skv=2018-11-09&sig=UgazQIDrA4Y4Jkq8Lhn6GbiGzRnkxhz0DQ%2BTwSLhkzo%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODkwNjY3MSwibmJmIjoxNzk4OTA2MzcxLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.OcjHxhXIiNkezWJ-ZLOMhU-VLCK-xz2cbbaZqBd_IW4&response-content-disposition=attachment%3B%20filename%3DPacktown.apk&response-content-type=application%2Fvnd.android.package-archive",
+  "https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fgroups.google.com%2Fg%2Fpacktown-testare%2Fabout&hl=sv": "https://accounts.google.com/v3/signin/identifier?continue=https://groups.google.com/g/packtown-testare/about&dsh=S-1843585622:1798906370371415&hl=sv&rip=1&sacu=1&flowName=GlifWebSignIn&flowEntry=ServiceLogin",
+  "https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fplay.google.com%2Fapps%2Ftesting%2Fcom.egmt.packtown&hl=sv": "https://accounts.google.com/v3/signin/identifier?continue=https://play.google.com/apps/testing/com.egmt.packtown&dsh=S-2013064060:1798906371792213&hl=sv&rip=1&sacu=1&flowName=GlifWebSignIn&flowEntry=ServiceLogin",
+  "https://maps.apple.com/?daddr=": "https://maps.apple.com/frame?destination=",
+  "https://calendar.google.com/calendar/render?action=TEMPLATE&text=": "https://accounts.google.com/v3/signin/identifier?btmpl=mobile&continue=https://calendar.google.com/calendar/render?action%3DTEMPLATE%26text&emr=1&followup=https://calendar.google.com/calendar/render?action%3DTEMPLATE%26text&ltmpl=mobilex&osid=1&passive=1209600&service=cl&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S1427944001:1798906371156957"
+ }
+}

@@ -1,0 +1,4 @@
+562 länkar på 150 sidor: 559 fungerar, 0 trasiga, 3 oklara
+oklar https://leksaksaffaren.com/ nekar robotar (403)
+oklar https://leksaksaffaren.com/432-samlarkort nekar robotar (403)
+oklar https://leksaksaffaren.com/content/11-om-butiken-i-hallsberg nekar robotar (403)
