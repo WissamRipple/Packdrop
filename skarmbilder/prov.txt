@@ -1,0 +1,103 @@
+OK   stadsvalet visas
+OK   Göteborg är vald
+OK   appen visar inga exempel som riktiga larm
+OK   startskärmen är fylld med varor
+OK   butikernas bilder laddas
+OK   bildväggen fylls på: 120 varor
+OK   hjärtat blir en jakt: =Pitch Black|en|pack
+OK   hjärtat går att ta bort
+OK   hyllan hos SF Bokhandeln i Göteborg syns
+OK   sökningen från start hittar även kortspel man inte följer: 14 varor i lager
+OK   man kan skriva klart utan att rutan tappar taget
+OK   felstavning rättas: Visar träffar för prismatic etb 4 varor i lager
+OK   bakåt tömmer sökningen och visar start
+OK   bakgrundsjobbet är planerat
+OK   varorna går att söka bland
+OK   priser jämförs mellan butiker
+OK   bakåt stänger varan
+OK   butiker nära visas utan att platsen delas
+    passive provider:
+      last location=Location[gps 57.487000,12.076998 hAcc=5.0 et=+1m50s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+    network provider:
+      last location=null
+      enabled=false
+    fused provider:
+      last location=Location[fused 57.487000,12.076998 hAcc=5.0 et=+1m50s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5]
+      enabled=true
+    gps provider:
+      last location=Location[gps 57.487000,12.076998 hAcc=5.0 et=+1m50s677ms alt=0.0 vAcc=0.5 vel=0.0 sAcc=0.5 bear=0.0 bAcc=30.0 {Bundle[{satellites=0, maxCn0=0, meanCn0=0}]}]
+      enabled=true
+      mBatchingEnabled=true
+      10216/com.egmt.packtown: min/max interval = 0s/0s, total/active/foreground duration = +3s764ms/+3s764ms/+3s764ms, locations = 1
+      10216/com.egmt.packtown: min/max interval = 0s/0s, total/active/foreground duration = +3s771ms/+3s769ms/+3s770ms, locations = 0
+      10216/com.egmt.packtown: min/max interval = 0s/0s, total/active/foreground duration = +3s768ms/+30ms/+3s767ms, locations = 0
+    Status Provider:
+    Measurements Provider:
+    Navigation Message Provider:
+    Antenna Info Provider:
+    01-02 13:51:23.095: passive provider [u0] enabled
+    01-02 13:51:24.062: gps provider [u0] enabled
+    01-02 13:51:24.325: passive provider [u0] enabled
+    01-02 13:51:24.325: gps provider [u0] enabled
+OK   telefonens plats används: Från din plats | 2,9kmLekia KungsbackaKungsparksvägen 80, Freeport, 439 05 KungsbackaSlut / 13kmLekia KålleredEkenleden 2N, 428 36 KålleredSlut / 19kmLekia Göteborg SisjönSisjövägen 45, 436 33 AskimSlut
+OK   butiken öppnas med väg dit
+OK   en jakt sparas i telefonen
+OK   tyck till och bjud in finns
+OK   One Piece är valt och varorna är hämtade
+OK   One Piece visas för sig: 281 varor i lager
+OK   Bosse hoppar in
+OK   Bosse säger: Tjena! Bosse heter jag. Jag hoppar tills hyllorna är fulla.
+OK   Bosse går att stänga av och telefonen minns det
+OK   förbokningarna visas: Går att boka nu 196 varor Kommer snart 331 varor
+OK   förbokningarna har länkar och riktiga bilder
+OK   Kommer snart visas för sig
+OK   släppen går att lägga i kalendern: 19 st
+OK   kalendern öppnas med släppet ifyllt: com.google.android.calendar/com.android.calendar.event.LaunchInfoActivity Intent { act=android.intent.action.INSERT dat=content://com.android.calendar/events flg=0x800000 xflg=0x4 cmp=com.google.android.calendar/com.android.calendar.e
+OK   tillbaka i Packtown
+OK   temadagarna hamnar rätt: ["Fettisdagen!","Fettisdagen!","Glad midsommar!",false]
+OK   raden på Drops öppnar mätaren
+OK   bakåt går tillbaka till Drops
+OK   centreringsmätaren öppnas
+OK   bildväljaren öppnas: com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity
+OK   bildväljaren igen öppnas: com.google.android.photopicker/com.android.photopicker.PhotopickerGetContentActivity
+OK   telefonen frågar om kameran: com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+OK   ett nej till kameran förklaras
+OK   kameran visas i appen: 1392 x 1856
+OK   ramen och rådet visas: Lägg kortet i ramen, verktyg: Lampa Mått Auto
+OK   bilden tas och går vidare
+OK   bakåt stänger bara kameran
+OK   mätaren räknar rätt i telefonen: 60/50
+OK   önskelistan visar det man jagar: Delta Reign Booster 65 kr hos RaHTech Pitch Black Booster 74 kr hos PackDrop Allt från Prismatic Evolutions 63 varor i lager, från 179 kr
+OK   delningsrutan öppnas
+OK   rutan stängd och hjärtana borta igen
+OK   automaterna visas: 41 kortautomater i 30 orter. Adresserna kollades 27 december.
+OK   närmast ligger överst och alla länkar finns: Närmast dig, 23 km Go Banana Mölndalsvägen 23, 412 63 Göteborg Visa vägen Öppettider ACO TCG
+OK   kartan fälls ut
+OK   kartan går att trycka på: 7 automater runt Stockholm
+OK   innehållet i automaterna har riktiga bilder
+OK   tillbehören visas: 5 104 tillbehör i lager. Läst 37 min sedan hos 74 svenska butiker.
+OK   tillbehören har riktiga bilder
+OK   akrylboxarna visas för sig: 153 tillbehör i lager
+OK   sökningen hittar tillbehör: Kort 0 Tillbehör 396
+OK   priset jämförs: 29 kr Billigast hos Aquitaz plus frakt Till butiken
+OK   bakåt tömmer sökningen
+OK   korgen räknar: Billigast just nu minst 2 137 kr Med frakt, från Tcgstore.
+OK   båda varorna ligger i korgen och frakten är hämtad
+OK   handla visar varorna butik för butik
+OK   bakåt går till korgen
+OK   Spana visas: Bli först med att tipsa
+OK   platsen kollas mot butikerna: Vad ser du i hyllan?
+OK   telefonen vet att den står i Handlar'n Karesuando
+OK   tipset sparades och kom tillbaka från databasen: Tack för tipsetNu ser jägarna i närheten det.
+OK   tipset togs bort igen
+OK   Spana tar emot tips om Palworld
+OK   en notis kan öppna rätt flik
+OK   testnotisen kom
+OK   riktig direktnotis via Google (prenumererar: true, sändning: skickat, 13 s)
+OK   servern kan väcka appen
+OK   larmen hämtas när den väcks
+OK   prislarmet plingar: Prislarm: nu 1 450 kr
+OK   bara den sänkning man väntar på larmar
+OK   tipsen hämtas
+OK   inga krascher
