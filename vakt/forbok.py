@@ -297,13 +297,14 @@ def nya(rader, lage, nu):
     för lagret och förbokningshyllan läses var för sig och allt kommer inte samtidigt."""
     forsta, butiker, ut = not lage, set(lage.get("butiker", [])), []
     sedan = {**{b: 0 for b in butiker}, **lage.get("sedan", {})}
+    grupp = lambda r: r["butik"] + ("|sport" if r["spel"] in spel.sport.NAMN else "")  # sportkorten kom till senare, och ska inte heller plinga alla på en gång
     for r in rader:
-        sedan.setdefault(r["butik"], 0 if forsta else int(nu))
+        sedan.setdefault(grupp(r), 0 if forsta else int(nu))
     nr = lambda u: re.sub(r"(alphaspel\.se/)[^/]+/", r"\1", u)  # samma vara ligger på flera hyllor där
     varor = {nr(u): x for u, x in lage.get("varor", {}).items() if nu - x[2] < 14 * 86400}  # det som varit borta två veckor glöms
     for r in rader:
         x = varor.get(nr(r["url"]))
-        if r["boka"] and not (x and x[1]) and not forsta and r["butik"] in butiker and nu - sedan[r["butik"]] > 3 * 3600 and nu - (x[3] if x else 0) > 6 * 3600:
+        if r["boka"] and not (x and x[1]) and not forsta and r["butik"] in butiker and nu - sedan[grupp(r)] > 3 * 3600 and nu - (x[3] if x else 0) > 6 * 3600:
             ut.append(r)
         varor[nr(r["url"])] = [x[0] if x else int(nu), r["boka"], int(nu), int(nu) if r in ut else x[3] if x else 0]
         r["sedd"] = varor[nr(r["url"])][0]

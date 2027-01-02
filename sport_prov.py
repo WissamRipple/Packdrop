@@ -10,10 +10,10 @@ def vh(t,b):
         if M.search(v['namn']+' '+k) and not(spel.vilket(v['namn']) in sport.NAMN and spel.duger(v['namn'])):MISS.setdefault(b['id'],set()).add(v['namn'])
     return r
 vakt.varor_html=vh
-vill=[x for x in S if x['id'] in('dragonslair','aquitaz','coolcard','cardvalley','maxgaming','mtgbutiken','bangerpack','swepoke','kortlabbet','webhallen','nordicsportscards','shinycards','cardland','sweetnerds','drakendavids')]
+vill=[x for x in S if x['id'] in('coolcard','shinycards','cardland','nordicsportscards','maxgaming','drakendavids')]
 def prova(x):
     b={**A[x['id']],**x,'spel':True}
-    if x['id'] not in('drakendavids','cardland'):b['kollektioner']={k:v for k,v in x['kollektioner'].items() if re.search(r'sport|hockey|fotboll|nhl|topps|upper|attax|panini|packs-|amerik|baseb|basket|champ',k)}
+    if x['id'] not in('drakendavids','cardland'):b['kollektioner']={k:v for k,v in x['kollektioner'].items() if re.search(r'sport|hockey|fotboll|nhl|topps|upper|attax|panini|packs-|amerik|baseb|basket|champ|sporter|fotbollskort',k)}
     try:
         v=vakt.skanna(b,vila=1.5);return x['id'],{g:[(y['namn'],y['pris'],y['lager'],y['url'],bool(y.get('bild'))) for y in v.values() if y['spel']==g] for g in sport.NAMN}
     except Exception as e:return x['id'],f'{type(e).__name__} {e}'[:700]

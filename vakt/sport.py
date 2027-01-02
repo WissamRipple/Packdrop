@@ -14,17 +14,17 @@ _NHLLAG = r"kraken|bruins|red wings|new york rangers|maple leafs|canadiens|black
 _HOCKEY = re.compile(r"hockey|\bnhl\b|\bpwhl\b|\bshl\b|\bahl\b|\bkhl\b|\bchl\b(?! (drx|mma))|o-?pee-?chee|\bopc\b(?![- ]?\d)|young guns|sportzoo|\belitset\b|tim hortons|parkhurst|be a player|in the game|upper deck\W+(?:(?:\d+|hobby|retail)\W+)*"
                      r"(?:series|s[12]\b|mvp|artifacts|allure|ice\b|spx?\b|sp authentic|credentials|synergy|trilogy|ultimate|stature|extended|the cup|premier|engrained|black diamond|clear cut|compendium|skybox|metal universe|fleer|honor roll|signature legends|tribute|flair|overtime|full force|splendor|portfolio|star rookies|team canada|usa team|world juniors|national hockey)|" + _NHLLAG, re.I)
 _KLUBB = (r"manchester|\bman\.? (city|utd|united)\b|(?<!hidden )arsenal|liverpool|chelsea|tottenham|newcastle|aston villa|west ham|everton|celtic|rangers fc|barcelona|\bbarça|real madrid|atl[eé]tico|bayern|dortmund|\bbvb\b|leverkusen|juventus|\bmilan\b|\binter (milan|miami)|napoli|as roma|paris saint|\bpsg\b|paris sg|ajax|benfica|sporting cp|fc porto|galatasaray|"
-          r"flamengo|boca juniors|\baik\b|hammarby|malmö ff|ifk göteborg|djurgården|messi|ronaldo|mbapp[eé]|yamal|maradona|pel[eé]\b|zlatan|neymar|haaland")
+          r"flamengo|boca juniors|\baik\b|hammarby|malmö ff|ifk göteborg|djurgården|internazionale|argentina|brasil|brazil|portugal|messi|ronaldo|mbapp[eé]|yamal|maradona|pel[eé]\b|zlatan|neymar|haaland")
 _FOTBOLL = re.compile(r"fotboll(?!s-?automat)|soccer|\buefa\b|\bucc\b|\bucl\b|\buwcl\b|champions league|club competitions|europa league|premier league|\bepl\b|la ?liga|bundesliga|serie a\b|ligue 1|eredivisie|\bfifa\b|match attax(?!.*(formula|\bf1\b|ufc|nba|wwe))|adrenalyn|megacracks|\beuro ?(20\d\d|\d\d)\b|world cup|\bvm[ -]?(20)?\d\d\b|copa am[eé]rica|nations league|"
-                      r"\bmls\b|\bnwsl\b|allsvensk|damallsvensk|superliga|eliteserien|k league|j\.? ?league|saudi|futera|\bdaka\b|club legacyz|road to (fifa|uefa|world|euro)|\bwsl\b|\bcalcio|calciatori|" + _KLUBB, re.I)
-_SPORT = re.compile(r"\bnba\b|\bwnba\b|basket|\bnfl\b|amerikansk fotboll|american football|super bowl|\bncaa\b|\bufc\b|\bmma\b|formul[ae] ?(1|one)|\bf1\b|turbo attax|\bmlb\b|baseball|baseboll|\bbowman\b|allen (&|and) ginter|\bgypsy queen\b|\bwwe\b|\baew\b(?!.*njpw)|wrestling|tennis|\bgolf|\bpga\b|\bliv\b|nascar|motogp|boxing|boxning|olympic|olympisk|goodwin|multi-?sport|cricket|rugby|handboll|innebandy|friidrott|sports illustrated|sportkort|leaf .*sport", re.I)
+                      r"\bmls\b|\bnwsl\b|allsvensk|damallsvensk|superliga|eliteserien|k league|j\.? ?league|saudi|futera|\bdaka\b|club legacyz|road to (fifa|uefa|world|euro)|\bwsl\b|\bu-?21\b|\bcalcio|calciatori|" + _KLUBB, re.I)
+_SPORT = re.compile(r"\bnba\b|\bwnba\b|basket|\bnfl\b|amerikansk fotboll|american football|super bowl|\bncaa\b|\bufc\b|\bmma\b|formul[ae] ?(1|one)|\bf1\b|turbo attax|\bmlb\b|baseball|baseboll|\bbowman\b|allen (&|and) ginter|\bgypsy queen\b|\bwwe\b|\baew\b(?!.*njpw)|wrestling|tennis|\bgolf|\bpga\b|\bliv\b|nascar|motogp|boxing|boxning|olympic|olympisk|goodwin|multi-?sport|cricket|rugby|handboll|innebandy|friidrott|sports illustrated|sportkort|world of sports|\bpfl\b|season review|williams racing|mclaren|aston martin|leaf .*sport", re.I)
 _BARA_FOOTBALL = re.compile(r"\bfootball\b", re.I)
 _TILLVERKARE = re.compile(r"topps|panini|upper deck|donruss|\bleaf\b|futera|sportzoo|bowman|score\b|prizm|daka|select\b", re.I)
 _TVA_AR = re.compile(r"(?<!\d)(?:20)?(\d\d) ?[/–-] ?(?:20)?(\d\d)(?!\d)")
 _ETT_AR = re.compile(r"(?<![\d#])(?:19[5-9]\d|20[0-3]\d)(?!\d)")
 # Något oöppnat. Utan ett av de här orden är det nästan alltid ett enstaka kort.
-_PAKET = re.compile(r"\bbox(ar|en|es)?\b|\bhobby(box)?\b|blaster|\bretail\b|\bpaket(et)?\b|\bpacks?\b|booster|display|\btins?\b|\bmega(box)?\b|hanger|\bfat ?packs?\b|jumbo|multipack|starter|\bbundle\b|(team|fan) ?set\b|box ?set\b|update set|complete set|factory set|adventskalender|advent calendar|countdown calendar|holiday calendar|flow ?pack|eco-?pack|lagset|lagpaket|collector kit|\bdelight\b|golden boot|blister|megacracks.*\bkit\b", re.I)
-_UTAN = re.compile(r"#(?!\d\b)|\bpsa ?\d|\bbgs ?\d|\bcgc ?\d|gradera|graded|\b\d{1,4}/\d{1,4}\b(?<!\d\d/\d\d)|\bauto(graf|graph)?\b(?!.*\b(box|pack|paket)\b)|\bpatch\b|\bjersey\b|near mint|\bsingel|\bsingles\b|löskort|\bbreak(?!er)|\brip\b|öppnas|\bspot\b|\blive\b|sleeve|toploader|pärm|binder|album|klisterm|sticker|mystery|\bcase\b|\btom(t|ma)?\b|\bempty\b|"
+_PAKET = re.compile(r"\bbox(ar|en|es)?\b|\bhobby(box)?\b|blaster|\bretail\b|\bpaket(et)?\b|\bpacks?\b|booster|display|\btins?\b|\bmega(box)?\b|hanger|\bfat ?packs?\b|jumbo|multipack|starter|\bbundle\b|(team|fan) ?set\b|box ?set\b|update set|complete set|factory set|adventskalender|advent calendar|countdown calendar|holiday calendar|flow ?pack|eco-?pack|lagset|lagpaket|collector kit|\bdelight\b|golden boot|startpaket|presentbox|gift ?box|blister|megacracks.*\bkit\b", re.I)
+_UTAN = re.compile(r"#(?!\d\b)|\bpsa ?\d|\bbgs ?\d|\bcgc ?\d|gradera|graded|\b\d{1,4}/\d{1,4}\b(?<!\d\d/\d\d)|\bauto(graf|graph)?\b(?!.*\b(box|pack|paket)\b)|\bpatch\b|\bjersey\b|near mint|\bsingel|\bsingles\b|löskort|\bbreak(?!er)|\brip\b|öppnas|\bspot\b|\blive\b|sleeve|toploader|^(?!.*start(er|paket)).*(pärm|binder|album)|klisterm|sticker|mystery|\bcase\b|\btom(t|ma)?\b|\bempty\b|"
                    r"begagnad|skadad|damaged|poster|affisch|blandade|nyckelring|tröja|halsduk|magnet|gosedjur|plush|one-?touch|playmat|spelmatta|presentkort|\bstativ|hylla|biljett|turnering|\bevent\b", re.I)
 
 
@@ -45,7 +45,7 @@ def vilket(namn, kategori=""):
             return "fotboll"  # en butik har skrivit Hockey på en låda från Champions League
         # "Topps Chrome NBA ... Barcelona"? Sporten som står utskriven gäller, inte klubben.
         if traff["sport"]:
-            return "sport"
+            return "fotboll" if re.search(r"bowman.*(uefa|u-?21)|(uefa|u-?21).*bowman", namn, re.I) else "sport"
         return "hockey" if re.search(r"hockey|\bnhl\b|\bshl\b|upper deck|o-?pee-?chee", namn, re.I) else ""
     if not _TILLVERKARE.search(namn):
         return ""
@@ -72,7 +72,7 @@ def duger(namn):
 
 def typ(namn):
     n = re.sub(r"\([^)]*\b(packs?|paket|kort|cards?|boosters?|st)\b[^)]*\)", " ", namn, flags=re.I)
-    if re.search(r"\btins?\b|\bset\b|starter|kalender|calendar|multi-?pack|bundle|lagpaket|\bkit\b|golden boot|gift", n, re.I):
+    if re.search(r"\btins?\b|\bset\b|start(er|paket)|presentbox|kalender|calendar|multi-?pack|bundle|lagpaket|\bkit\b|golden boot|gift", n, re.I):
         return "ovrigt"
     if re.search(r"\bbox|hobbybox|display|blaster(?! (booster|pack|paket))|megabox|\bdelight\b", n, re.I):
         return "display"
@@ -94,7 +94,7 @@ _SAMMA = [(r"o-?pee-?chee|\bopc\b", "opc"), (r"formul[ae] ?(1|one)", "f1"), (r"\
           (r"baseball|baseboll|\bmlb\b", "mlb"), (r"paris saint[- ]germain|paris sg", "psg"), (r"manchester united|man\.? (utd|united)", "manutd"), (r"manchester city|man\.? city", "mancity"), (r"borussia dortmund|\bbvb\b( dortmund)?", "dortmund"), (r"bayern (münchen|munchen|munich)", "bayern"), (r"fc barcelona|barça", "barcelona"),
           (r"world cup|\bvm\b", "worldcup"), (r"series (one|1)|\bs1\b", "series1"), (r"series (two|2)|\bs2\b", "series2"), (r"hobbybox", "hobby box"), (r"megabox", "mega box"), (r"fatpack", "fat pack"), (r"eco-pack", "eco pack"), (r"flow ?packs?", "flowpack"), (r"multi-?pack", "multipack"), (r"women'?s|womens|damer", "women"), (r"stadium club chrome", "stadiumchrome")]
 _BRUS = re.compile(r"\b(trading|cards?|kort|samlarkort|fotbollskort|hockeykort|basketkort|sportkort|hel|hela|st|1st|sealed|obruten|the|of|and|och|med|från|for|in|fc|cf|max|per|kund|ny|nyhet|officiell|official|tcg|edition|engelsk[at]?|eng|box(?=.*display)|uefa|ligue|sweden|swedish|unopened)\b|[&+]")
-_FORM = [("fatpack", r"fat pack"), ("ecopack", r"eco pack"), ("multipack", r"(?:mega )?multipack"), ("starter", r"starter (?:pack|kit|paket)|starter\b"), ("teamset", r"team set"), ("fanset", r"fan set"), ("megatin", r"mega tin"), ("supertin", r"super tin"), ("pockettin", r"pocket tin"), ("collectortin", r"collectors? tin"), ("tin", r"\btins?\b"),
+_FORM = [("fatpack", r"fat pack"), ("ecopack", r"eco pack"), ("multipack", r"(?:mega )?multipack"), ("starter", r"starter (?:pack|kit|paket)|starter\b|startpaket"), ("teamset", r"team set"), ("fanset", r"fan set"), ("megatin", r"mega tin"), ("supertin", r"super tin"), ("pockettin", r"pocket tin"), ("collectortin", r"collectors? tin"), ("tin", r"\btins?\b"),
          ("jumbobox", r"jumbo box"), ("jumbopack", r"jumbo (?:pack|paket|booster)"), ("hangerbox", r"hanger box"), ("hangerpack", r"hanger (?:pack|paket)"), ("blasterpack", r"blaster (?:pack|paket|booster)"), ("blaster", r"blaster(?: box)?"), ("megabox", r"mega box"), ("valuepack", r"value (?:booster pack|booster|pack|paket)"), ("valuebox", r"value box"), ("delight", r"(?:breakers? )?delight(?: box)?"),
          ("hobbypack", r"hobby (?:booster pack|booster|pack|paket)|(?:pack|paket) hobby"), ("hobbybox", r"hobby box|box hobby"), ("retailbox", r"retail box|box retail"), ("display", r"booster (?:box|display)|display"), ("pack", r"booster pack|booster|pack|paket")]
 
@@ -133,6 +133,8 @@ def tolka(sport, namn):
     if "adrenalyn" in ord_ or "megacracks" in ord_:
         bort |= {"panini", "xl"}
     kvar = sorted(set(ord_) - bort)
+    if form not in ("retailbox", "pack", "display"):
+        kvar = [o for o in kvar if o != "retail"]
     if not kvar or any(o.isdigit() for o in kvar) or len(kvar) > 7:
         return "", "", ""
     return "", "", f"{ar} {' '.join(o.capitalize() for o in kvar)}|en|s-{form}|{form}"
