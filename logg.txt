@@ -1,0 +1,2 @@
+44 platser, 4 med innehåll: {'ICA Supermarket Brommaplan Bromma': 9, 'Go Banana Borås': 20, 'Go Banana Kinna': 20, "O'Learys Jönköping": 11}
+Nya från ägarna: []
