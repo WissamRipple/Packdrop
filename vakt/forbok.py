@@ -299,14 +299,15 @@ def nya(rader, lage, nu):
     sedan = {**{b: 0 for b in butiker}, **lage.get("sedan", {})}
     for r in rader:
         sedan.setdefault(r["butik"], 0 if forsta else int(nu))
-    varor = {u: x for u, x in lage.get("varor", {}).items() if nu - x[2] < 14 * 86400}  # det som varit borta två veckor glöms
+    nr = lambda u: re.sub(r"(alphaspel\.se/)[^/]+/", r"\1", u)  # samma vara ligger på flera hyllor där
+    varor = {nr(u): x for u, x in lage.get("varor", {}).items() if nu - x[2] < 14 * 86400}  # det som varit borta två veckor glöms
     for r in rader:
-        x = varor.get(r["url"])
+        x = varor.get(nr(r["url"]))
         if r["boka"] and not (x and x[1]) and not forsta and r["butik"] in butiker and nu - sedan[r["butik"]] > 3 * 3600 and nu - (x[3] if x else 0) > 6 * 3600:
             ut.append(r)
-        varor[r["url"]] = [x[0] if x else int(nu), r["boka"], int(nu), int(nu) if r in ut else x[3] if x else 0]
-        r["sedd"] = varor[r["url"]][0]
-    borta = {r["url"] for r in rader}
+        varor[nr(r["url"])] = [x[0] if x else int(nu), r["boka"], int(nu), int(nu) if r in ut else x[3] if x else 0]
+        r["sedd"] = varor[nr(r["url"])][0]
+    borta = {nr(r["url"]) for r in rader}
     for u, x in varor.items():
         if u not in borta and nu - x[2] > 5400:  # borta i en och en halv timme: kommer den tillbaka är det en ny chans
             x[1] = 0
@@ -392,27 +393,33 @@ LANKAR = [{"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsbok
 # Här skickar man en förfrågan och betalar först när butiken sagt ja. Det står på varan, så att ingen tror att den är bokad direkt.
 FRAGA = {"monmon"}
 # Alphaspel sa ja den 2 januari 2027. Läs lugnt där: visar de en robotkontroll väntar vakten sex timmar.
-ALFA = {"1762-pokemon-tcg": "pokemon", "1760-magic-the-gathering": "magic", "3959-one-piece-card-game": "onepiece", "4544-star-wars-unlimited-ccg": "starwars", "3141-flesh-and-blood-tcg": "fab", "4447-disney-lorcana": "lorcana",
-        "7964-riftbound-league-of-legends-tcg": "riftbound", "1763-yu-gi-oh": "yugioh", "5073-gundam-card-game": "gundam", "3153-digimon-card-game": "digimon", "1791-wei-schwarz-ccg": "weiss", "3166-dragon-ball-super-card-game": "dragonball",
-        "2312-final-fantasy-tcg": "finalfantasy", "9522-cyberpunk-tcg": "cyberpunk", "9705-palworld-tcg": "palworld", "10010-naruto-card-game": "naruto", **{k: "ovriga" for k in (
-            "1764-cardfight-vanguard-tcg", "9661-hellbreak-tcg", "9690-echoes-of-astra-tcg", "9935-jurassic-park-tcg", "4462-shadowverse-evolve", "6879-godzilla-card-game", "6871-hololive-official-card-game", "3971-grand-archive-tcg", "3999-sorcery-contested-realm-tcg", "2947-keyforge")}}
+ALFA = "947-kortspel"  # hyllan Kortspel. Varje vara går att öppna under den, så samma vara får samma adress överallt
 
 
 def alphaspel(hamta, vila):
+    """Allt som går att boka står under Kortspel, Kommande. En hylla på tre sidor i stället för en per kortspel."""
     from bs4 import BeautifulSoup
     ut = {}
-    for hylla, standard in ALFA.items():
-        soppa = BeautifulSoup(hamta(f"https://alphaspel.se/{hylla}/upcoming/"), "html.parser")
-        for p in soppa.select("div.product"):
+    for sida in range(1, 9):
+        try:
+            soppa = BeautifulSoup(hamta(f"https://alphaspel.se/{ALFA}/upcoming/?page={sida}"), "html.parser")
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and sida > 1:
+                break
+            raise
+        varor = soppa.select("div.product")
+        for p in varor:
             a, namn, knapp = p.find("a", href=True), re.sub(r"\s+", " ", p.select_one(".product-name").get_text(" ", strip=True)), p.select_one(".add-to-cart")
             lage, pris, bild = p.select_one(".stock").get_text(" ", strip=True), p.select_one(".price .price") or p.select_one(".price"), p.find("img", src=True)
-            g = spel.vilket(namn) or standard
-            if vilket_spel(namn, standard=g) != g or _tal(pris.get_text()) <= 0:
+            g = vilket_spel(namn)
+            if not g or not pris or _tal(pris.get_text()) <= 0:
                 continue
             datum, text = datum_ur(lage, fram=330)
             rad = {"namn": namn, "bild": urllib.parse.urljoin("https://alphaspel.se/", bild["src"]) if bild else "", "pris": _kronor(pris.get_text()), "url": urllib.parse.urljoin("https://alphaspel.se/", a["href"])}
             ut[rad["url"]] = _rad(g, rad, knapp and "Boka" in knapp.get_text() and "disabled" not in knapp.get("class", []), datum, text)
-        time.sleep(vila)
+        if len(varor) < 48:
+            break
+        time.sleep(6)
     return list(ut.values())
 
 

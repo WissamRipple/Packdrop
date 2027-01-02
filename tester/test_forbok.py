@@ -57,6 +57,23 @@ class MonMon(unittest.TestCase):
         self.assertEqual([(x["butik"], x["fraga"]) for x in bok.klart([self.B], [])], [("MonMon", 1)])
 
 
+class Alphaspel(unittest.TestCase):
+    def test_en_hylla(self):
+        r = lambda n, namn, lage, k, kl="": f'<div class="product"><a href="/947-kortspel/{n}-x"><img src="/media/{n}.jpg"><div class="product-name">{namn}<small></small></div></a><div class="price"><div class="price">1199 kr</div></div><div class="stock">{lage}</div><a class="add-to-cart {kl}">{k}</a></div>'
+        sidor = []
+
+        def hamta(u):
+            sidor.append(u)
+            return r(1, "Gundam Card Game: GD07 Booster Display (24)", "Kommande<br>Släpps 29/1", "Boka") + r(2, "Yu-Gi-Oh! TCG: Pride and Soul Booster Display (24)", "Fullbokad", "Köp", "disabled") + r(3, "theory11 Yellowstone Playing Cards", "Kommande", "Boka")
+        x = forbok.alphaspel(hamta, 0)
+        self.assertEqual(([(v["spel"], v["boka"], v["url"]) for v in x], len(sidor)), ([("gundam", True, "https://alphaspel.se/947-kortspel/1-x"), ("yugioh", False, "https://alphaspel.se/947-kortspel/2-x")], 1))
+
+    def test_samma_vara_pa_ny_hylla_plingar_inte(self):
+        r = lambda u: {"url": u, "boka": 1, "butik": "Alphaspel", "spel": "magic"}
+        _, l = forbok.nya([r("https://alphaspel.se/1760-magic/5-x")], {}, 1e9)
+        self.assertEqual(forbok.nya([r("https://alphaspel.se/947-kortspel/5-x")], l, 1e9 + 20000)[0], [])
+
+
 class Dela(unittest.TestCase):
     def kor(self, varor, minne=None, ilager=()):
         bok = forbok.Bok(minne, NU)

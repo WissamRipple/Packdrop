@@ -482,6 +482,16 @@ class Lasa(unittest.TestCase):
         self.assertEqual([(x["pris"], x["lager"]) for x in v.values()], [("79 kr", True), ("79 kr", False), ("79 kr", False)])
         self.assertTrue(all(n in x["namn"] for n, x in zip(("Delta Reign", "Pitch Black", "Chaos Rising"), v.values())))
 
+    def test_butik_som_lases_mer_sallan(self):
+        with self.assertRaises(vakt.Vilar):
+            vakt.vilar({"minuter": 25}, time.time() - 600)
+        vakt.vilar({"minuter": 25}, time.time() - 1800)
+        vakt.vilar({}, time.time())
+        self.assertEqual((vakt.gammalt({}), vakt.gammalt({"minuter": 55})), (3600, 5700))
+        b = {"id": "x", "typ": "html", "namn": "X", "url": "https://x.se/", "sidor": 1, "minuter": 55}
+        (_, svar), *_ = [r for r in vakt.las_spelhyllor({"alphaspel": {**b, "id": "alphaspel"}}, {}, {}, hamta=lambda u: self.fail("butiken ska vara i fred"), sist={"alphaspel": time.time() - 60})]
+        self.assertIsInstance(svar, vakt.Vilar)
+
     def test_shinycards_och_swepoke(self):
         html = "<a href='/pokemon/booster-pack'>Booster Pack</a><div><a href='/pokemon/booster-pack/dr'>Delta Reign Booster Pack</a> 79 kr I lager.</div><div><a href='/pokemon/booster-box/sc'>Stellar Crown Booster Box</a> Ej i lager</div>"
         self.assertEqual([x["lager"] for x in vakt.skanna(B["shinycards"], lambda u: html, 0).values()], [True, False])
