@@ -7,6 +7,8 @@ const INUTI=(/Instagram/.test(UA)&&'Instagram')||(/FBAN|FBAV|FB_IAB/.test(UA)&&'
 //ANNONS
 const lasval=()=>{try{return JSON.parse(localStorage.getItem('app.val'))||{}}catch{return{}}};
 let v={stad:'Sverige',orter:['Sverige'],typer:'',spel:'@ALLASPEL@',nat:true,jakt:[],jaktBara:false,...lasval()},data={varor:[],andra:[],larm:{larm:[],butiker:[],kollat:0},spellarm:{larm:[]}},hamtar=false,nekad=false,R=null,installera=null;
+// Den som valt alla kortspel innan sportkorten kom ska få se dem också.
+if(v.spel.split(',').length>=18&&!/hockey/.test(v.spel))v.spel+=',hockey,fotboll,sport';
 const satt=(k,x)=>{v[k]=x;try{localStorage.setItem('app.val',JSON.stringify(v))}catch{}window.rita?.()};
 const galler=l=>v.nat&&l.nat||(l.stader||[]).some(s=>v.orter.includes(s)),harSpel=g=>(','+v.spel+',').includes(','+(g||'pokemon')+',');
 
