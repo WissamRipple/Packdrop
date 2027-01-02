@@ -136,6 +136,10 @@ class Larm(unittest.TestCase):
         ny, l = forbok.nya([r("a"), r("b"), r("c"), r("d", butik="Ny butik")], l, 1e9 + 600)
         self.assertEqual([x["url"] for x in ny], ["b", "c"])  # öppnade, och helt ny. En ny butik plingar inte
         self.assertEqual(forbok.nya([r("a"), r("b"), r("c")], l, 1e9 + 1200)[0], [])
+        # Alphaspel: 18 förbokningar kom från lagret och 47 till från hyllan en kvart senare. Det ska inte plinga.
+        _, n = forbok.nya([r("a"), r("x", butik="Ny butik"), r("y", butik="Ny butik")], l, 1e9 + 1500)
+        self.assertEqual(forbok.nya([r("z", butik="Ny butik")], n, 1e9 + 2400)[0], [])
+        self.assertEqual([v["url"] for v in forbok.nya([r("z", butik="Ny butik")], n, 1e9 + 15000)[0]], ["z"])
         x = forbok.larm(ny, BUT, 1e9)
         self.assertEqual((len(x), x[0]["spel"], x[0]["rubrik"], x[0]["varor"][0]["namn"]), (1, "magic", "Förboka hos Aa", "b (släpps 5 februari)"))
 

@@ -293,12 +293,16 @@ def _tal(pris):
 
 
 def nya(rader, lage, nu):
-    """Vad som ska plinga: det som går att boka nu men inte gjorde det förra gången. En butik som är ny här plingar inte första rundan."""
+    """Vad som ska plinga: det som går att boka nu men inte gjorde det förra gången. En butik som är ny här plingar inte de första tre timmarna,
+    för lagret och förbokningshyllan läses var för sig och allt kommer inte samtidigt."""
     forsta, butiker, ut = not lage, set(lage.get("butiker", [])), []
+    sedan = {**{b: 0 for b in butiker}, **lage.get("sedan", {})}
+    for r in rader:
+        sedan.setdefault(r["butik"], 0 if forsta else int(nu))
     varor = {u: x for u, x in lage.get("varor", {}).items() if nu - x[2] < 14 * 86400}  # det som varit borta två veckor glöms
     for r in rader:
         x = varor.get(r["url"])
-        if r["boka"] and not (x and x[1]) and not forsta and r["butik"] in butiker and nu - (x[3] if x else 0) > 6 * 3600:
+        if r["boka"] and not (x and x[1]) and not forsta and r["butik"] in butiker and nu - sedan[r["butik"]] > 3 * 3600 and nu - (x[3] if x else 0) > 6 * 3600:
             ut.append(r)
         varor[r["url"]] = [x[0] if x else int(nu), r["boka"], int(nu), int(nu) if r in ut else x[3] if x else 0]
         r["sedd"] = varor[r["url"]][0]
@@ -306,7 +310,7 @@ def nya(rader, lage, nu):
     for u, x in varor.items():
         if u not in borta and nu - x[2] > 5400:  # borta i en och en halv timme: kommer den tillbaka är det en ny chans
             x[1] = 0
-    return ut, {"butiker": sorted(butiker | {r["butik"] for r in rader}), "varor": varor}
+    return ut, {"butiker": sorted(butiker | {r["butik"] for r in rader}), "sedan": {b: t for b, t in sedan.items() if t}, "varor": varor}
 
 
 def larm(rader, butiker, nu):
