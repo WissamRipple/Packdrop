@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ovriga-jurassic-park-tcg@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270201T080000Z
+DTEND:20270201T083000Z
+SUMMARY:Jurassic Park TCG släpps
+DESCRIPTION:Jurassic Park TCG släpps 1 februari. Se vilka svenska butike
+ r som har det och vad det kostar: https://packtown.se/forboka/\n\nDatume
+ t kan ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Jurassic Park TCG släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

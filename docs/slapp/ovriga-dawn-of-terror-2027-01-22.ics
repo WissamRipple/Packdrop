@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ovriga-dawn-of-terror@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270122T080000Z
+DTEND:20270122T083000Z
+SUMMARY:Dawn of Terror släpps
+DESCRIPTION:Dawn of Terror släpps 22 januari. Se vilka svenska butiker s
+ om har det och vad det kostar: https://packtown.se/forboka/\n\nDatumet k
+ an ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Dawn of Terror släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

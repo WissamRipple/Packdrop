@@ -4,12 +4,12 @@ PRODID:-//Packtown//Slapp//SV
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:ovriga-hellbreak-tcg@packtown.se
+UID:gundam-eb02@packtown.se
 DTSTAMP:20261228T000000Z
-DTSTART:20270125T080000Z
-DTEND:20270125T083000Z
-SUMMARY:Hellbreak TCG släpps
-DESCRIPTION:Hellbreak TCG släpps 25 januari. Se vilka svenska butiker so
+DTSTART:20270206T080000Z
+DTEND:20270206T083000Z
+SUMMARY:EB02 (Gundam) släpps
+DESCRIPTION:EB02 (Gundam) släpps 6 februari. Se vilka svenska butiker so
  m har det och vad det kostar: https://packtown.se/forboka/\n\nDatumet ka
  n ändras\, så titta gärna in på Packtown några dagar innan.
 URL:https://packtown.se/forboka/
@@ -17,7 +17,7 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
-DESCRIPTION:Hellbreak TCG släpps
+DESCRIPTION:EB02 (Gundam) släpps
 END:VALARM
 END:VEVENT
 END:VCALENDAR

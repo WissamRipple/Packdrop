@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:yugioh-hero-force@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270225T080000Z
+DTEND:20270225T083000Z
+SUMMARY:Hero Force (Yu-Gi-Oh!) släpps
+DESCRIPTION:Hero Force (Yu-Gi-Oh!) släpps 25 februari. Se vilka svenska 
+ butiker som har det och vad det kostar: https://packtown.se/forboka/\n\n
+ Datumet kan ändras\, så titta gärna in på Packtown några dagar inna
+ n.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Hero Force (Yu-Gi-Oh!) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

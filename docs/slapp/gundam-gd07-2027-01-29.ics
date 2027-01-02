@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:gundam-gd07@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270129T080000Z
+DTEND:20270129T083000Z
+SUMMARY:GD07 (Gundam) släpps
+DESCRIPTION:GD07 (Gundam) släpps 29 januari. Se vilka svenska butiker so
+ m har det och vad det kostar: https://packtown.se/forboka/\n\nDatumet ka
+ n ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:GD07 (Gundam) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

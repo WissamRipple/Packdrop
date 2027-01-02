@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:magic-nauctis-the-sunken-realm@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270226T080000Z
+DTEND:20270226T083000Z
+SUMMARY:Nauctis: The Sunken Realm (Magic) släpps
+DESCRIPTION:Nauctis: The Sunken Realm (Magic) släpps 26 februari. Se vil
+ ka svenska butiker som har det och vad det kostar: https://packtown.se/f
+ orboka/\n\nDatumet kan ändras\, så titta gärna in på Packtown några
+  dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Nauctis: The Sunken Realm (Magic) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

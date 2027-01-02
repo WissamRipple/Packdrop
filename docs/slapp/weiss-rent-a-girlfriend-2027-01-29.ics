@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:weiss-rent-a-girlfriend@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270129T080000Z
+DTEND:20270129T083000Z
+SUMMARY:Rent A Girlfriend (Weiss Schwarz) släpps
+DESCRIPTION:Rent A Girlfriend (Weiss Schwarz) släpps 29 januari. Se vilk
+ a svenska butiker som har det och vad det kostar: https://packtown.se/fo
+ rboka/\n\nDatumet kan ändras\, så titta gärna in på Packtown några 
+ dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Rent A Girlfriend (Weiss Schwarz) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR

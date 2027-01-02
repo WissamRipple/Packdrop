@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Packtown//Slapp//SV
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:gundam-gd08@packtown.se
+DTSTAMP:20261228T000000Z
+DTSTART:20270423T070000Z
+DTEND:20270423T073000Z
+SUMMARY:GD08 (Gundam) släpps
+DESCRIPTION:GD08 (Gundam) släpps 23 april. Se vilka svenska butiker som 
+ har det och vad det kostar: https://packtown.se/forboka/\n\nDatumet kan 
+ ändras\, så titta gärna in på Packtown några dagar innan.
+URL:https://packtown.se/forboka/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:GD08 (Gundam) släpps
+END:VALARM
+END:VEVENT
+END:VCALENDAR
