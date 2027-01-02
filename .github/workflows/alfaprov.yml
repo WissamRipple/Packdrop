@@ -1,0 +1,10 @@
+name: Alfaprov
+on: { push: { branches: [alfaprov] } }
+permissions: { contents: read }
+jobs:
+  prov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python sport_prov.py

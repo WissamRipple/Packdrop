@@ -6,6 +6,7 @@ import re
 
 import lika
 import sortera
+import sport
 
 # id, namn i appen, hur det syns i varans namn, hur det syns i butikens kategori eller märke
 SPEL = [("magic", "Magic", r"^(?!.*(battle spirits|little pony)).*\bmagic\b|\bmtg\b", r"\bmagic\b|\bmtg\b"), ("onepiece", "One Piece", r"\bone ?piece\b", r"one ?piece (tcg|card game|booster|starter)|^one ?piece$"),
@@ -24,7 +25,7 @@ SPEL = [("magic", "Magic", r"^(?!.*(battle spirits|little pony)).*\bmagic\b|\bmt
 _BARA_KOD = [("onepiece", re.compile(r"\b(op|eb|prb)-?\d\d\b", re.I)), ("dragonball", re.compile(r"\bfb-?\d\d\b", re.I)),
         ("magic", re.compile(r"\b(play|draft|collector) boosters?\b|\bcommander deck\b|\bjumpstart booster|epilogue booster", re.I)),
         ("lorcana", re.compile(r"attack of the vine|hyperia city|wilds unknown|azurite sea|archazia'?s island|ursula'?s return|into the ink|rise of the floodborn|reign of jafar|shimmering skies|whispers in the well", re.I))]
-NAMN = {id: namn for id, namn, *_ in SPEL}
+NAMN = {**{id: namn for id, namn, *_ in SPEL}, **sport.NAMN}
 _I_NAMN = [(id, re.compile(m, re.I)) for id, _, m, _ in SPEL]
 _I_KAT = [(id, re.compile(m, re.I)) for id, _, _, m in SPEL]
 MED = re.compile(r"booster|\bdisplay|\bbundle\b|\bdeck|\bstarter|\btrove\b|\btins?\b|gift ?(set|box)|\bbox\b|collection|\bvault\b|pre-?release|proving grounds|\bblister|premium pack|draft night|battle set|expansion (set|pack)|card pack|startpaket|starter kit|\bprecon|\b1 paket\b|\(\d+ packs?\b|core set|team set|premium (card|heroines) set|anniversary set", re.I)
@@ -44,9 +45,17 @@ def vilket(namn, kategori=""):
     """Kortspelet varan hör till, eller tomt. Namnet väger tyngst. Står det två spel i namnet gäller det första i listan (Magic har Final Fantasy-set)."""
     namn = namn.replace("\u2011", "-")  # vissa butiker skriver Yu-Gi-Oh med ett streck som ser likadant ut
     traff = next((id for id, m in _I_NAMN if m.search(namn)), "")
+    if traff:
+        return traff
+    traff = sport.vilket(namn, kategori)
     if traff or _ANNAT.search(namn):
         return traff
     return next((id for id, m in _I_KAT if any(m.search(k.strip()) for k in kategori.split("|"))), "") or next((id for id, m in _BARA_KOD if m.search(namn) and MED.search(namn)), "")
+
+
+def reserv(namn, hylla):
+    """Hyllans spel gäller när namnet inte säger något. För sport räcker inte hyllan, där avgör alltid namnet."""
+    return hylla if hylla not in sport.NAMN and not _ANNAT.search(namn) else ""
 
 
 # Löskort heter "Kortets namn [Setet]" hos vissa butiker. "Vault of Champions [Star Trek Commander]" är alltså ett kort, ingen låda.
@@ -54,11 +63,15 @@ _LOSKORT = re.compile(r"^(?!.*\b(deck|booster|box|display|set|collection|edition
 
 
 def duger(namn):
+    if not any(m.search(namn) for _, m in _I_NAMN) and sport.hor_till(namn):
+        return sport.duger(namn)
     return bool(MED.search(namn)) and not UTAN.search(namn) and not _LOSKORT.search(namn)
 
 
 def typ(namn):
     """Samma fyra sorter som för Pokémon. Lekar, bundles och presentboxar är ovrigt."""
+    if not any(m.search(namn) for _, m in _I_NAMN) and sport.hor_till(namn):
+        return sport.typ(namn)
     if re.search(r"booster.*\b(display|dispaly|box)\b|\bdisplay\b|\b(japansk|engelsk) box\b|\bbox\b.*booster|\(\d\d boosters\)", namn, re.I) and not re.search(r"\b(gift|starter|prerelease|illustration|carbonite tin)\b", namn, re.I):
         return "display"
     return "booster" if re.search(r"booster", namn, re.I) and not re.search(r"\bdeck|\bbundle|\btin\b|\bbox\b", namn, re.I) else "ovrigt"
@@ -101,6 +114,8 @@ def op_set(namn):
 def tolka(spel, namn):
     """(set, språk, nyckel) som i sortera.py. One Piece jämförs bara när språket står i namnet: en japansk låda
     kostar hälften av en engelsk, så en gissning vore ett felaktigt pris. De andra spelen tyds i lika.py."""
+    if spel in sport.NAMN:
+        return sport.tolka(spel, namn)
     if spel != "onepiece":
         return lika.tolka(spel, namn)
     s = sortera.enkel(namn)
