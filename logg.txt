@@ -1,0 +1,199 @@
+Åhléns: 324 varor, 22 i lager, 0 okända, 0 larm
+SF Bokhandeln: 14 varor, 3 i lager, 0 okända, 0 larm
+SF Bokhandeln butik: 56 varor, 41 i lager, 0 okända, 0 larm
+Coolcard: 145 varor, 133 i lager, 0 okända, 0 larm
+Mystery Shack: 35 varor, 15 i lager, 0 okända, 0 larm
+Dragon's Lair: 589 varor, 181 i lager, 0 okända, 0 larm
+Speltrollet: 531 varor, 192 i lager, 0 okända, 0 larm
+Swepoke: 127 varor, 33 i lager, 0 okända, 0 larm
+MTGbutiken: 2 varor, 2 i lager, 0 okända, 0 larm
+World of Board Games: 4 varor, 3 i lager, 0 okända, 0 larm
+Shinycards: 201 varor, 141 i lager, 0 okända, 0 larm
+Tcgstore: 628 varor, 240 i lager, 0 okända, 0 larm
+Röda Goblinen: 16 varor, 7 i lager, 0 okända, 0 larm
+RGB Kingz: 241 varor, 37 i lager, 0 okända, 0 larm
+Spelgalaxen: 14 varor, 5 i lager, 0 okända, 0 larm
+Kortarkivet: 88 varor, 43 i lager, 0 okända, 0 larm
+MaxGaming: 95 varor, 41 i lager, 0 okända, 0 larm
+::warning::Alphaspel: får vara i fred en stund, den bad oss vänta
+MonMon: 82 varor, 28 i lager, 0 okända, 0 larm
+Bangerpack: 332 varor, 150 i lager, 0 okända, 0 larm
+Collectors Compass: 47 varor, 31 i lager, 0 okända, 0 larm
+Samlarhobby: 256 varor, 216 i lager, 0 okända, 0 larm
+PokeTalk: 84 varor, 46 i lager, 0 okända, 0 larm
+RaHTech: 80 varor, 48 i lager, 0 okända, 0 larm
+Aquitaz: 1403 varor, 209 i lager, 0 okända, 0 larm
+Kantovault: 193 varor, 70 i lager, 0 okända, 0 larm
+Blindbox: 78 varor, 69 i lager, 0 okända, 0 larm
+Pokecollect: 98 varor, 63 i lager, 0 okända, 0 larm
+Westcoast Vault: 40 varor, 38 i lager, 0 okända, 0 larm
+Tcgcardhouse: 48 varor, 21 i lager, 0 okända, 0 larm
+::warning::Cardshop Sweden: [Errno 104] Connection reset by peer
+OffCenter: 24 varor, 0 i lager, 0 okända, 0 larm
+Manatorsk: 16 varor, 5 i lager, 0 okända, 0 larm
+TCG Direct: 14 varor, 12 i lager, 0 okända, 0 larm
+MajkiPoké: 133 varor, 101 i lager, 0 okända, 0 larm
+Draken & Davids: 0 varor, 0 i lager, 0 okända, 0 larm
+NordicSportsCards: 100 varor, 35 i lager, 0 okända, 0 larm
+Cardio Cards: 77 varor, 55 i lager, 0 okända, 0 larm
+Pocketvault: 102 varor, 97 i lager, 0 okända, 0 larm
+Snapkeep: 6 varor, 6 i lager, 0 okända, 0 larm
+PCGtrade: 36 varor, 29 i lager, 0 okända, 0 larm
+Hobbykort: 157 varor, 32 i lager, 0 okända, 0 larm
+TCG Vault: 100 varor, 14 i lager, 0 okända, 0 larm
+Pokemurre: 99 varor, 59 i lager, 0 okända, 0 larm
+Spelparken: 206 varor, 184 i lager, 0 okända, 0 larm
+Kortbutiken: 86 varor, 17 i lager, 0 okända, 0 larm
+Cardlevels: 104 varor, 104 i lager, 0 okända, 0 larm
+Card Mountain: 53 varor, 31 i lager, 0 okända, 0 larm
+EvoKort: 62 varor, 54 i lager, 0 okända, 0 larm
+Last Pack Magic: 18 varor, 12 i lager, 0 okända, 0 larm
+TSP Vault: 17 varor, 0 i lager, 0 okända, 0 larm
+SweetNest: 69 varor, 69 i lager, 0 okända, 0 larm
+Miniature Metropolis: 16 varor, 12 i lager, 0 okända, 0 larm
+AuroraDex: 103 varor, 33 i lager, 0 okända, 0 larm
+Pokexclusive: 28 varor, 21 i lager, 0 okända, 0 larm
+Collected: 64 varor, 51 i lager, 0 okända, 0 larm
+Cardgame: 146 varor, 43 i lager, 0 okända, 0 larm
+PacksOnPacks: 15 varor, 6 i lager, 0 okända, 0 larm
+Cardvalley: 124 varor, 106 i lager, 0 okända, 0 larm
+Holuxa: 17 varor, 14 i lager, 0 okända, 0 larm
+TCG Picks: 44 varor, 44 i lager, 0 okända, 0 larm
+Samlargrottan: 110 varor, 26 i lager, 0 okända, 0 larm
+Cards by Malcolm: 49 varor, 17 i lager, 0 okända, 0 larm
+ToySpace: 10 varor, 3 i lager, 0 okända, 0 larm
+Lekia: 1 varor, 1 i lager, 0 okända, 0 larm
+Lekia butik: 128 varor, 1 i lager, 0 okända, 0 larm
+Webhallen: 42 varor, 4 i lager, 0 okända, 0 larm
+Webhallen butik: 504 varor, 115 i lager, 0 okända, 0 larm
+Arts TCG: 43 varor, 21 i lager, 0 okända, 0 larm
+Card Club: 13 varor, 13 i lager, 0 okända, 0 larm
+Speloteket: 139 varor, 74 i lager, 0 okända, 0 larm
+::warning::TrueBinder: [Errno 104] Connection reset by peer
+::warning::TT Vault: [Errno 104] Connection reset by peer
+TinyMisters: 102 varor, 47 i lager, 0 okända, 0 larm
+Card Cave: 22 varor, 22 i lager, 0 okända, 0 larm
+sweTCG: 4 varor, 3 i lager, 0 okända, 0 larm
+Firegames: 6 varor, 6 i lager, 0 okända, 0 larm
+Alara Games: 0 varor, 0 i lager, 0 okända, 0 larm
+Pokébox Sverige: 158 varor, 114 i lager, 0 okända, 0 larm
+Lekia Gävleborg: 14 varor, 3 i lager, 0 okända, 0 larm
+TCG Market: 49 varor, 19 i lager, 0 okända, 0 larm
+Cardland: 27 varor, 27 i lager, 0 okända, 0 larm
+Sweet Nerds: 202 varor, 77 i lager, 0 okända, 0 larm
+Nordic Pulls: 83 varor, 10 i lager, 0 okända, 0 larm
+Linné Elektronik: 27 varor, 5 i lager, 0 okända, 0 larm
+Pokékort: 25 varor, 23 i lager, 0 okända, 0 larm
+PackDrop: 35 varor, 24 i lager, 0 okända, 0 larm
+Skapamer: 42 varor, 38 i lager, 0 okända, 0 larm
+NetGrade: 41 varor, 41 i lager, 0 okända, 0 larm
+Dynasty Vault: 28 varor, 25 i lager, 0 okända, 0 larm
+Gekås: 0 varor, 0 i lager, 0 okända, 0 larm
+::warning::Cardpoint: [Errno 104] Connection reset by peer
+CardHub Sweden: 27 varor, 11 i lager, 0 okända, 0 larm
+Greenscards: 9 varor, 7 i lager, 0 okända, 0 larm
+Nacka Sports Cards: 1 varor, 0 i lager, 0 okända, 0 larm
+::warning::Pokedax: [Errno 104] Connection reset by peer
+::warning::Cardberry: [Errno 104] Connection reset by peer
+Card Freaks: 17 varor, 12 i lager, 0 okända, 0 larm
+Elitecard: 23 varor, 9 i lager, 0 okända, 0 larm
+Kortkojan: 11 varor, 5 i lager, 0 okända, 0 larm
+Kortbörsen: 6 varor, 5 i lager, 0 okända, 0 larm
+Hobbyprofessorn: 4 varor, 3 i lager, 0 okända, 0 larm
+Good Pulls: 3 varor, 1 i lager, 0 okända, 0 larm
+Card Cottage: 27 varor, 0 i lager, 0 okända, 0 larm
+Collectix: 11 varor, 0 i lager, 0 okända, 0 larm
+MDcards: 15 varor, 13 i lager, 0 okända, 0 larm
+Korthajen: 47 varor, 11 i lager, 0 okända, 0 larm
+Lek och Busa: 1 varor, 1 i lager, 0 okända, 0 larm
+Nerdbutiken: 0 varor, 0 i lager, 0 okända, 0 larm
+Game Dungeon: 0 varor, 0 i lager, 0 okända, 0 larm
+Lek och Gott: 25 varor, 25 i lager, 0 okända, 0 larm
+Magic Mick: 0 varor, 0 i lager, 0 okända, 0 larm
+aaSpel: 0 varor, 0 i lager, 0 okända, 0 larm
+Kortlabbet i Alvesta: 22 varor, 0 i lager, 0 okända, 0 larm
+PokeFeds: 30 varor, 30 i lager, 0 okända, 0 larm
+Spelbutiken: 7 varor, 7 i lager, 0 okända, 0 larm
+GameShop: 0 varor, 0 i lager, 0 okända, 0 larm
+Holofever: 6 varor, 3 i lager, 0 okända, 0 larm
+HobbyHeroes: 0 varor, 0 i lager, 0 okända, 0 larm
+Leksaksaffären: 1 varor, 1 i lager, 0 okända, 0 larm
+Frizze Collects: 26 varor, 15 i lager, 0 okända, 0 larm
+Nerd Nest: 113 varor, 94 i lager, 0 okända, 0 larm
+Dragon's Lair, andra spel: 1134 varor, 266 i lager, 0 larm
+RGB Kingz, andra spel: 145 varor, 54 i lager, 0 larm
+Spelgalaxen, andra spel: 120 varor, 58 i lager, 0 larm
+Manatorsk, andra spel: 350 varor, 167 i lager, 0 larm
+Aquitaz, andra spel: 2088 varor, 347 i lager, 0 larm
+Röda Goblinen, andra spel: 241 varor, 219 i lager, 0 larm
+::warning::Mystery Shack, andra spel: [Errno 104] Connection reset by peer
+Coolcard, andra spel: 965 varor, 823 i lager, 0 larm
+::warning::MTGbutiken, andra spel: [Errno 104] Connection reset by peer
+::warning::Alphaspel, andra spel: får vara i fred en stund, den bad oss vänta
+MonMon, andra spel: 40 varor, 19 i lager, 0 larm
+Webhallen, andra spel: 77 varor, 15 i lager, 0 larm
+Webhallen butik, andra spel: 924 varor, 42 i lager, 0 larm
+NetGrade, andra spel: 121 varor, 120 i lager, 0 larm
+MaxGaming, andra spel: 79 varor, 33 i lager, 0 larm
+PacksOnPacks, andra spel: 8 varor, 6 i lager, 0 larm
+Cardvalley, andra spel: 92 varor, 87 i lager, 0 larm
+Samlargrottan, andra spel: 71 varor, 12 i lager, 0 larm
+Dynasty Vault, andra spel: 2 varor, 2 i lager, 0 larm
+PackDrop, andra spel: 4 varor, 2 i lager, 0 larm
+Nerdbutiken, andra spel: 58 varor, 29 i lager, 0 larm
+Game Dungeon, andra spel: 78 varor, 78 i lager, 0 larm
+Magic Mick, andra spel: 69 varor, 51 i lager, 0 larm
+aaSpel, andra spel: 11 varor, 11 i lager, 0 larm
+Kortlabbet i Alvesta, andra spel: 18 varor, 0 i lager, 0 larm
+GameShop, andra spel: 12 varor, 12 i lager, 0 larm
+World of Board Games, andra spel: 42 varor, 28 i lager, 0 larm
+Swepoke, andra spel: 129 varor, 70 i lager, 0 larm
+Bangerpack, andra spel: 903 varor, 87 i lager, 0 larm
+SF Bokhandeln, andra spel: 106 varor, 23 i lager, 0 larm
+SF Bokhandeln butik, andra spel: 424 varor, 181 i lager, 0 larm
+NordicSportsCards, andra spel: 519 varor, 99 i lager, 0 larm
+Shinycards, andra spel: 6 varor, 6 i lager, 0 larm
+Cardland, andra spel: 538 varor, 538 i lager, 0 larm
+Sweet Nerds, andra spel: 9 varor, 8 i lager, 0 larm
+Draken & Davids, andra spel: 345 varor, 82 i lager, 0 larm
+Leksaksaffären, andra spel: 108 varor, 30 i lager, 0 larm
+TCG Direct, andra spel: 7 varor, 5 i lager, 0 larm
+Nacka Sports Cards, andra spel: 50 varor, 35 i lager, 0 larm
+sweTCG, andra spel: 1 varor, 0 i lager, 0 larm
+EvoKort, andra spel: 2 varor, 2 i lager, 0 larm
+Kortkojan, andra spel: 8 varor, 7 i lager, 0 larm
+Snapkeep, andra spel: 25 varor, 24 i lager, 0 larm
+Blindbox, andra spel: 8 varor, 7 i lager, 0 larm
+OffCenter, andra spel: 6 varor, 0 i lager, 0 larm
+Pokemurre, andra spel: 57 varor, 31 i lager, 0 larm
+Firegames, andra spel: 28 varor, 13 i lager, 0 larm
+Tcgcardhouse, andra spel: 34 varor, 3 i lager, 0 larm
+TCG Market, andra spel: 13 varor, 4 i lager, 0 larm
+TinyMisters, andra spel: 41 varor, 24 i lager, 0 larm
+RaHTech, andra spel: 2 varor, 1 i lager, 0 larm
+Last Pack Magic, andra spel: 39 varor, 34 i lager, 0 larm
+Westcoast Vault, andra spel: 2 varor, 2 i lager, 0 larm
+TCG Vault, andra spel: 32 varor, 7 i lager, 0 larm
+MajkiPoké, andra spel: 76 varor, 61 i lager, 0 larm
+Spelparken, andra spel: 42 varor, 39 i lager, 0 larm
+Kantovault, andra spel: 72 varor, 36 i lager, 0 larm
+Korthajen, andra spel: 4 varor, 1 i lager, 0 larm
+Kortarkivet, andra spel: 199 varor, 72 i lager, 0 larm
+Kortbutiken, andra spel: 5 varor, 2 i lager, 0 larm
+Hobbykort, andra spel: 243 varor, 126 i lager, 0 larm
+PokeTalk, andra spel: 24 varor, 13 i lager, 0 larm
+Collected, andra spel: 22 varor, 11 i lager, 0 larm
+Pokexclusive, andra spel: 28 varor, 26 i lager, 0 larm
+Card Cottage, andra spel: 1 varor, 0 i lager, 0 larm
+Samlarhobby, andra spel: 212 varor, 198 i lager, 0 larm
+Speloteket, andra spel: 77 varor, 8 i lager, 0 larm
+Miniature Metropolis, andra spel: 122 varor, 108 i lager, 0 larm
+Tcgstore, andra spel: 446 varor, 188 i lager, 0 larm
+Lekia Gävleborg, andra spel: 20 varor, 10 i lager, 0 larm
+Card Club, andra spel: 3 varor, 3 i lager, 0 larm
+Lek och Busa, andra spel: 4 varor, 4 i lager, 0 larm
+Speltrollet, andra spel: 859 varor, 282 i lager, 0 larm
+Alara Games, andra spel: 116 varor, 71 i lager, 0 larm
+Förbokningar: 186 går att boka, 329 kommer snart, 26 butiker, 0 nya, 0 att titta närmare på
+Priser: 0 nya sänkningar, 0 att bekräfta, 48 gäller
+Farten: 107 påfyllningar ligger ute, 1 har tagit slut
