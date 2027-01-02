@@ -66,15 +66,19 @@ def hor_till(namn):
     return not _INTE.search(namn) and bool(_HOCKEY.search(namn) or _FOTBOLL.search(namn) or _SPORT.search(namn) or _TILLVERKARE.search(namn) and _BARA_FOOTBALL.search(namn) or re.search(r"topps|panini|upper deck", namn, re.I))
 
 
+# "Servett Fotboll 16-Pack" och "Whiskyglas Chelsea 2-Pack" har både sport och pack i namnet men är inga kort.
+_KORTORD = re.compile(_TILLVERKARE.pattern + r"|kort(?!byxor)|\bcards?\b|attax|adren|365|elitset|legacyz|team set|world cup|allsvensk|megacracks|hobby|blaster|booster|\btins?\b|o-?pee-?chee|\bshl\b.*(pack|paket|box)|\bnhl\b.*(pack|paket|box)", re.I)
+
+
 def duger(namn):
-    return bool(_PAKET.search(namn)) and not _UTAN.search(_TVA_AR.sub(" ", namn))
+    return bool(_PAKET.search(namn)) and bool(_KORTORD.search(namn)) and not re.search(r"glas\b|tallrik|servett|ballong|bollar\b|kalas|handduk|strump", namn, re.I) and not _UTAN.search(_TVA_AR.sub(" ", namn))
 
 
 def typ(namn):
     n = re.sub(r"\([^)]*\b(packs?|paket|kort|cards?|boosters?|st)\b[^)]*\)", " ", namn, flags=re.I)
     if re.search(r"\btins?\b|\bset\b|start(er|paket)|presentbox|kalender|calendar|multi-?pack|bundle|lagpaket|\bkit\b|golden boot|gift", n, re.I):
         return "ovrigt"
-    if re.search(r"\bbox|hobbybox|display|blaster(?! (booster|pack|paket))|megabox|\bdelight\b", n, re.I):
+    if re.search(r"\bbox|\blåda\b|hobbybox|display|blaster(?! (booster|pack|paket))|megabox|\bdelight\b", n, re.I):
         return "display"
     if re.search(r"\bpaket|\bpacks?\b|booster|hanger", n, re.I):
         return "booster"

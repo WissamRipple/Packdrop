@@ -15,7 +15,7 @@ class Sport(unittest.TestCase):
 
     def test_det_har_ar_inte_sportkort(self):
         for namn in ("LEGO City F1 Driver with Mercedes-AMG Race Car 60530", "NHL 24 – Xbox Series X", "FIFA 21 – PS4", "Topps Marvel Studios Chrome 2026 - Value Box", "NFL POP! Vinylfigur Mascots: Steelers 9 cm", "Minix Football Camavinga REAL MADRID", "Fotboll Arsenal Fc", "Panini 1 Paket FIFA 365 Stickers (Klisterbilder)",
-                     "Lionel Messi #36 Topps Stadium Club Chrome UEFA 2025-26", "Mohamed Salah - 8-Bit - Topps Flagship 25/26", "Upper Deck Fleer Transformers: the Movie (Hobby Box)", "Monopoly F1", "Conrad Harder - Base - Topps Inception UCC 24/25", "2026 Topps Chrome Football Hobby Box Break #12", "Panini One Piece Epic Journey Booster"):
+                     "Lionel Messi #36 Topps Stadium Club Chrome UEFA 2025-26", "Mohamed Salah - 8-Bit - Topps Flagship 25/26", "Upper Deck Fleer Transformers: the Movie (Hobby Box)", "Monopoly F1", "Conrad Harder - Base - Topps Inception UCC 24/25", "2026 Topps Chrome Football Hobby Box Break #12", "Panini One Piece Epic Journey Booster", "Papperstallrik Fotboll 23 cm 8-Pack", "Whiskyglas Manchester City 2-Pack", "Bordtennisbollar 6-Pack", "Servett Fotboll 16-Pack"):
             self.assertFalse(spel.vilket(namn) in sport.NAMN and spel.duger(namn), namn)
 
     def test_kortspelen_ligger_kvar(self):
