@@ -1,2 +1,3 @@
-2027-01-01: 78 butiker lästa, 47 med fraktpris, 1 okända
-PCGtrade: hittar inte "Normal frakt: 65 kr" på https://pcgtrade.se/policies/shipping-policy (6 dag i rad)
+2027-01-02: 79 butiker lästa, 48 med fraktpris, 1 okända
+Holuxa: hittar inte "Standardfrakt kostar 69 kr vid köp under 599 kr" på https://holuxa.se/frakt-och-returer (1 dag i rad)
+PCGtrade: hittar inte "Normal frakt: 65 kr" på https://pcgtrade.se/policies/shipping-policy (7 dag i rad)
