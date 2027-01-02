@@ -57,7 +57,7 @@ const kort=(v,g,far)=>{const a=el('a','',far,'fkort'+(v.boka?'':' snart')),y=el(
   if(v.lagst&&v.boka)el('span','Billigast',a,'flapp');else if(v.boka&&v.sedd&&Date.now()/1e3-v.sedd<172800&&v.sedd>(D.varor.reduce((m,x)=>Math.min(m,x.sedd||9e9),9e9)+3600))el('span','Ny',a,'flapp');
   el('b',v.namn,a);if(v.pris)el('span',v.pris.replace(/ /g,'\u00a0'),a,'fpris');el('small',v.butik+(H.annons?.(v.url)?' (annonslänk)':''),a);
   if(g.manad||g.utan){if(!spel&&v.spel!=='ovriga')el('small',H.spel[v.spel],a);if(v.datum)el('small','Släpps '+(v.text||dag(v.datum)),a)}else if(v.datum!==g.datum)el('small','Butiken skriver '+dag(v.datum),a);
-  if(v.sprak&&v.sprak!=='en')el('small',{ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'}[v.sprak]||'',a);const k=el('span','',a,'fknapp');el('span',v.boka?'Förboka':'Se hos butiken',k)};
+  if(v.sprak&&v.sprak!=='en')el('small',{ja:'Japanska',zh:'Kinesiska',ko:'Koreanska'}[v.sprak]||'',a);if(v.fraga&&v.boka)el('small','Du betalar när butiken sagt ja',a);const k=el('span','',a,'fknapp');el('span',v.boka?v.fraga?'Skicka förfrågan':'Förboka':'Se hos butiken',k)};
 const VISA=()=>matchMedia('(min-width:900px)').matches?10:6;
 
 // ---- Släppet i mobilens kalender. Påminnelsen läggs klockan 9 svensk tid, för kalendrar plingar sällan för heldagar. ----

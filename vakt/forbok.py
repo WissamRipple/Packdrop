@@ -177,7 +177,7 @@ class Bok:
         gammal = self.rader.get(v["url"])
         if gammal and (gammal["boka"], bool(gammal["datum"])) >= (int(boka), bool(datum)):
             return
-        self.rader[v["url"]] = {"spel": g, "namn": v["namn"], "bild": v.get("bild", ""), "pris": v["pris"], "url": v["url"], "butik": b["namn"], "stader": b["stader"], "boka": int(boka), "datum": datum, "text": text, "set": set_}
+        self.rader[v["url"]] = {"spel": g, "namn": v["namn"], "bild": v.get("bild", ""), "pris": v["pris"], "url": v["url"], "butik": b["namn"], "stader": b["stader"], "boka": int(boka), "datum": datum, "text": text, "set": set_, **({"fraga": 1} if b.get("id") in FRAGA else {})}
 
     def dela(self, b, varor):
         """Plockar ut det som inte släppts än. Det räknas inte som i lager, för det går inte att få hem."""
@@ -314,7 +314,7 @@ def larm(rader, butiker, nu):
     namn, ut = {b["namn"]: b for b in butiker}, []
     for but, g in sorted({(r["butik"], r["spel"]) for r in rader}):
         b, har = namn[but], [r for r in rader if (r["butik"], r["spel"]) == (but, g)]
-        ut.append({"id": f"{b['id']}-forbok-{g}-{int(nu)}", "tid": int(nu * 1000), "butik": f"{but}, förbokning", "rubrik": f"Förboka hos {but}", "plats": "Går att förhandsboka nu", "stader": b["stader"], "nat": True, "annons": False, "forbok": 1,
+        ut.append({"id": f"{b['id']}-forbok-{g}-{int(nu)}", "tid": int(nu * 1000), "butik": f"{but}, förbokning", "rubrik": f"Förboka hos {but}", "plats": "Skicka en förfrågan till butiken" if b["id"] in FRAGA else "Går att förhandsboka nu", "stader": b["stader"], "nat": True, "annons": False, "forbok": 1,
                    **({} if g == "pokemon" else {"spel": g}), "varor": [{**({} if g == "pokemon" else {"spel": g}), "namn": r["namn"] + (f" (släpps {dagnamn(r['datum'])})" if r["datum"] and not r["text"] else ""), "typ": r["typ"],
                                                                         "bild": r["bild"], "pris": r["pris"], "url": r["url"], "set": r["set"], "sprak": r["sprak"], "nyckel": ""} for r in har[:25]]})
     return ut
@@ -383,10 +383,11 @@ def vilket_spel(namn, grupp="", standard=""):
 
 
 # Butiker som tar förhandsbokningar men inte vill bli lästa av ett program. Dem länkar vi till i stället.
-# Alphaspel visar en robotkontroll och Playoteket skriver i robots.txt att bara sökmotorerna får läsa. MonMon tar emot förfrågningar, inga köp.
+# Alphaspel visar en robotkontroll och Playoteket skriver i robots.txt att bara sökmotorerna får läsa.
 LANKAR = [{"namn": "Alphaspel", "url": "https://alphaspel.se/947-kortspel/", "om": "Har förhandsbokningar för nästan alla kortspel. Välj kortspel och sedan Kommande."},
-          {"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsboka", "om": "Har en egen sida för förhandsbokningar."},
-          {"namn": "MonMon", "url": "https://monmon.se/forbestall", "om": "Du skickar en förfrågan och får svar på mejlen."}]
+          {"namn": "Playoteket", "url": "https://playoteket.com/451-foerhandsboka", "om": "Har en egen sida för förhandsbokningar."}]
+# Här skickar man en förfrågan och betalar först när butiken sagt ja. Det står på varan, så att ingen tror att den är bokad direkt.
+FRAGA = {"monmon"}
 # Läsaren finns kvar till den dag Alphaspel släpper in oss. Då räcker det att lägga butiken i butiker.json.
 ALFA = {"1762-pokemon-tcg": "pokemon", "1760-magic-the-gathering": "magic", "3959-one-piece-card-game": "onepiece", "4544-star-wars-unlimited-ccg": "starwars", "3141-flesh-and-blood-tcg": "fab", "4447-disney-lorcana": "lorcana",
         "7964-riftbound-league-of-legends-tcg": "riftbound", "1763-yu-gi-oh": "yugioh", "5073-gundam-card-game": "gundam", "3153-digimon-card-game": "digimon", "1791-wei-schwarz-ccg": "weiss", "3166-dragon-ball-super-card-game": "dragonball",
@@ -463,6 +464,33 @@ def bangerpack(hamta, vila):
     return ut
 
 
+def monmon(hamta, vila, b):
+    """Sidan är tom mellan släppen. Ser den ut på ett nytt sätt ska det synas i loggen, inte tolkas som tomt."""
+    import vakt
+    from bs4 import BeautifulSoup
+    url = "https://monmon.se/forbestall"
+    html, ut = hamta(url), []
+    soppa = BeautifulSoup(html, "html.parser")
+
+    def text(vag):
+        """All text i varans egen ruta."""
+        kort = soppa.find("a", href=lambda h: h and urllib.parse.urlsplit(h).path == vag)
+        while kort and kort.parent is not None and len({a["href"] for a in kort.parent.find_all("a", href=re.compile(r"^(https://monmon\.se)?/(produkt|forbestall)/"))}) < 2 and kort.parent.name not in ("main", "body"):
+            kort = kort.parent
+        return re.sub(r"\s+", " ", kort.get_text(" ", strip=True)) if kort else ""
+    for v in vakt.varor_html(html, {**b, "url": url, "bara": "", "lank": r"^/(?:produkt|forbestall)/[^/]+$"}).values():
+        g = vilket_spel(v["namn"])
+        if g and v["pris"]:
+            om = text(urllib.parse.urlsplit(v["url"]).path)
+            ut.append(_rad(g, v, not vakt.SLUTSALD.search(om), *datum_ur(om)))
+    if not ut and "Inga förbeställningar just nu" not in html:
+        raise ValueError("förbeställningarna går inte att tolka, sidan ser ut på ett nytt sätt")
+    return ut
+
+
+monmon.b = True
+
+
 def sida_html(url, saker=True, lank=None):
     """En vanlig sida som butiken själv kallar förhandsbokningar."""
     def f(hamta, vila, b):
@@ -480,7 +508,7 @@ def sida_html(url, saker=True, lank=None):
 
 # id: (läsare, så många timmar mellan besöken)
 EGNA = {"alphaspel": (alphaspel, .4), "sfbok": (sfbok, .9), "wobg": (wobg, 1.9), "bangerpack": (bangerpack, 11), "swepoke": (sida_html("https://www.swepoke.se/pre-order-pokemon", lank=r"^/(?!pre-order|sidor)[^/?#]+/[^?#]*[a-z0-9]-[a-z0-9]+-[^/?#]+$"), .4), "coolcard": (sida_html("https://www.coolcard.se/category/forkopsprodukter"), .4),
-        "mysteryshack": (sida_html("https://mysteryshack.se/products/forbokning"), .9), "shinycards": (sida_html("https://www.shinycards.se/forhandsboka"), .9)}
+        "mysteryshack": (sida_html("https://mysteryshack.se/products/forbokning"), .9), "shinycards": (sida_html("https://www.shinycards.se/forhandsboka"), .9), "monmon": (monmon, .4)}
 
 
 def shopify(b, minne, hamta, vila):

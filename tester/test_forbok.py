@@ -35,6 +35,28 @@ class Datum(unittest.TestCase):
         self.assertIsNone(forbok.tecken("Pitch Black Booster", "", "Ett set som släpps i juli 2025."))
 
 
+class MonMon(unittest.TestCase):
+    """Där skickar man en förfrågan. Rutan är byggd som i butikens andra hyllor."""
+    RUTA = '<div class="grupp"><a href="/produkt/{0}"><img alt="{1}" src="/_next/image?url=https%3A%2F%2Fx.se%2Fa.png"/></a><div><a href="/produkt/{0}"><h3>{1}</h3></a><span>{2}</span><p>{3}</p></div></div>'
+    B = next(b for b in json.loads((Path(forbok.HAR) / "butiker.json").read_text("utf-8")) if b["id"] == "monmon")
+
+    def las(self, inne):
+        return forbok.monmon(lambda u: f"<html><body><a href='/forbestall'>Förbeställ</a><main><h1>Förbeställning</h1><div>{inne}</div></main></body></html>", 0, self.B)
+
+    def test_varor(self):
+        r = self.las(self.RUTA.format("a", "Pokemon TCG Delta Reign Booster Box", "1 999 kr", "Släpps 5 mars 2027 Skicka förfrågan") + self.RUTA.format("b", "Pokemon TCG Delta Reign Elite Trainer Box", "699 kr", "Fullbokad"))
+        self.assertEqual([(x["spel"], x["pris"], x["boka"], x["datum"]) for x in r], [("pokemon", "1 999 kr", True, "2027-03-05"), ("pokemon", "699 kr", False, "")])
+
+    def test_tomt_ar_inget_fel_men_nytt_utseende_ar(self):
+        self.assertEqual(self.las("<p>Inga förbeställningar just nu</p>"), [])
+        with self.assertRaises(ValueError):
+            self.las("<p>Något helt annat</p>")
+
+    def test_forfragan_markeras(self):
+        bok = forbok.Bok({"hyllor": {"monmon": {"tid": time.time(), "rader": [forbok._rad("pokemon", {"namn": "Delta Reign Booster Box", "pris": "1 999 kr", "url": "https://monmon.se/produkt/a"}, True, "2027-03-05")]}}}, NU)
+        self.assertEqual([(x["butik"], x["fraga"]) for x in bok.klart([self.B], [])], [("MonMon", 1)])
+
+
 class Dela(unittest.TestCase):
     def kor(self, varor, minne=None, ilager=()):
         bok = forbok.Bok(minne, NU)
